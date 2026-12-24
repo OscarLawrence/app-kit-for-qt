@@ -2,7 +2,7 @@
 
 Start with Qt Quick Controls **Basic** as a predictable cross-platform base. Use Controls for interaction, focus, accessible roles and state; make the window, layout and palette distinctive with a restrained neutral surface, one accent and clear hierarchy. Use native dialogs whenever Qt's platform support provides them. Use a standard control directly until the kit can remove real duplication.
 
-The Milestone 2 Counter uses a fixed dark palette scoped to its window, a stock Basic button with a cyan fill and a visible amber keyboard-focus border, and a centered tally that keeps its label close as the window grows. See the [inspected layouts](DEVELOPMENT.md#milestone-2-verification). Live palettes and reusable tokens start in Milestone 3.
+Counter applies typed `Theme` colors and spacing through `NativeAppKit.Controls.ThemedWindow`. It keeps its tally layout and keyboard-focus outline at the app layer and uses a stock Basic button for interaction. See the [inspected layouts](DEVELOPMENT.md#milestone-3-verification).
 
 ## Token contract (Milestone 3)
 
@@ -13,9 +13,27 @@ The Milestone 2 Counter uses a fixed dark palette scoped to its window, a stock 
 | Type | System UI family by default, body/secondary/title sizes, scalable through an app text-size factor where needed |
 | Layout | Start with spacing 4/8/12/16/24/32 logical px, small/normal radius 4/8, ordinary control minimum height 36; evaluate at large text instead of clipping to a fixed height |
 
-Use logical units and Qt's high-DPI behavior. Apply tokens through the root palette and normal bindings; expose a typed theme object with change notifications. Define paired light/dark kit defaults. Use `QStyleHints::colorSchemeChanged`; for unknown scheme choose based on usable system palette or a documented light fallback. Apply a valid Omarchy palette in Auto when the adapter is active. Explicit System, Light, Dark or Custom choices take precedence over Auto. Custom themes use a validated app-provided token set over one complete fallback variant; default to token-by-token fallback only where the resulting color pairs still meet contrast requirements.
+Use logical units and Qt's high-DPI behavior. `Theme` notifies separately for color and type-scale changes; the window inherits the system UI font family. Auto applies the Omarchy palette only when it has an opaque, readable foreground/background pair. Otherwise Auto and System use paired kit defaults for the Qt color scheme. An unknown Qt scheme uses dark when the application palette has a dark window with light text, and light otherwise. Explicit Light and Dark use their respective kit defaults. Custom validates the app's token overrides against one fallback variant; Counter supplies a purple accent over the light variant. The resolver checks text and focus/boundary contrast, substitutes defaults or derived colors for unsuitable roles and picks readable ink on accent and selection fills.
 
-The Omarchy adapter reads the palette from `~/.local/state/omarchy/current/theme/colors.toml` and reads the language preference from the installed integration's config path. Support the upstream palette subset (hex, aliases, optional quotes/comments and mode metadata); do not advertise a general TOML parser. Re-arm on directory swaps and file replacements. `theme.generation`, where available, is a useful additional change signal. Keep control geometry independent of compositor rounding initially.
+The Omarchy adapter reads `~/.local/state/omarchy/current/theme/colors.toml` and the first line of `$XDG_CONFIG_HOME/omarchy/language` (`~/.config/omarchy/language` by default; `OMARCHY_LANGUAGE_FILE` can override it). It accepts a palette subset: six-digit hex with optional quotes and comments, common aliases, `mode`/`theme_type`, and the `light.mode` marker. Watches include `theme.generation`, lexical parents and symlink targets so swaps and atomic replacements trigger re-reads. Theme and language are independent; choosing System or a fixed palette still lets Omarchy supply the language if integration is enabled.
+
+## Counter preferences
+
+Counter reads `preferences.ini` in its `QStandardPaths::AppConfigLocation` at launch. On Linux that is usually `~/.config/Native App Kit/counter/preferences.ini`. Missing or invalid values use defaults. The kit's `PreferenceStore` also provides checked atomic updates for consumers that expose settings editing.
+
+```ini
+[appearance]
+theme=auto
+textScale=1
+
+[integration]
+omarchy=true
+
+[interface]
+language=
+```
+
+`theme` accepts `auto`, `system`, `light`, `dark` and `custom`. `textScale` accepts `0.85`–`1.75`. Set `omarchy=false` to disable both Omarchy inputs. A language tag such as `de` or `ar` overrides the desktop's language; when empty, the kit checks the enabled Omarchy file, then the system's UI language list. Qt Linguist catalogs are embedded when the build has LinguistTools. Missing translations display source text. The window mirrors for the selected RTL language; number formatting continues to use the regional locale.
 
 ## UI and verification
 

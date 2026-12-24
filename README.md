@@ -2,7 +2,7 @@
 
 Native App Kit is an opinionated foundation for building compiled, local-first desktop applications with C++, Qt Quick and QML. The goal is to turn a short application brief into a maintainable repository with a working UI, tests, and native distribution paths.
 
-Milestone 2 delivers the [Counter](examples/counter/) reference app. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The app keeps the tally in memory. The shared toolkit, generator (`native-app-kit new`), `make-native-app` skill and other reference apps are planned.
+The [Counter](examples/counter/) is the first consumer of the shared toolkit and design system. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The tally resets on launch. Counter follows the system appearance or a supported Omarchy palette in Auto mode; see [configuration](docs/DESIGN_SYSTEM.md#counter-preferences) for overrides.
 
 ## Try Counter
 
@@ -15,7 +15,7 @@ ctest --preset dev --output-on-failure --no-tests=error
 ./out/build/dev/examples/counter/counter
 ```
 
-Use `dev-make` in the commands and launch path if Ninja is unavailable. The app has been built and smoke-tested on Omarchy Linux x86-64 with Qt 6.12.1. See [Development](docs/DEVELOPMENT.md) for staging, captures and verification limits.
+Use `dev-make` in the commands and launch path if Ninja is unavailable. Qt LinguistTools enables the German and Arabic catalogs. The app has been built and smoke-tested on Omarchy Linux x86-64 with Qt 6.12.1. See [Development](docs/DEVELOPMENT.md) for staging, captures and verification limits.
 
 ## Project documentation
 

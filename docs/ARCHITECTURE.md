@@ -1,6 +1,6 @@
 # Architecture
 
-The design was accepted in Milestone 1. Milestone 2 implements the Counter; shared directories and interfaces below are introduced only when used.
+The design was accepted in Milestone 1. Milestone 2 implemented Counter; Milestone 3 extracts the toolkit used by Counter.
 
 ## Boundaries
 
@@ -15,7 +15,7 @@ The design was accepted in Milestone 1. Milestone 2 implements the Counter; shar
 
 `main` selects the launch path, sets stable identity before paths/settings are consulted, owns services and backend, and creates the QML engine last so it is destroyed first. Set organization, domain, name and version; keep the reverse-DNS bundle/desktop ID separate from display name, executable slug and QML URI. Keep IDs stable across display name changes and use a test namespace for the Counter.
 
-Counter's app-owned `counter_module` is a static backing target for `NativeAppKit.Counter`. It registers `Counter` as a named, uncreatable QML type and embeds `Main.qml` and the SVG with `qt_add_qml_module`. The app and window test link the generated `counter_moduleplugin` and let Qt's CMake integration import it. Both inject an existing `Counter` as a required root property and load the same resource-backed `Main` with `QQmlApplicationEngine::loadFromModule`. The app exits nonzero if root creation fails. The state test links the backing target directly. The build, headless window test and staged launch were verified without source QML import paths. Use `qt_add_resources` for other assets and Qt's translation tooling for catalogs when added.
+Counter's app-owned `counter_module` embeds `Main.qml` and the SVG in `NativeAppKit.Counter`. `nak_controls` embeds the shared `NativeAppKit.Controls` module, which contains `ThemedWindow` and the types it consumes. The app and window test link the generated static plugins and inject `Counter`, `Theme` and `UiLanguage` as required properties before `QQmlApplicationEngine::loadFromModule`. The state test links the Counter backing target directly. `nak_core` supplies identity, paths, logging, preferences and atomic save; `nak_platform` exposes Qt system appearance and the optional Linux adapter. `nak_capture` uses public Qt Quick and the core atomic-save helper, and serves the app's capture CLI and the window tests.
 
 ## Application services
 
@@ -28,7 +28,7 @@ Counter's app-owned `counter_module` is a static backing target for `NativeAppKi
 
 ## Integration seam
 
-Use the system Qt theme by default; layer app theme and Omarchy inputs as described in [Design system](DESIGN_SYSTEM.md). Enable Omarchy support when compiled on Linux and selected automatically by a valid Omarchy installation/state signal or explicitly by app configuration. Give tests explicit paths and an off switch. Watch parent directories and replaceable files with debounced re-arming; handle missing, malformed and transiently absent input. Read documented Omarchy state and preferences without changing them. Do not depend on `hyprctl` or its event socket in the initial adapter; compositor rounding is independent of app control radii.
+Start with Qt's system appearance and layer app theme and Omarchy inputs as described in [Design system](DESIGN_SYSTEM.md). `SystemAppearance` relays Qt style-hint and application palette changes; Counter feeds the resulting scheme and optional desktop input into the theme resolver. On Linux, `OmarchyDesktop` accepts explicit file paths and a runtime off switch; the adapter can also be excluded with `-DNAK_WITH_OMARCHY=OFF`. It reads small state and preference files and re-arms file and directory watches after debounced changes. Missing and malformed input use generic defaults. The adapter needs only Qt APIs; compositor rounding is independent of app control radii.
 
 Use `QtQuick.Dialogs.FileDialog` first. Keep selection request and accepted/cancelled/failed results at an app UI/service seam; native dialogs are verified per platform, and Qt fallback is valid. Add an Omarchy-specific portal backend only if a real test proves the standard path insufficient. For other capabilities use `QClipboard`, `QDesktopServices` and window-scoped `Shortcut` / `StandardKey`; use optional notification/tray providers only when requested by an app. Expose unavailable capabilities explicitly, preserving core app behavior.
 

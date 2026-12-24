@@ -16,11 +16,13 @@ Dependencies flow in order. Milestones 6–8 are kept sequential to feed app dis
 
 See [Milestone 2 verification](DEVELOPMENT.md#milestone-2-verification) for the offscreen and native results.
 
-## 3. Shared toolkit and design system — next
+## 3. Shared toolkit and design system — complete
 
 - Extract reusable identity, paths, logging and preference/atomic save primitives; consume them from Counter. Implement typed token state, native system light/dark, custom theme defaults and optional Linux Omarchy theme and language providers.
 - Introduce a reusable Qt Quick module with a themed window and only components justified by actual reuse; use Qt Linguist catalogs when added. Keep bindings typed and avoid Linux-specific dependencies on other platforms. Test both enabled integration and disabled generic paths.
 - Check settings and file outcomes in temporary stores, including failure that leaves the original intact. Test fake system and Omarchy changes, palette degradation/fallback, directory replacement, long strings and RTL. Inspect screenshots in light and dark, compact and larger layouts, and scaled text/DPI. Use a reusable capture entry point with errors and explicit outputs.
+
+See [Milestone 3 verification](DEVELOPMENT.md#milestone-3-verification) for results, including the host's Qt Linguist limitation.
 
 ## 4. Generator and agent skill — planned
 

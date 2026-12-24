@@ -1,16 +1,16 @@
 # Status
 
-**Current checkpoint:** Milestone 2 complete (2026-12-24). Next: Milestone 3, Shared toolkit and design system, when requested.
+**Current checkpoint:** Milestone 3 complete (2026-12-24). Next: Milestone 4, Generator and agent skill, when requested.
 
 ## Completed
 
 - Milestone 1 (`9d7d966`): documented architecture, upstream research and attribution, toolchain decisions and platform targets.
-- Milestone 2: built the C++20 Counter with a typed backend injected into its embedded `NativeAppKit.Counter` QML module. Added `dev`/`dev-make` presets, Qt Test/CTest state and real-window coverage, a capture path and staged install rules.
-- Verified on Omarchy Linux x86-64 (Qt 6.12.1, GCC 16.2.1, CMake 4.5.1, Make 4.4.1): clean build plus a `BUILD_TESTING=OFF` build, CTest 2/2 twice (0 skips, no QML warnings), clean QML lint and staged install with validated desktop metadata.
-- Inspected normal, compact/focused and native captures. On Hyprland the staged binary rendered with OpenGL and registered the expected native Wayland window class. Tab and two Space presses took the count from 0 to 2 with visible focus; compositor close exited 0.
+- Milestone 2 (`23e2317`): built the C++20 Counter with a typed backend and embedded QML. Added developer presets, offscreen tests, layout captures and a staged Wayland smoke.
+- Milestone 3: Counter consumes the shared identity, paths, logging, preferences, themed window and capture runner. The kit supplies typed light/dark/custom tokens and optional read-only Omarchy theme and language inputs.
+- On Omarchy x86-64 with Qt 6.12.1, clean `dev-make`, compiled-out Omarchy and `BUILD_TESTING=OFF` builds passed. CTest passed 3/3 with and without the adapter, with no skips or QML warnings. QML lint and staged desktop validation passed. Inspected compact, large, scaled, focused and RTL captures; native Wayland launches verified Auto appearance and isolated preference overrides.
 
 ## Verification limits and follow-up
 
-- CMake reported missing optional Vulkan headers; the host's default `/tmp` quota required moving build scratch files to `out/tmp`. The native Qt platform plugin logged a host-portal app-ID registration warning that did not affect this smoke. See [Development](DEVELOPMENT.md#milestone-2-verification) for commands, exact warning text and artifact paths.
-- Ninja and Qt Linguist are absent. Qt 6.8 and other minimum toolchains, macOS, Windows, other Linux targets, XCB and native packaging remain unverified. Native mouse input, launcher registration and portal dialogs were not exercised.
-- Milestone 3 will extract shared primitives, design tokens and optional read-only Omarchy integration. The current Counter uses a fixed Basic palette and in-memory state. The generator and distribution work remain in later milestones.
+- Ninja and Qt LinguistTools were absent. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
+- Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
+- Minimum SDKs, macOS, Windows, other Linux targets, XCB, launcher registration, native pointer input, portal behavior and packaging remain unverified.

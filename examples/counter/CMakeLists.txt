@@ -1,29 +1,19 @@
-function(counter_cxx target)
-    target_compile_features(${target} PRIVATE cxx_std_20)
-    set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF)
-    if(MSVC)
-        target_compile_options(${target} PRIVATE /W4 /permissive-)
-    elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-endfunction()
-
 qt_add_qml_module(counter_module
     STATIC
     URI NativeAppKit.Counter
     CLASS_NAME CounterPlugin
-    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/NativeAppKit/Counter"
+    IMPORTS NativeAppKit.Controls
     SOURCES counter.h counter.cpp
     QML_FILES Main.qml
     RESOURCES counter.svg
 )
-target_link_libraries(counter_module PRIVATE Qt6::Quick Qt6::QuickControls2)
-counter_cxx(counter_module)
+target_link_libraries(counter_module PRIVATE Qt6::Quick Qt6::QuickControls2 nak_controls)
+nak_cxx(counter_module)
 
 qt_add_executable(counter main.cpp)
-target_link_libraries(counter PRIVATE counter_moduleplugin Qt6::Quick)
+target_link_libraries(counter PRIVATE counter_moduleplugin nak_controlsplugin nak_controls nak_capture)
 target_compile_definitions(counter PRIVATE COUNTER_VERSION="${PROJECT_VERSION}")
-counter_cxx(counter)
+nak_cxx(counter)
 
 install(TARGETS counter RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -42,16 +32,34 @@ if(BUILD_TESTING)
     add_executable(counter_state_tests tests/state_tests.cpp)
     target_include_directories(counter_state_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(counter_state_tests PRIVATE counter_module Qt6::Test)
-    counter_cxx(counter_state_tests)
+    nak_cxx(counter_state_tests)
     add_test(NAME counter.state COMMAND counter_state_tests)
 
     qt_add_executable(counter_window_tests tests/window_tests.cpp)
     target_include_directories(counter_window_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(counter_window_tests PRIVATE counter_moduleplugin Qt6::Quick Qt6::Test)
-    counter_cxx(counter_window_tests)
+    target_link_libraries(counter_window_tests PRIVATE counter_moduleplugin nak_controlsplugin nak_controls nak_capture Qt6::Test)
+    nak_cxx(counter_window_tests)
     add_test(NAME counter.window COMMAND counter_window_tests)
     set_tests_properties(counter.window PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QPA_PLATFORMTHEME="
     )
     set_tests_properties(counter.state counter.window PROPERTIES TIMEOUT 20)
+endif()
+
+find_package(Qt6 6.8 QUIET OPTIONAL_COMPONENTS LinguistTools)
+if(TARGET Qt6::lrelease)
+    set(catalog_targets counter)
+    if(BUILD_TESTING)
+        list(APPEND catalog_targets counter_window_tests)
+        target_compile_definitions(counter_window_tests PRIVATE COUNTER_HAS_CATALOGS)
+    endif()
+    qt_add_translations(
+        TARGETS ${catalog_targets}
+        SOURCE_TARGETS counter_module
+        TS_FILES i18n/counter_de.ts i18n/counter_ar.ts
+        NO_GENERATE_PLURALS_TS_FILE
+        RESOURCE_PREFIX "/i18n"
+    )
+else()
+    message(STATUS "Qt LinguistTools unavailable: Counter builds with source strings")
 endif()

@@ -14,6 +14,64 @@ Use `dev-make` and `out/build/dev-make` if Ninja is missing. The build requires 
 
 Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as a runtime dependency. Separate core and GUI tests when their application initialization differs. Use temporary paths and explicit `QSettings` test storage, rather than relying solely on `HOME` redirection (especially for Windows registry/macOS native preferences). Keep true headless CLI tests separate from UI tests using Qt offscreen. UI tests load the actual module, collect QML warnings, use `QSignalSpy` for notification assertions and `QTest` for key/click events. Prefer readiness conditions (`QTRY_*`) over fixed sleeps, with bounded timeouts. Review visual output separately. Record the command, environment, counts, warnings, failures and screenshots inspected in status/handoff.
 
+## Milestone 3 verification
+
+Verified 2026-12-24 on Omarchy 4.6.1 x86-64, Hyprland 0.57.2, GCC 16.2.1, Qt 6.12.1, CMake 4.5.1 and GNU Make 4.4.1. Before editing, clean `main` at `ff22ddd` passed the Milestone 2 fresh `dev-make` configure, clean build, offscreen suite (2/2; 8 Qt Test passes, no warnings), `all_qmllint`, staged install and desktop entry validation. Inspected both baseline captures in `out/captures/baseline/`.
+
+### Build and tests
+
+```sh
+mkdir -p out/tmp out/logs out/captures/m3
+export TMPDIR="$PWD/out/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --clean-first --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 COUNTER_CAPTURE_DIR="$PWD/out/captures/m3" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --install out/build/dev-make --prefix out/stage/counter-m3
+desktop-file-validate out/stage/counter-m3/share/applications/dev.nativeappkit.Counter.desktop
+
+cmake -S . -B out/build/m3-generic -G 'Unix Makefiles' -DNAK_WITH_OMARCHY=OFF -DBUILD_TESTING=ON
+cmake --build out/build/m3-generic --parallel 2
+ctest --test-dir out/build/m3-generic -V --output-on-failure --no-tests=error
+cmake -S . -B out/build/m3-no-tests -G 'Unix Makefiles' -DBUILD_TESTING=OFF
+cmake --build out/build/m3-no-tests --parallel 2
+ldd out/build/m3-no-tests/examples/counter/counter
+```
+
+- Normal and compiled-out builds passed all 3 CTest entries (16 and 15 Qt Test passes including setup and cleanup, respectively; no failures or skips). Temporary-store tests checked validation, write failures and original bytes; palette tests checked live token changes, source precedence, contrast degradation and fallback. The Omarchy fixture exercised absent state, aliases, atomic writes, a directory-to-symlink swap, updates to the target, language removal and a disabled watcher. Window tests verified mouse, keyboard, focus and live theme/RTL reflow with a long Arabic fixture translation.
+- Compiler output, `all_qmllint`, QML runtime and desktop metadata validation were clean. Qt offscreen QPA logged `This plugin does not support propagateSizeHints()` twice in the live RTL test when the translated minimum height changed; the test allows that exact platform warning and asserts that wrapping fits. CMake reported `Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)` twice and `Qt LinguistTools unavailable: Counter builds with source strings`. The no-tests executable did not link Qt Test.
+- Qt Linguist and Ninja were absent. Parsed both `.ts` files with Python's `xml.etree.ElementTree` and matched all five QML sources and `%1` placeholders in each. Real `.qm` compilation, embedding and catalog loading remain unverified here; when LinguistTools is available, `counter.window` also checks the embedded German (including `de-AT` fallback) and Arabic catalogs. Other platforms, minimum SDKs, XCB, native pointer input, portal functionality and launcher registration were not exercised.
+
+### Explicit capture runner
+
+Run the staged executable with `--capture` and an existing destination directory. It selects offscreen/software rendering before starting Qt, ignores installed user preferences, waits for an exposed window and a ready mark, and writes PNG atomically. Use `--size WIDTHxHEIGHT` (logical pixels), `--theme light|dark|custom`, `--text-scale` or `--language` for fixtures. Qt's `QT_SCALE_FACTOR` separately controls display scale. Expect exit 0 on success, 1 on rendering or output failure, and 2 for invalid options or dimensions below the window minimum.
+
+```sh
+unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE QML_IMPORT_PATH QML2_IMPORT_PATH
+export QT_QPA_PLATFORM=invalid QT_FORCE_STDERR_LOGGING=1
+c=out/stage/counter-m3/bin/counter
+for theme in light dark custom; do
+  "$c" --capture "out/captures/m3/$theme.png" --size 320x336 --theme "$theme"
+done
+QT_SCALE_FACTOR=1.5 "$c" --capture out/captures/m3/light-large-scaled.png \
+  --size 760x560 --theme light --text-scale 1.5
+"$c" --version
+"$c" --help
+"$c" --capture out/captures/m3/missing-parent/test.png   # exit 1, missing directory
+"$c" --capture out/captures/m3/invalid-size.png --size 200x200  # exit 2, no PNG
+```
+
+Inspected the three 320×336 captures, the 1140×840 scaled light capture, the 520×416 mouse capture showing `1`, and the 320×336 keyboard capture showing `2` with an amber focus outline. The 320×514 RTL fixture showed the mark and title mirrored and three lines of readable Arabic hint text at 1.5× type scale. Headers, tally, button and hints were visible without clipping in these captures.
+
+### Native Wayland smoke
+
+Used the [native smoke procedure below](#native-wayland-smoke) with the staged `out/stage/counter-m3/bin/counter`, `XDG_CACHE_HOME="$PWD/out/native-cache-m3"` and `out/logs/m3-native.log`. `hyprctl -j activewindow` confirmed the PID, class `dev.nativeappkit.Counter`, `xwayland: false`, and a 1005×608 logical tile at 1.25×. The inspected 1256×760 `native-auto.png` and `native-auto-keyboard.png` used the installed palette's dark surfaces and orange accent. Tab and two Space presses took the count from `0` to `2` with visible focus. The app used Intel Mesa OpenGL 4.6 and exited 0 after compositor close. Qt logged the same app-ID registration warning as Milestone 2.
+
+A second launch used `XDG_CONFIG_HOME="$PWD/out/m3-preference-fixture"` and `QT_QPA_PLATFORMTHEME=` with a fixture `Native App Kit/counter/preferences.ini` (`theme=custom`, `textScale=1.5`, `omarchy=false`, `language=en` in the sections documented in [Design system](DESIGN_SYSTEM.md#counter-preferences)). The inspected 616×760 `native-preferences.png` showed the custom purple accent and larger text. Compositor close returned exit 0; Qt logged `Failed to register with host portal` (`org.freedesktop.portal.Error.Failed`: `Could not register app ID: App info not found for 'dev.nativeappkit.Counter'`). Live Omarchy changes were exercised only in temporary tests. Captures, fixture, stage and logs are ignored under `out/`.
+
 ## Milestone 2 verification
 
 Verified 2026-12-24 on Omarchy 4.6.1 x86-64, Hyprland 0.57.2 (`0.57.2-12.1`), GCC 16.2.1, CMake 4.5.1, GNU Make 4.4.1 and Qt 6.12.1 (base, declarative, SVG and Wayland). Ninja and Qt Linguist were absent. At clean `main` checkpoint `9d7d966`, `cmake --list-presets` and `cmake --preset dev-make` reported the missing `CMakePresets.json`; `ctest --show-only --no-tests=error` listed 0 tests. That checkout contained documentation only.
