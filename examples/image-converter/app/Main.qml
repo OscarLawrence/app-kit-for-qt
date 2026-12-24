@@ -35,6 +35,28 @@ ThemedWindow {
         return qsTr("Ready")
     }
 
+    component OptionSpinBox: SpinBox {
+        id: spin
+
+        width: window.compact ? 108 : implicitWidth
+        palette.disabled.button: window.theme.colors.surface
+        palette.disabled.text: window.theme.colors.mutedForeground
+        palette.disabled.mid: window.theme.colors.border
+
+        Binding {
+            target: spin.up.indicator
+            property: "width"
+            value: 24
+            when: window.compact
+        }
+        Binding {
+            target: spin.down.indicator
+            property: "width"
+            value: 24
+            when: window.compact
+        }
+    }
+
     function statusColor(status: string): color {
         if (status === "done")
             return window.theme.colors.success
@@ -219,6 +241,8 @@ ThemedWindow {
                     width: window.compact ? 76 : Math.max(96, implicitWidth)
                     model: window.backend.formats
                     currentIndex: window.backend.formats.indexOf(window.backend.format)
+                    palette.disabled.button: window.theme.colors.surface
+                    palette.disabled.buttonText: window.theme.colors.mutedForeground
                     Accessible.name: qsTr("Output format")
                     onActivated: window.backend.format = window.backend.formats[currentIndex]
                 }
@@ -231,10 +255,9 @@ ThemedWindow {
                     text: qsTr("Quality")
                     color: window.theme.colors.mutedForeground
                 }
-                SpinBox {
+                OptionSpinBox {
                     id: qualitySpin
                     objectName: "qualitySpin"
-                    width: window.compact ? 100 : Math.max(92, implicitWidth)
                     from: 1
                     to: 100
                     value: window.backend.quality
@@ -250,10 +273,9 @@ ThemedWindow {
                     text: qsTr("Max size")
                     color: window.theme.colors.mutedForeground
                 }
-                SpinBox {
+                OptionSpinBox {
                     id: widthSpin
                     objectName: "maxWidthSpin"
-                    width: window.compact ? 100 : Math.max(88, implicitWidth)
                     from: 0
                     to: 20000
                     stepSize: 100
@@ -266,10 +288,9 @@ ThemedWindow {
                     text: "×"
                     color: window.theme.colors.mutedForeground
                 }
-                SpinBox {
+                OptionSpinBox {
                     id: heightSpin
                     objectName: "maxHeightSpin"
-                    width: window.compact ? 100 : Math.max(88, implicitWidth)
                     from: 0
                     to: 20000
                     stepSize: 100
@@ -357,6 +378,10 @@ ThemedWindow {
                     anchors.fill: parent
                     visible: window.backend.inputs.length > 0
                     clip: true
+                    activeFocusOnTab: true
+                    keyNavigationEnabled: true
+                    Accessible.role: Accessible.List
+                    Accessible.name: qsTr("Input files")
                     spacing: window.theme.metrics.spaceXs
                     model: window.backend.inputs
                     delegate: Rectangle {
@@ -365,7 +390,9 @@ ThemedWindow {
                         width: inputsList.width
                         height: layout.implicitHeight + 2 * window.theme.metrics.spaceXs
                         color: window.theme.colors.surface
-                        border.color: inputRow.modelData.status === "converting"
+                        readonly property bool keyboardCurrent: inputsList.activeFocus && ListView.isCurrentItem
+                        border.width: keyboardCurrent ? 2 : 1
+                        border.color: keyboardCurrent || inputRow.modelData.status === "converting"
                                       ? window.theme.colors.focus : window.theme.colors.border
                         radius: window.theme.metrics.radiusSmall
 

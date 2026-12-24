@@ -31,5 +31,44 @@ See the [mobile assessment](MOBILE_COMPATIBILITY.md#toolchains-packaging-and-dis
 Milestone 5.1 imported no source or assets. Milestone 6 imported no source or assets; Focus's Linux notification adapter is original app code using Qt DBus and the documented `org.freedesktop.Notifications` interface.
 Milestone 7 imported no upstream source or assets; Markdown uses public Qt
 APIs and retains the generator's pinned kit and notices.
+Milestones 8 and 9 imported no upstream source or assets.
+
+## Development artifact audit
+
+The source candidate includes the root MIT license and generated-project MIT
+notices. The 18 vendored files match both the `kit.zip` member digests and Git
+blobs at `7530b84e17bbe485ea1433b0b8fa0e1554253279` in all three standalone
+examples. The placeholder SVG and its ICO/ICNS renderings match the starter
+assets byte-for-byte; see `templates/application/THIRD_PARTY.md`.
+
+| Artifact inspected | Runtime and notice findings |
+|---|---|
+| Local Arch and CMake stage | The Arch archive contained the app executable, desktop and icon data, package metadata and app/vendor notices and manifest. `ldd` resolved system Qt 6.12.1 rather than bundled libraries. The host's Qt Base, Declarative, SVG and Image Formats packages were all `6.12.1-1`; package-level license labels do not establish terms for every compiled component. |
+| Archived macOS DMG, hosted run `51607477567` | DMG identified on Linux; the earlier native `otool -L` output names Qt Core, Gui, Network, OpenGL, Qml, Quick, QuickControls2 and Svg 6.12.1 in app-local frameworks plus system libraries. Deployment logs identify QML plugin dylibs for Quick, Models, WorkerScript, Basic, Templates, Layouts and Shapes, among others. This is a partial inventory from native logs; a full mounted bundle/plugin inventory and nested notices were not verified in M9. |
+| Archived Windows ZIP and NSIS setup, same run | ZIP contains Qt Core/Gui/Network/OpenGL/QML/Quick/Controls/Layouts/Svg and supporting DLLs, QML imports, `qwindows.dll`, GIF/ICO/JPEG/SVG image plugins, network/TLS and QML tooling plugins. Also present: `msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`, `d3dcompiler_47.dll`, `dxcompiler.dll`, `dxil.dll`, and `opengl32sw.dll`. App/vendor notices were present; no complete runtime notice set was identified. The recipe feeds the same stage to CPack and NSIS, but the installer payload was not independently enumerated or run in M9. |
+
+The Windows ZIP listing and historical artifact digests are recorded in
+`out/m9/historical-inventory.log`. These digests identify the retained local
+copies from the private hosted run; they are not signatures or candidate
+package digests.
+
+For any public binaries, inventory and hash the exact final payload and map
+shipped modules, plugins and indirect/static inclusions to the chosen SDK
+build and its [SBOM](https://doc.qt.io/qt-6/sbom.html). For example, check
+FreeType, HarfBuzz, JPEG and PNG in Qt Gui/image plugins, TIFF/WebP if added,
+and Mesa/LLVM attribution for software OpenGL where bundled. Remove
+unnecessary QML tooling from release payloads and smoke the trimmed builds.
+For LGPL-covered parts, follow [LGPLv3 §4](https://doc.qt.io/qt-6/lgpl.html):
+provide prominent notices and license texts, satisfy applicable corresponding
+source obligations and demonstrate a suitable library replacement mechanism
+or provide relinkable material and required installation information. Assess
+GPL-only components or document a commercial licensing route where needed.
+
+Match each Windows runtime file to its exact SDK/toolset and applicable
+[Visual Studio 2022 terms and REDIST list](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170).
+Check DirectX components and NSIS stubs/plugins separately; inclusion in a
+tool's deployment output does not establish redistribution permission. The
+current app/kit notices are complete for their own sources, not a full
+redistribution record for the bundled runtimes.
 
 Technical references: [QML CMake integration](https://doc.qt.io/qt-6/qtqml-cmake-integration.html), [Qt Quick Dialogs](https://doc.qt.io/qt-6/qtquickdialogs-index.html), and [QML deployment script](https://doc.qt.io/qt-6/qt-generate-deploy-qml-app-script.html).

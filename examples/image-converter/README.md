@@ -5,8 +5,9 @@ images with **Open**, drag and drop, or `open PATH...`. Choose an output format
 from the deployed Qt image plugins, set quality and optional maximum width or
 height (preserving aspect ratio and never upscaling), and choose an output
 folder or keep files next to their sources. The first image appears in a
-preview. Convert runs a bounded background batch with progress, Cancel and
-Retry. Outputs are written to a temporary sibling and committed with an atomic
+preview. Tab to the input list and use Up/Down to browse a batch. Convert runs
+a bounded background batch with progress, Cancel and Retry. Outputs are
+written to a temporary sibling and committed with an atomic
 non-overwriting rename. Existing destinations, symbolic links and paths that
 would replace an input are refused; originals are never changed.
 
@@ -32,8 +33,9 @@ reports each item, including failed or cancelled items, and partial counts.
 
 ## Build and run
 
-Use CMake 3.25+, a C++20 compiler, Qt 6.12.1 (Quick, Quick Controls, SVG including
-its image plugin, and Qt Test for tests), and Ninja or GNU Make. Point
+Use CMake 3.25+, a C++20 compiler, Qt 6.12.1 (Quick, Quick Controls, Quick
+Dialogs, Concurrent, SVG including its image plugin, and Qt Test for tests),
+and Ninja or GNU Make. Point
 `CMAKE_PREFIX_PATH` at your SDK in an ignored `CMakeUserPresets.json` if Qt is
 not on CMake's default search path. With the SDK installed, configure and build
 can run offline and do not require a separate Native App Kit checkout.
@@ -65,7 +67,7 @@ python packaging/check.py stage out/stage out/stage.png
 Use Python 3.10+ (`python3` if needed). The smoke command starts the staged app
 with only system paths and checks UI rendering. It uses offscreen QPA on Linux
 and native Cocoa or Windows QPA on the other platforms. For development, run
-the app with `--capture out/starter.png --theme dark --size 320x280` in an
+the app with `--capture out/starter.png --theme dark --size 320x420` in an
 existing output directory. With a deployed bundle use `-platform cocoa` on
 macOS or `-platform windows` on Windows when capturing.
 

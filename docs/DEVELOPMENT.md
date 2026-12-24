@@ -20,6 +20,114 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 9 verification
+
+Linux x86-64 on Omarchy 4.6.1, GCC 16.2.1, Qt 6.12.1, CMake 4.5.1,
+GNU Make 4.4.1 and Ninja 1.13.2 (existing extraction at
+`out/m5/ninja/usr/bin`). Started clean at `9af3b55`. All evidence is under
+ignored `out/m9/` except the versioned source candidate (`out/release/`).
+
+- Ran the [documented Counter baseline](#milestone-6-verification) with
+  `COUNTER_CAPTURE_DIR="$PWD/out/m9/baseline"` and stage
+  `out/m9/baseline/stage`: clean `dev-make` build, CTest 3/3 (16 Qt Test
+  passes, no skips), QML lint, install and `desktop-file-validate` passed.
+  Inspected normal, compact keyboard and compact RTL captures. Scaffold
+  passed 4/4 with both Python 3.15.3 and 3.14.10; `verify-snapshot` passed all
+  18 files, and the archive contents matched the original Git blobs and all
+  three vendors (`source-provenance.log`).
+- Ran `cmake --preset package`, `cmake --build --preset package --parallel 3`,
+  `ctest --preset package -V --output-on-failure --no-tests=error`,
+  `cmake --build --preset package --target all_qmllint`,
+  `cmake --install out/build/package --prefix "$dest/stage"` and
+  `python3 packaging/check.py stage "$dest/stage" "$dest/stage.png"`
+  for all standalone references, with isolated HOME, TMPDIR and XDG paths.
+
+  | Reference | CTest (Qt Test passes including setup/cleanup) | Inspected captures |
+  |---|---|---|
+  | Focus | 2/2 (16 state, 7 window) | Compact focus, dark completion, extracted stage |
+  | Markdown | 2/2 (12 state, 8 window) | Light split, compact Find, conflict, extracted stage |
+  | Image Converter | 2/2 (12 state, 9 window) | Compact keyboard focus on row 12, compact bounds of 20,000, dark progress with legible disabled options, partial failure, extracted stage |
+
+  Zero skips. An initial one-Tab expectation in the Image Converter regression
+  failed; the final test checks the actual tab chain and verifies that Down
+  can scroll to the last row. Used the final layout test capture
+  `image-converter/captures/compact-keyboard-files.png` to verify the outline.
+  Existing Focus tests exercised persisted durations and cold restart;
+  Markdown exercised byte preservation, undo and conflict handling; Image
+  Converter exercised preserved originals, cancellation/retry and no-overwrite.
+- For each reference and the probe, created an isolated standalone Git
+  checkout, committed the app inputs, and ran
+  `python3 packaging/check.py prepare-arch out/arch`,
+  `(cd out/arch && MAKEFLAGS=-j3 makepkg --noconfirm)`,
+  `bsdtar -xf out/arch/<app>-0.1.0-1-x86_64.pkg.tar.zst -C out/unpacked` and
+  `python3 packaging/check.py stage out/unpacked/usr <capture.png>`.
+  The first Image Converter scratch copy put files at incorrect paths;
+  recreated it with tar extraction stripping the two path components.
+  The four final source checksums, `makepkg check()` runs (2/2 each),
+  extractions and 520×360 startup captures passed. Also repeated startup
+  from the archived M5.1 Linux package using the current system Qt.
+- Created a source preflight with the
+  [versioned archive command](RELEASE_NOTES.md#produce-the-local-source-archive)
+  at `9af3b55`. Installed the skill from the extracted archive with
+  `python3 tools/scaffold/native-app-kit install-skill --skills-dir "$skills"`.
+  In a `bwrap --unshare-net` namespace exposing the OS tools, installed skill
+  and project output, generated `release-probe` with
+  `new release-probe --display-name "Release Probe" --app-id org.example.ReleaseProbe
+  --qml-uri Release.Probe --parent /projects`. The generated workflow matched
+  the repository workflow. Built in a second `bwrap --unshare-net` namespace
+  exposing only the system SDK/tools, Ninja, fonts and generated project;
+  no source archive, skill bundle or kit checkout was available. Ran the
+  same package preset/build/CTest/lint/install/stage commands above. Both
+  tests passed (six Qt Test passes, zero skips); inspected stage and Arch
+  captures. See [handoff](HANDOFF.md) for final archive provenance and retest.
+- Launched the staged probe via `gtk-launch org.example.ReleaseProbe` on
+  private headless Sway with `QT_QPA_PLATFORM=wayland`,
+  `WLR_BACKENDS=headless`, `WLR_RENDERER=pixman` and
+  `WLR_LIBINPUT_NO_DEVICES=1`. One sample took 282 ms from activation to the
+  app ID appearing in `swaymsg -t get_tree -r` with `shell: xdg_shell`.
+  Used `wtype` for Tab and Space, `grim` for `wayland/probe.png` (inspected
+  Active and visible focus) and `swaymsg '[app_id="org.example.ReleaseProbe"]'
+  kill` to close it. The host logged missing `swaybg`; Qt logged one
+  unexpected `wl_keyboard.leave` during virtual keyboard input.
+- With no display and `QT_QPA_PLATFORM=invalid`, staged `--help` and
+  `--version` passed for all five binaries; Markdown `check --json` accepted
+  a 36-byte CRLF fixture and Image Converter `formats --json` reported
+  22 readable/17 writable formats. `convert --json --format webp --width 200
+  --quality 80 --output-dir <dir> <input.png>` produced 200×138 WebP and
+  `cmp` confirmed the original was unchanged. One local sample of
+  `--capture … --size 520x360` through PNG save took 80–100 ms per binary.
+  This measures an empty software-rendered window on this host, not cold
+  startup on clean machines or throughput on large inputs.
+
+The typical optional `WrapVulkanHeaders` and missing Counter LinguistTools
+diagnostics recurred. Counter RTL and Focus offscreen runs emitted the
+expected `This plugin does not support propagateSizeHints()` warnings.
+The final builds and lint had no compiler or QML diagnostics. See
+`out/m9/{baseline.log,scaffold.log,probe/isolated.log,probe/arch.log}`,
+the app `retest*.log` and `arch*.log`, and `entry-points/`.
+
+### Stabilization review and limits
+
+The starter and Counter rely on stock controls with visible keyboard focus.
+Focus also exposes all timer actions without shortcuts; Markdown keeps
+file/edit paths and a safe initial Cancel action visible. Screen readers,
+larger type with long translated labels, native pointer interaction and
+XCB were not exercised in this pass. Image Converter uses a simple
+whole-list model for each progress update; large batches warrant profiling
+before adding a row model. Markdown bounds/debounces preview but still
+does the final render on the GUI thread. The two file-oriented tools keep
+headless commands separate from GUI initialization and run file saves or
+conversions in workers. No extra shared launcher or controls API was needed.
+
+The [historical matrix](#fourth-hosted-run-and-windows-verification) covered
+macOS arm64 and Windows x86-64. The generator, workflow and pinned snapshot
+matched those inputs. The candidate's native macOS bundle/DMG and Windows
+stage/ZIP/NSIS checks were not rerun here. Application-specific native
+limits from the earlier milestones remain. Reviewed [runtime inventory and
+redistribution gaps](UPSTREAM_SOURCES.md#development-artifact-audit).
+No system packages or user configuration changed, and no push, signing or
+publication took place.
+
 ## Milestone 8 verification
 
 Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,

@@ -8,6 +8,10 @@ Local-first is the default. Apps can use online APIs, cloud services, authentica
 
 The current generator targets desktop. Linux x86-64 packaging has passed locally and in hosted CI. macOS arm64 passed hosted build, tests, lint, bundle startup and mounted-DMG launch/detach with Qt 6.12.1. Windows x86-64 passed hosted build, tests, lint, stage and ZIP startup, and per-user install/launch/uninstall with Qt 6.12.1. Android and iOS are planned. See [platform support](docs/PLATFORM_SUPPORT.md) and the [App Kit scope and naming decision](docs/decisions/0005-app-kit-scope-and-naming.md).
 
+The [0.1.0-dev.1 source candidate](docs/RELEASE_NOTES.md) was retested locally
+on Linux x86-64. The macOS and Windows results above apply to an earlier
+generated packaging probe.
+
 The [Counter](examples/counter/) is the first consumer of the shared toolkit and design system. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The tally resets on launch. Counter follows the system appearance or a supported Omarchy palette in Auto mode; see [configuration](docs/DESIGN_SYSTEM.md#counter-preferences) for overrides.
 
 The [Focus](examples/focus/) reference application is a generated standalone project with focus/break durations, visible start/pause/reset controls and shortcuts, checked persistence, an injected suspend-inclusive clock and notification seam, and in-app completion when system notifications are unavailable. It keeps the pinned `0.1.0-git.7530b84` kit snapshot and kit packaging. Linux x86-64 build, tests, staging, Arch packaging and native Wayland smoke passed; macOS, Windows and mobile Focus verification has not run. See [Milestone 6 verification](docs/DEVELOPMENT.md#milestone-6-verification).

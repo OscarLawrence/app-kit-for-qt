@@ -5,6 +5,10 @@ files and the [native CI workflow](../.github/workflows/build.yml). In this
 repository CI generates a probe from the pinned toolkit snapshot. In a
 generated repository the same workflow builds that app directly.
 
+For the [0.1.0-dev.1 source candidate](RELEASE_NOTES.md), current verification
+is Linux x86-64 with Qt 6.12.1. The macOS and Windows rows below describe the
+earlier hosted probe, not a candidate or reference-app retest.
+
 | Target | CI image and distribution | Verification |
 |---|---|---|
 | Linux x86-64 | Arch Linux `base-devel` container on `ubuntu-24.04`, rolling system Qt, GNU toolchain; staged desktop entry and Arch package | Hosted build, CTest, lint, stage and extracted package capture passed with Qt 6.12.1. Native Wayland launch by desktop ID passed locally on Omarchy. |

@@ -1,7 +1,15 @@
 # Status
 
-**Current checkpoint:** Milestone 8 — Image Converter reference application
-complete (2026-12-24). `examples/image-converter/` uses the Milestone 4
+**Current checkpoint:** Milestone 9 — local `0.1.0-dev.1` desktop development
+source candidate (2026-12-24). Linux x86-64 passed the Counter baseline,
+fresh offline generation and build, stage and Arch checks for the probe and
+three reference apps, and a Wayland probe launch by desktop ID. Image
+Converter gained keyboard batch browsing and more legible option controls.
+The candidate's macOS arm64 and Windows x86-64 artifact retests await
+approved native runners. See [release notes](RELEASE_NOTES.md) and
+[Milestone 9 verification](DEVELOPMENT.md#milestone-9-verification).
+
+Milestone 8's `examples/image-converter/` uses the Milestone 4
 generator, pinned `0.1.0-git.7530b84` snapshot and kit packaging. It provides
 drop/open preview, resize, quality and format conversion with deployed Qt
 plugins, bounded background batches with progress, cancellation and retry,
@@ -112,5 +120,7 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
   name plus the new extension, so existing destinations are refused rather
   than overwritten.
 - Minimum SDKs, native generator publication on macOS and Windows, other
-  architectures, XCB and native pointer input remain unverified. Milestone 9
-  — Desktop stabilization and development release has not started.
+  architectures, XCB and native pointer input remain unverified. The
+  [runtime inventory](UPSTREAM_SOURCES.md#development-artifact-audit) and
+  outstanding binary redistribution requirements are separate from the
+  development source candidate.

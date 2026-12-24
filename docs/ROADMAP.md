@@ -122,11 +122,17 @@ compact and stage captures. See
 [verification](DEVELOPMENT.md#milestone-8-verification) and
 [ADR 0009](decisions/0009-image-converter-batch-conversion.md).
 
-## 9. Desktop stabilization and development release — planned
-
+## 9. Desktop stabilization and development release — local checkpoint; native retest pending
 
 - Review generated and reference applications for accessibility, clean entry points, performance, data and settings compatibility, and duplication/API complexity. Verify a fresh independent project from the release payload and retest all claimed platforms/artifact types.
 - Audit attribution, bundled SDK/plugins and redistribution terms; verify docs and artifact provenance. Record known limitations, define compatibility boundaries and prepare release notes/versioned sources. Publish or sign only with user authorization and verified credentials/processes.
+
+The [0.1.0-dev.1 source candidate](RELEASE_NOTES.md) has Linux verification
+for stages and Arch packages, a fresh offline-generated project and a
+native Wayland launch. The [M9 audit](UPSTREAM_SOURCES.md#development-artifact-audit)
+records attribution and gaps for binary redistribution. The current native
+macOS and Windows artifact retest needs approval for a private hosted run
+or access to local native runners. See [M9 verification](DEVELOPMENT.md#milestone-9-verification).
 
 ## 10. Android builds and packaging — planned
 

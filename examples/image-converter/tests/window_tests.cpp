@@ -126,6 +126,7 @@ private slots:
     void cancelsRetriesAndShowsProgress();
     void reportsPartialFailures();
     void switchesCompactPreviewAndFiles();
+    void browsesBatchWithKeyboard();
     void showsTheOpenDialog();
 };
 
@@ -331,6 +332,8 @@ void WindowTests::switchesCompactPreviewAndFiles()
     WindowFixture fixture;
     fixture.start(Qt::ColorScheme::Light);
     fixture.add(input);
+    fixture.backend.setMaxWidth(20000);
+    fixture.backend.setMaxHeight(20000);
     fixture.window->resize(320, 420);
     auto *previewImage = qobject_cast<QQuickItem *>(fixture.object("previewImage"));
     QVERIFY(previewImage);
@@ -353,6 +356,39 @@ void WindowTests::switchesCompactPreviewAndFiles()
     }
     fixture.click("filesToggle");
     QTRY_VERIFY(!previewImage->isVisible());
+    QCOMPARE(fixture.warnings.count(), 0);
+}
+
+void WindowTests::browsesBatchWithKeyboard()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    QList<QUrl> urls;
+    for (int i = 0; i < 12; ++i) {
+        const auto path = directory.filePath(QStringLiteral("input-%1.png").arg(i + 1));
+        QVERIFY(writeImage(path, QSize(32, 24)));
+        urls.append(QUrl::fromLocalFile(path));
+    }
+
+    WindowFixture fixture;
+    fixture.start(Qt::ColorScheme::Light);
+    fixture.window->resize(320, 420);
+    fixture.backend.addUrls(urls);
+    auto *previewToggle = qobject_cast<QQuickItem *>(fixture.object("previewToggle"));
+    auto *list = qobject_cast<QQuickItem *>(fixture.object("inputsList"));
+    QVERIFY(previewToggle && list);
+    QTRY_COMPARE(list->property("count").toInt(), 12);
+    previewToggle->forceActiveFocus();
+    // Platform focus policies can include different controls in the tab chain.
+    for (int i = 0; i < 16 && !list->hasActiveFocus(); ++i)
+        QTest::keyClick(fixture.window, Qt::Key_Tab);
+    QVERIFY(list->hasActiveFocus());
+    QCOMPARE(list->property("currentIndex").toInt(), 0);
+    for (int i = 0; i < 11; ++i)
+        QTest::keyClick(fixture.window, Qt::Key_Down);
+    QCOMPARE(list->property("currentIndex").toInt(), 11);
+    QTRY_VERIFY(list->property("atYEnd").toBool());
+    fixture.capture(QStringLiteral("compact-keyboard-files.png"));
     QCOMPARE(fixture.warnings.count(), 0);
 }
 
