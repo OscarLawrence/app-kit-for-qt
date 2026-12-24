@@ -1,8 +1,10 @@
 # ADR 0011: Android Counter build and packaging
 
-**Status:** Implemented at the Milestone 10 checkpoint. Cross-build,
-packaging and target verification follow the
-[Android workflow](../ANDROID.md).
+**Status:** Accepted and verified in Milestone 10. Both native ABIs
+cross-built and packaged; the debug APK passed lifecycle and persistence
+checks on API 36 x86-64 (emulator ANGLE) and API 34 ARM64 (physical).
+Local AAB split installation and launch passed on the emulator. See the
+[workflow](../ANDROID.md) and [evidence](../DEVELOPMENT.md#milestone-10-verification).
 
 **Decision:** Use the matching Qt 6.12.1 host, ARM64 and x86-64 SDKs with
 Qt's supported NDK r30 and JDK 21. Keep the Qt Android toolchain in its own

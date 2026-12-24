@@ -248,6 +248,28 @@ input (Counter has no editable field). Device provisioning, signing
 credentials and store distribution remain outside scope unless approved.
 Do not mark Milestone 11 complete without device and archive evidence.
 
+### Re-verification after merging Milestone 10 (2026-12-24)
+
+`main` at `0b0d9a9` (Milestone 10 complete) was merged into `m11`. The
+conflicts were the root CMake AUTOUIC comment and the status, platform and
+handoff documents. On the merged tree, on the Linux host:
+
+- `dev-make --fresh` build, CTest 3/3, `all_qmllint`, stage install and
+  `desktop-file-validate` passed (`out/logs/m11-s3-merged-desktop.log`).
+- `python3 tests/scaffold_tests.py -v` (3.15.3) and the `/usr/bin/python3`
+  run (3.14.10) passed 4/4; `verify-snapshot` verified 18 files.
+- `android --fresh` built the APK and AAB, and `out/build/android-smoke` the
+  debug APK, using `out/m10/qt-sdk/6.12.1` and Ninja from `out/m5/ninja`
+  (`out/logs/m11-s3-android.log`).
+- The debug APK on the API 36 x86-64 emulator (headless, read-only AVD,
+  `swangle`) passed install, cold launch, two taps to 2, hot resume in the
+  same process, `count=2` in `files/settings/counter.ini`, force-stop/cold
+  restart showing 2, and dark appearance. Captures are under
+  `out/m11-s3-android/`. The ARM64 phone, the AAB split install and the
+  German catalog were not rechecked.
+- A forced-`IOS` host build (`-DIOS=ON`) compiled `ios_main.cpp` and linked
+  `Counter`. No Xcode build or hosted run was made on the merged tree.
+
 ## Milestone 10 verification
 
 Started on clean `main` at `d6598cc` (ahead of `origin/main` by two)
@@ -327,10 +349,158 @@ With `NAK_ANDROID_QT="$PWD/out/m10/qt/6.12.1"`,
 `cmake --preset android -B out/m10/configure-preflight --fresh` failed
 because `android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake` was still
 missing. CMake also printed the consequent Ninja/compiler diagnostics
-(`out/m10/configure-preflight.log`). No Android cross-build, package
-contents, install, QML/SVG, private settings, resume, restart or AAB splits
-have been verified yet. Keep both ABIs and all API levels unverified until
-the target checks pass.
+(`out/m10/configure-preflight.log`).
+
+### Android native build and emulator boot
+
+The resumable downloads verified the complete Qt archive set against Qt's
+SHA-256 files; `out/m10/extract-qt-verified.py` extracted the archives to
+`out/m10/qt-sdk/6.12.1/` and ran aqt's relocation for the three kits. NDK
+r30, the SDK platform/tools, the emulator, AOSP image and bundletool matched
+the catalog digests in [the toolchain lock](ANDROID.md). The NDK `clang++`
+reported Clang 21.0.0 (r574158c). Verified Gradle 9.5.1 against the SHA-256
+in Qt's wrapper and put the ZIP in the isolated wrapper cache.
+
+```sh
+source out/m10/android-env.sh
+export NAK_ANDROID_QT="$work/qt-sdk/6.12.1"
+cmake --preset android --fresh
+cmake --build --preset android --target counter_prepare_apk_dir --parallel 3
+cmake --build --preset android --target all_qmllint --parallel 3
+```
+
+The first build exposed Qt's AutoUIC interpreting the C++ `ui_language.h`
+as generated from `language.ui`; this Qt Quick project disables AutoUIC.
+The next build exposed the need for the Android entry point to link directly
+to `Qt6::Qml`. Both changes were applied and the desktop `dev` and `dev-make`
+configure/build/CTest 3/3/QML lint retest passed (`desktop-uic-retest.log`).
+Android linked `libcounter_arm64-v8a.so` and `libcounter_x86_64.so`;
+NDK `llvm-readelf -h` verified ELF64 AArch64 and x86-64 shared objects.
+`android-counter-deployment-settings.json` recorded both ABIs, API 28/36/36
+(minimum/target/compile) and Build Tools 37.0.0. The Qt Android platform
+and SVG image plugins were in the native stage for both ABIs. Android QML
+lint passed. Qt's secondary configure reported unused
+`QT_USE_ANDROID_TARGET_BUILD_DIR` on the fresh configure. Logs:
+`out/m10/cross-build{,-r2,-r3}.log`, `native-stage.log`, `android-lint.log`.
+
+The default Android build initially reached APK creation and failed with
+`JAVA_HOME is set to an invalid directory` while the pinned JDK was still
+downloading. The native stage target exited 0 independently of Gradle.
+
+`out/m10/sdk/emulator/emulator -accel-check` reported usable KVM v12.
+`bash out/m10/emulator-smoke.sh` created an isolated AVD against API 36
+revision 2, launched with `-port 5564 -no-window -no-snapshot -no-audio
+-gpu swiftshader -accel on`, and used a private `adb` server on port 5038.
+The guest reached `sys.boot_completed=1`, reported SDK `36` and ABI
+`x86_64`, and shut down cleanly. The emulator logged its metrics opt-out
+notice, non-ext4 Quickboot disablement, missing initial update timestamp,
+and protected range and shutdown Wi-Fi diagnostics (`emulator-boot.log`).
+No app was installed in this boot check.
+
+### Android packages and app smoke
+
+The complete Azul archive matched its catalog SHA-256; `java -version`
+reported Zulu 21.48.17, OpenJDK `21.0.10+7-LTS`. With the isolated environment
+and Qt SDK above, ran:
+
+```sh
+cmake --build --preset android --target apk --parallel 3
+cmake --build --preset android --target aab --parallel 3
+cmake --preset android -B out/build/android-smoke --fresh -DQT_ANDROID_DEPLOYMENT_TYPE=DEBUG
+cmake --build out/build/android-smoke --target apk --parallel 3
+bash out/m10/inspect-packages.sh
+```
+
+Gradle 9.5.1 and AGP 9.2.1 built the three artifacts below, retained in
+`out/m10/packages/`. The first AAB copy step matched multiple Gradle
+intermediates and both build variants; the workflow now selects
+`build/outputs/bundle/release/android-build-release.aab`. AGP warned that
+the `package` namespace attribute in Qt's source manifest is ignored,
+and the Android secondary configure reported unused
+`QT_USE_ANDROID_TARGET_BUILD_DIR`. The final package identity was correct.
+Logs: `out/m10/{package-android,debug-apk,package-inventory,release-signatures}.log`.
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `counter-unsigned.apk` | 90,082,213 | `ad6f8be8f54445da072aed7fa64226d98f9ef7360b3dbfdfe02f4cba6d842082` |
+| `counter-unsigned.aab` | 33,523,404 | `c6231d849dc3fc85e28ab5ce7e00232ca15fa04ab24400359bb43858f003838e` |
+| `counter-debug.apk` | 91,433,816 | `8e62b5d67c8e1c1762177f99827f69073932d005b6b9d148925d23794c98d678` |
+
+`unzip -tq`, `aapt2 dump badging`, `bundletool validate` and
+`bundletool dump manifest --module=base` passed. The packages identify
+`dev.nativeappkit.Counter` v0.1.0/code 1 (minimum API 28, target/compile
+API 36). The APK and AAB layouts carry both native ABIs, Qt Core/Gui/QML/
+Quick/Controls/SVG, QML plugins, the Qt Android activity/platform plugin
+and the SVG image plugin. Exact inventories are the `*.contents` files
+beside the packages. Qt's generated manifest declares network state,
+internet and legacy external-storage permissions; Counter uses its private
+settings directory and has no app networking or external-storage workflow.
+`zipalign -c -P 16 4` passed against the unsigned APK. `apksigner verify`
+rejected the unsigned APK and verified the locally debug-signed APK;
+`jarsigner -verify` reported the release AAB unsigned.
+
+Ran `bash out/m10/test-counter-emulator.sh` and
+`NAK_TEST_GPU=swangle bash out/m10/test-counter-emulator.sh` against the
+isolated AVD (1,080×2,340, 420 dpi, API 36 x86-64, private adb server port
+5038). The first `-gpu swiftshader` run installed and persisted normally
+but showed triangle clipping on the SVG, panel and button. The same
+packages rendered correctly using `-gpu swangle` (ANGLE on Mesa Vulkan)
+without app changes. Inspected the cold, tapped, resumed, restarted and
+AAB split captures under `out/m10/emulator-counter-swangle/`.
+
+ADB streamed the debug APK successfully, then `am start -W` cold-launched
+`org.qtproject.qt.android.bindings.QtActivity`. `uiautomator dump` exposed the
+Count button bounds; two `input tap` actions advanced the tally from 0 to 2.
+`run-as dev.nativeappkit.Counter find . -name counter.ini` located
+`./files/settings/counter.ini`, and reading it returned `count=2`. Home and
+relaunch preserved PID 1831 and count 2; `am force-stop` and `am start -W`
+created PID 2194 and rendered count 2 from disk. The AAB local path built
+`.apks` with bundletool 1.18.3 and the approved disposable debug key, then
+`bundletool install-apks --device-id=emulator-5564` installed the base,
+English, `x86_64` and `xxhdpi` splits. The split build cold-launched with the
+complete SVG and count 0 on a fresh install. Counter emitted no QML, loader
+or settings errors. Android logged an ashmem deprecation, the expected
+task-to-front notice on resume, and a debugger message on the release
+split. Evidence: `out/m10/counter-emulator-swangle.log`, `*.png` and
+process-filtered logs. The first bundletool run extracted temporary splits
+under `/tmp`; passing `-Djava.io.tmpdir` moved the rerun under `out/m10/tmp/`.
+
+### Physical ARM64 phone
+
+With the user's USB authorization, ran `bash out/m10/test-counter-phone.sh
+"$serial"` against the only authorized physical adb target on the private
+server at port 5039. The Fire 6 reported Android 14 (API 34) and
+`arm64-v8a,armeabi-v7a,armeabi`; `dumpsys package dev.nativeappkit.Counter`
+confirmed `primaryCpuAbi=arm64-v8a` and no secondary ABI. `adb install`
+streamed the same debug APK used by the emulator; `am start -W` returned a
+cold launch in 1,958 ms. The first UI automation lookup assumed the English
+Count label; the phone correctly loaded the German catalog and exposed
+`Weiterzählen` as the accessibility name. Re-ran the script with
+`NAK_PHONE_CONTINUE=1` and the German button name, keeping the installed
+fixture.
+
+Tapped twice, confirmed `./files/settings/counter.ini` contained `count=2`,
+and verified Home/resume kept PID 17946. Force-stop/relaunch changed it to
+18498 (698 ms cold sample) and rendered count 2. Inspected the cold, tapped,
+resumed and restarted 720×1,436 app-area captures under
+`out/m10/phone-counter/`; the dark palette, complete SVG and translated
+labels rendered correctly on hardware. The process logs contained no QML,
+loader or settings errors. Command output:
+`out/m10/counter-phone-{test,retry,abi}.log`. Removed the scratch XML from
+the phone, closed the private adb server and left the debug app installed.
+
+One physical ARM64 device (API 34) and one x86-64 emulator (API 36, ANGLE)
+are verified. API 28 and other device/API combinations, physical ARM64
+splits, Play delivery and production signed updates remain unverified.
+
+After the device checks, reran `cmake --preset <preset>`, `cmake --build
+--preset <preset> --parallel 3`, `ctest --preset <preset> -V
+--output-on-failure --no-tests=error`, `cmake --build --preset <preset>
+--target all_qmllint` and staged install/`desktop-file-validate` for
+`dev-make` and `dev`. Both passed 3/3 tests (16 Qt Test passes each, no
+skips). Repeated both scaffold suites (4/4 each), verified all 18 files, and
+rechecked the unchanged Milestone 9 archive SHA-256. Logs:
+`out/m10/final-{desktop,scaffold}.log`.
 
 The user approved a disposable debug key under `out/m10/` for the
 emulator, phone and local AAB split installation. No production signing,
@@ -395,7 +565,8 @@ ignored `out/m9/` except the versioned source candidate (`out/release/`).
   no source archive, skill bundle or kit checkout was available. Ran the
   same package preset/build/CTest/lint/install/stage commands above. Both
   tests passed (six Qt Test passes, zero skips); inspected stage and Arch
-  captures. See [handoff](HANDOFF.md) for final archive provenance and retest.
+  captures. See the [final hosted retest](#final-hosted-native-retest-run-51631512068)
+  for archive provenance.
 - Launched the staged probe via `gtk-launch org.example.ReleaseProbe` on
   private headless Sway with `QT_QPA_PLATFORM=wayland`,
   `WLR_BACKENDS=headless`, `WLR_RENDERER=pixman` and

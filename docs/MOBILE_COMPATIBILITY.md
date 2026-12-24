@@ -110,7 +110,7 @@ The Android and iOS checkpoints added explicit mobile target handling,
 minimal Counter entry points and private settings persistence; see
 [ADR 0011](decisions/0011-android-counter-build.md) and
 [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md). Android
-runtime checks are in progress. iOS simulator build/install/launch,
+runtime checks passed in Milestone 10. iOS simulator build/install/launch,
 QML/SVG, seeded private settings restore, tap increment with changed-count
 background save, Arabic/RTL switch, safe areas, rotation, no unexpected
 keyboard/text field, icon/localization checks, home-screen icon and an
@@ -149,7 +149,7 @@ release claims. See [license policy](UPSTREAM_SOURCES.md#license-policy).
   cancellation and partial results usable at compact widths.
 
 Implement adapters or shared components only after a concrete app or
-device test proves the need. See [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--in-progress).
+device test proves the need. See [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--complete).
 
 References: [Qt for Android setup](https://doc.qt.io/qt-6/android-getting-started.html),
 [Qt for iOS](https://doc.qt.io/qt-6/ios.html),

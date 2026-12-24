@@ -22,7 +22,7 @@ if(ANDROID)
         QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
         QT_ANDROID_VERSION_CODE 1
     )
-    target_link_libraries(counter PRIVATE Qt6::Svg)
+    target_link_libraries(counter PRIVATE Qt6::Qml Qt6::Svg)
     qt_import_plugins(counter INCLUDE Qt6::QSvgPlugin)
 elseif(IOS)
     qt_add_executable(counter ios_main.cpp)

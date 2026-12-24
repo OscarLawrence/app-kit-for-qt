@@ -40,7 +40,7 @@ export ANDROID_USER_HOME="$work/android-user" ANDROID_AVD_HOME="$work/avd"
 export GRADLE_USER_HOME="$work/gradle"
 export JAVA_HOME="$work/jdk"
 export PATH="$JAVA_HOME/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
-export JAVA_TOOL_OPTIONS="-Duser.home=$HOME"
+export JAVA_TOOL_OPTIONS="-Duser.home=$HOME -Djava.io.tmpdir=$TMPDIR"
 unset QML_IMPORT_PATH QML2_IMPORT_PATH
 
 (cd "$work/downloads" &&
@@ -82,17 +82,20 @@ and resolves AGP and dependencies from the SDK's Gradle repositories.
 
 ```sh
 cmake --preset android --fresh
-cmake --build --preset android --parallel 3
 cmake --build --preset android --target apk --parallel 3
 cp out/build/android/examples/counter/android-build/counter.apk "$work/packages/counter-unsigned.apk"
 cmake --build --preset android --target aab --parallel 3
-find out/build/android -name '*.aab' -print
+cp out/build/android/examples/counter/android-build/build/outputs/bundle/release/android-build-release.aab \
+  "$work/packages/counter-unsigned.aab"
 ```
 
 Build the two targets sequentially because they share Qt's Gradle staging
-tree. Copy the AAB into `$work/packages` to keep it across rebuilds and use the
-retained artifacts as `apk` and `aab` below. The Release preset produces
-unsigned packages.
+tree. Use the retained artifacts as `apk` and `aab` below. Qt's AAB target
+also generates a debug variant; retain the unsigned release output as shown.
+
+To check the two native payloads without invoking Gradle, build
+`cmake --build --preset android --target counter_prepare_apk_dir --parallel 3`.
+Qt also includes APK generation in the default Android build.
 
 ```sh
 tools="$ANDROID_SDK_ROOT/build-tools/37.0.0"
@@ -121,9 +124,11 @@ cmake --build out/build/android-smoke --target apk --parallel 3
 ```
 
 Select the serial returned by `adb devices -l`. For the emulator, create a
-local AVD using `system-images;android-36;default;x86_64` with the pinned
-`avdmanager` and start it with `$ANDROID_SDK_ROOT/emulator/emulator -avd
-counter-m10 -no-snapshot -gpu swiftshader`. On a phone, use an authorized
+local AVD using `system-images;android-36;default;x86_64` and start it with
+`$ANDROID_SDK_ROOT/emulator/emulator -avd counter-m10 -no-snapshot
+-no-metrics -gpu swangle`. The direct `swiftshader` mode rendered triangle
+artifacts on the verification host; ANGLE rendered the same APK correctly.
+On a phone, use an authorized
 USB-debugging connection and confirm ARM64 with `adb -s "$serial" shell
 getprop ro.product.cpu.abilist`.
 
