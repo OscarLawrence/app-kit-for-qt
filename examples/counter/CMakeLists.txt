@@ -27,6 +27,7 @@ if(ANDROID)
 elseif(IOS)
     qt_add_executable(counter ios_main.cpp)
     set_target_properties(counter PROPERTIES
+        OUTPUT_NAME "Counter"
         MACOSX_BUNDLE TRUE
         MACOSX_BUNDLE_BUNDLE_NAME "Counter"
         MACOSX_BUNDLE_GUI_IDENTIFIER "dev.nativeappkit.Counter"

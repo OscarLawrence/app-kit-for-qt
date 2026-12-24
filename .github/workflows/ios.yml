@@ -46,6 +46,10 @@ jobs:
           plutil -lint "$app/Info.plist"
           plutil -p "$app/Info.plist" | tee out/ios-info.plist.txt
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = "Counter"
+          binary="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
+          lipo -archs "$binary" | tee out/ios-simulator-arch.txt
+          test "$(cat out/ios-simulator-arch.txt)" = "arm64"
       - name: Install, launch, background and relaunch on Simulator
         run: |
           udid=$(python3 - <<'PY'
@@ -72,15 +76,19 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$APP_PATH"
+          container=$(xcrun simctl get_app_container "$udid" dev.nativeappkit.Counter data)
+          config="$container/Library/Preferences/Native App Kit/counter/counter.ini"
+          mkdir -p "$(dirname "$config")"
+          printf '[General]\ncount=7\n' > "$config"
           xcrun simctl launch "$udid" dev.nativeappkit.Counter
           wait_for_app
           sleep 2
           xcrun simctl io "$udid" screenshot out/ios-simulator-launch.png
-          container=$(xcrun simctl get_app_container "$udid" dev.nativeappkit.Counter data)
           xcrun simctl launch "$udid" com.apple.Preferences
           sleep 2
           find "$container" -maxdepth 5 -type f | sort | tee out/ios-container-files.txt
-          find "$container" -name counter.ini -exec cat {} + > out/ios-counter-ini.txt || true
+          cat "$config" | tee out/ios-counter-ini.txt
+          grep -qx 'count=7' out/ios-counter-ini.txt
           xcrun simctl terminate "$udid" com.apple.Preferences || true
           xcrun simctl launch "$udid" dev.nativeappkit.Counter || true
           wait_for_app
@@ -91,6 +99,10 @@ jobs:
           wait_for_app
           sleep 2
           xcrun simctl io "$udid" screenshot out/ios-simulator-restart.png
+          xcrun simctl ui "$udid" appearance dark
+          sleep 2
+          xcrun simctl io "$udid" screenshot out/ios-simulator-dark.png
+          xcrun simctl ui "$udid" appearance light
           xcrun simctl shutdown "$udid"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -133,7 +145,9 @@ jobs:
           lipo -archs "$binary" | tee out/ios-device-arch.txt
           test "$(cat out/ios-device-arch.txt)" = "arm64"
           plutil -lint "$app/Info.plist"
-          plutil -extract CFBundleIdentifier raw "$app/Info.plist"
+          plutil -p "$app/Info.plist" | tee out/ios-device-info.plist.txt
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
+          test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = "Counter"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
