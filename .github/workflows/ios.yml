@@ -40,7 +40,7 @@ jobs:
           cmake --version
           cmake --preset ios-simulator
           cmake --build --preset ios-simulator
-          app=$(find out/build/ios-simulator -maxdepth 3 -name '*.app' -type d | head -n 1)
+          app=$(find out/build/ios-simulator -maxdepth 6 -name '*.app' -type d | head -n 1)
           test -n "$app"
           echo "APP_PATH=$PWD/$app" >> "$GITHUB_ENV"
           plutil -lint "$app/Info.plist"
@@ -127,7 +127,7 @@ jobs:
         run: |
           cmake --preset ios-device -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
           cmake --build --preset ios-device
-          app=$(find out/build/ios-device -maxdepth 3 -name '*.app' -type d | head -n 1)
+          app=$(find out/build/ios-device -maxdepth 6 -name '*.app' -type d | head -n 1)
           test -n "$app"
           binary="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
           lipo -archs "$binary" | tee out/ios-device-arch.txt

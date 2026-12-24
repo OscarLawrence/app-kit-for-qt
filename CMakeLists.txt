@@ -14,6 +14,9 @@ else()
 endif()
 qt_standard_project_setup(REQUIRES 6.8)
 
+# No .ui files are used; AUTOUIC would treat ui_language.h as a uic header on Xcode.
+set(CMAKE_AUTOUIC OFF)
+
 option(BUILD_TESTING "Build the host tests" ${testing_default})
 if(NAK_MOBILE_TARGET AND BUILD_TESTING)
     message(FATAL_ERROR "Counter's CTest suite runs on the desktop host. Configure Android and iOS with BUILD_TESTING=OFF.")
