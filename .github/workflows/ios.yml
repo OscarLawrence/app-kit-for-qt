@@ -193,7 +193,9 @@ jobs:
           cat "$config" | tee out/ios-counter-ini-rotation.txt
           grep -qx 'count=8' out/ios-counter-ini-rotation.txt
           xcrun simctl terminate "$udid" dev.nativeappkit.Counter || true
-
+      - name: Export simulator UI test attachments
+        if: always()
+        run: |
           for bundle in out/uitest-*.xcresult; do
             test -d "$bundle" || continue
             destination="${bundle%.xcresult}-attachments"
@@ -212,13 +214,16 @@ jobs:
                   for attachment in test.get("attachments", []):
                       name = (attachment.get("suggestedHumanReadableName")
                               or attachment.get("name") or "attachment")
+                      safe = "".join(ch if ch.isalnum() or ch in "-_." else "-" for ch in name)
                       source = directory / attachment["exportedFileName"]
                       if source.exists() and source.suffix.lower() in (".png", ".jpg", ".jpeg"):
-                          destination = pathlib.Path("out") / f"ios-{name}.png"
+                          destination = pathlib.Path("out") / f"ios-{safe}.png"
                           shutil.copyfile(source, destination)
                           print("Copied", source, "->", destination)
           PY
-          xcrun simctl shutdown "$udid"
+          if [ -n "${SIMULATOR_UDID:-}" ]; then
+            xcrun simctl shutdown "$SIMULATOR_UDID" || true
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
