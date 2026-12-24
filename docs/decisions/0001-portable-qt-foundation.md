@@ -1,6 +1,6 @@
 # ADR 0001: Portable Qt Quick foundation
 
-**Status:** Accepted in Milestone 1; minimum toolchain verification pending.
+**Status:** Accepted in Milestone 1. Milestone 2 verified the static QML module and its generated plugin in the app and UI test, Basic rendering with software and native OpenGL, and the Make workflow on Omarchy with Qt 6.12.1. See [verification](../DEVELOPMENT.md#milestone-2-verification). Minimum toolchains, Ninja and other platforms still need verification.
 
 **Decision:** Use C++20, Qt 6.8+, CMake 3.25+, and Python 3.11+ for the generator. Initial CI compiler families are GCC 12+, Clang 16+ / Apple Clang 16+, and MSVC from VS 2022 (17.10+ as the initial baseline). Treat these as policy floors to test, not verified compatibility. Use a fixed Qt patch/SDK per CI job, with a Qt 6.8.x floor job and a current Omarchy system Qt run. Use Ninja by default; support Unix Makefiles on this host. Match the Windows Qt kit to its MSVC ABI and macOS Qt kits to the intended architecture.
 

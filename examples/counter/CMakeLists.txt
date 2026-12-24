@@ -1,0 +1,57 @@
+function(counter_cxx target)
+    target_compile_features(${target} PRIVATE cxx_std_20)
+    set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /permissive-)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endfunction()
+
+qt_add_qml_module(counter_module
+    STATIC
+    URI NativeAppKit.Counter
+    CLASS_NAME CounterPlugin
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/NativeAppKit/Counter"
+    SOURCES counter.h counter.cpp
+    QML_FILES Main.qml
+    RESOURCES counter.svg
+)
+target_link_libraries(counter_module PRIVATE Qt6::Quick Qt6::QuickControls2)
+counter_cxx(counter_module)
+
+qt_add_executable(counter main.cpp)
+target_link_libraries(counter PRIVATE counter_moduleplugin Qt6::Quick)
+target_compile_definitions(counter PRIVATE COUNTER_VERSION="${PROJECT_VERSION}")
+counter_cxx(counter)
+
+install(TARGETS counter RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES dev.nativeappkit.Counter.desktop
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+    install(FILES counter.svg
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
+        RENAME dev.nativeappkit.Counter.svg)
+endif()
+install(FILES "${PROJECT_SOURCE_DIR}/LICENSE"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/native-app-kit")
+
+if(BUILD_TESTING)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+
+    add_executable(counter_state_tests tests/state_tests.cpp)
+    target_include_directories(counter_state_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(counter_state_tests PRIVATE counter_module Qt6::Test)
+    counter_cxx(counter_state_tests)
+    add_test(NAME counter.state COMMAND counter_state_tests)
+
+    qt_add_executable(counter_window_tests tests/window_tests.cpp)
+    target_include_directories(counter_window_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(counter_window_tests PRIVATE counter_moduleplugin Qt6::Quick Qt6::Test)
+    counter_cxx(counter_window_tests)
+    add_test(NAME counter.window COMMAND counter_window_tests)
+    set_tests_properties(counter.window PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QPA_PLATFORMTHEME="
+    )
+    set_tests_properties(counter.state counter.window PROPERTIES TIMEOUT 20)
+endif()

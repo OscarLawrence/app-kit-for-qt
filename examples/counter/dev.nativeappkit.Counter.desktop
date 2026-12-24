@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Counter
+Comment=Count presses
+Exec=counter
+Icon=dev.nativeappkit.Counter
+Terminal=false
+Categories=Utility;

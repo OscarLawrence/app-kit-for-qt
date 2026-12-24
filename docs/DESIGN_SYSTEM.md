@@ -2,6 +2,8 @@
 
 Start with Qt Quick Controls **Basic** as a predictable cross-platform base. Use Controls for interaction, focus, accessible roles and state; make the window, layout and palette distinctive with a restrained neutral surface, one accent and clear hierarchy. Use native dialogs whenever Qt's platform support provides them. Use a standard control directly until the kit can remove real duplication.
 
+The Milestone 2 Counter uses a fixed dark palette scoped to its window, a stock Basic button with a cyan fill and a visible amber keyboard-focus border, and a centered tally that keeps its label close as the window grows. See the [inspected layouts](DEVELOPMENT.md#milestone-2-verification). Live palettes and reusable tokens start in Milestone 3.
+
 ## Token contract (Milestone 3)
 
 | Group | Initial roles |

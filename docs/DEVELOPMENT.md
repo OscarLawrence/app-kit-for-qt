@@ -1,8 +1,6 @@
 # Development and verification
 
-There are no project build targets at the architecture checkpoint. The commands in the first section are the intended Milestone 2 interface; create and verify them in that milestone.
-
-## Native App Kit workflow from Milestone 2
+## Native App Kit workflow
 
 ```sh
 cmake --preset dev
@@ -12,9 +10,64 @@ cmake --build --preset dev --target all_qmllint
 cmake --install out/build/dev --prefix out/stage/counter
 ```
 
-Use `dev-make` and `out/build/dev-make` locally if Ninja is missing. Keep `CMakeUserPresets.json` available for per-machine options. On macOS/Windows use the matching Qt SDK paths (e.g. `CMAKE_PREFIX_PATH` in a user preset) and a native compiler environment. Multi-config builds must name the configuration for build/test/install. Install into `out/` by default; only install into a real user prefix at the user's request.
+Use `dev-make` and `out/build/dev-make` if Ninja is missing. The build requires Qt Quick and Quick Controls, Qt Test when `BUILD_TESTING=ON`, and the Qt SVG image format plugin at runtime for the embedded mark. The staged executable (`out/stage/counter/bin/counter` on Linux) uses the system Qt runtime. Keep `CMakeUserPresets.json` available for per-machine options. On macOS/Windows use the matching Qt SDK paths (e.g. `CMAKE_PREFIX_PATH` in a user preset) and a native compiler environment. Multi-config builds must name the configuration for build/test/install. Install into `out/` by default; only install into a real user prefix at the user's request.
 
 Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as a runtime dependency. Separate core and GUI tests when their application initialization differs. Use temporary paths and explicit `QSettings` test storage, rather than relying solely on `HOME` redirection (especially for Windows registry/macOS native preferences). Keep true headless CLI tests separate from UI tests using Qt offscreen. UI tests load the actual module, collect QML warnings, use `QSignalSpy` for notification assertions and `QTest` for key/click events. Prefer readiness conditions (`QTRY_*`) over fixed sleeps, with bounded timeouts. Review visual output separately. Record the command, environment, counts, warnings, failures and screenshots inspected in status/handoff.
+
+## Milestone 2 verification
+
+Verified 2026-12-24 on Omarchy 4.6.1 x86-64, Hyprland 0.57.2 (`0.57.2-12.1`), GCC 16.2.1, CMake 4.5.1, GNU Make 4.4.1 and Qt 6.12.1 (base, declarative, SVG and Wayland). Ninja and Qt Linguist were absent. At clean `main` checkpoint `9d7d966`, `cmake --list-presets` and `cmake --preset dev-make` reported the missing `CMakePresets.json`; `ctest --show-only --no-tests=error` listed 0 tests. That checkout contained documentation only.
+
+Final build, tests, capture and install commands, from the repository root:
+
+```sh
+mkdir -p out/tmp out/logs out/captures
+export TMPDIR="$PWD/out/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --clean-first --parallel 4
+ctest --preset dev-make --output-on-failure --no-tests=error
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 COUNTER_CAPTURE_DIR="$PWD/out/captures" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --install out/build/dev-make --prefix out/stage/counter
+desktop-file-validate out/stage/counter/share/applications/dev.nativeappkit.Counter.desktop
+cmake -S . -B out/build/no-tests -G "Unix Makefiles" -DBUILD_TESTING=OFF
+cmake --build out/build/no-tests --parallel 4
+ldd out/stage/counter/bin/counter
+```
+
+- The first build hit the host `/tmp` quota. With `TMPDIR` in `out/`, the clean build and the `BUILD_TESTING=OFF` build succeeded without compiler warnings. Both configure runs reported `Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)` twice; OpenGL was available. The staged binary linked system Qt libraries and had no Qt Test dependency.
+- Both CTest runs passed 2/2 (`counter.state`, `counter.window`); verbose totals were 8 Qt Test passes including setup and cleanup, zero failures or skips, and no Qt or QML warnings. The window test used the offscreen QPA plugin and software rendering. `all_qmllint` completed without diagnostics. The capture directory must exist; a failed image grab or write fails the test.
+- Inspected `out/captures/normal-mouse.png` (520×416, count `1` after a click) and `out/captures/compact-keyboard.png` (320×336, count `2` after Tab and two Space presses). The mark, count, button and keyboard hint were legible with no clipping; the compact capture showed the amber focus border. Enlarging the native window prompted a layout fix to keep the count grouped with its label.
+- Staged `bin/counter`, the reverse-DNS desktop entry, hicolor SVG and MIT license under `out/stage/counter/`. `desktop-file-validate` returned success without diagnostics.
+
+### Native Wayland smoke
+
+The staged binary ran in the existing Omarchy session with its inherited `QT_QPA_PLATFORMTHEME=qtengine`. Launch and capture commands (assign `geometry` and `address` from `hyprctl` only after confirming the focused window belongs to the new `pid`):
+
+```sh
+unset QML_IMPORT_PATH QML2_IMPORT_PATH QT_QUICK_BACKEND QSG_RHI_BACKEND QT_PLUGIN_PATH LD_LIBRARY_PATH
+QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1 QSG_INFO=1 XDG_CACHE_HOME="$PWD/out/native-cache" \
+  "$PWD/out/stage/counter/bin/counter" >out/logs/native.log 2>&1 &
+pid=$!
+hyprctl -j activewindow
+# After the window maps, verify the PID, class and xwayland fields.
+active=$(hyprctl -j activewindow)
+address=$(jq -r '.address' <<<"$active")
+geometry=$(jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' <<<"$active")
+grim -g "$geometry" out/captures/native-initial.png
+wtype -k Tab -k space -k space
+# Allow the updated frame to be presented.
+grim -g "$geometry" out/captures/native-keyboard.png
+hyprctl dispatch "hl.dsp.window.close({ window = \"address:$address\" })"
+wait "$pid"
+```
+
+Hyprland reported title `Counter`, class `dev.nativeappkit.Counter`, `xwayland: false`, and a 1005×608 logical tile at 1.25× display scale on the final run. The two inspected 1256×760 PNGs show count `0` before input and `2` with visible keyboard focus after input. Qt used the threaded scene graph and Intel Mesa OpenGL 4.6. The close dispatch returned `ok` and the app exited 0. The Qt platform plugin logged `Failed to register with host portal` (`org.freedesktop.portal.Error.Failed`: `Could not register app ID: Connection already associated with an application ID`); no QML warnings appeared.
+
+Mouse activation was covered by the offscreen test; native pointer input, launcher registration, real portal dialogs, packaged execution, XCB, the Qt 6.8 / minimum compiler versions, Ninja and other OS/architecture targets were not exercised. Light/dark switching, catalogs/RTL and shared theming are Milestone 3 work. Logs, images and staged files are local ignored output.
 
 ## Milestone 1 research baseline
 

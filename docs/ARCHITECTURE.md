@@ -1,6 +1,6 @@
 # Architecture
 
-This is the implementation design accepted in Milestone 1; directories and interfaces below are introduced only when used.
+The design was accepted in Milestone 1. Milestone 2 implements the Counter; shared directories and interfaces below are introduced only when used.
 
 ## Boundaries
 
@@ -15,7 +15,7 @@ This is the implementation design accepted in Milestone 1; directories and inter
 
 `main` selects the launch path, sets stable identity before paths/settings are consulted, owns services and backend, and creates the QML engine last so it is destroyed first. Set organization, domain, name and version; keep the reverse-DNS bundle/desktop ID separate from display name, executable slug and QML URI. Keep IDs stable across display name changes and use a test namespace for the Counter.
 
-Start with an app-owned C++ backend target and an embedded app QML module. Register backends as named, uncreatable QML types, and supply their existing instances as required root properties before loading. Use `QQmlApplicationEngine::loadFromModule`, check startup errors and exit nonzero when root creation fails. Keep backend state testable through the same targets used by the app. Link and import the app module in the UI test, including any generated static plugin, so both load the same resource-backed `Main`. Prove this in a fresh build without pointing `QML_IMPORT_PATH` at source files. Use `qt_add_resources` for other assets and Qt's translation tooling for catalogs when added.
+Counter's app-owned `counter_module` is a static backing target for `NativeAppKit.Counter`. It registers `Counter` as a named, uncreatable QML type and embeds `Main.qml` and the SVG with `qt_add_qml_module`. The app and window test link the generated `counter_moduleplugin` and let Qt's CMake integration import it. Both inject an existing `Counter` as a required root property and load the same resource-backed `Main` with `QQmlApplicationEngine::loadFromModule`. The app exits nonzero if root creation fails. The state test links the backing target directly. The build, headless window test and staged launch were verified without source QML import paths. Use `qt_add_resources` for other assets and Qt's translation tooling for catalogs when added.
 
 ## Application services
 

@@ -1,10 +1,10 @@
 # Platform support and distribution
 
-Milestone 1 verified only the upstream scaffold on Omarchy Linux x86-64. The table describes Native App Kit targets; none has been built yet.
+Milestone 2 built and ran the kit's Counter on Omarchy Linux x86-64. Distribution verification starts in Milestone 5.
 
 | Target | Planned toolchain and distribution | Kit verification |
 |---|---|---|
-| Linux x86-64 | GCC with system Qt on Omarchy; fixed compatible Qt SDK on a supported Linux CI runner; staged install and Arch package | Pending Milestones 2 and 5 |
+| Linux x86-64 | GCC with system Qt on Omarchy; fixed compatible Qt SDK on a supported Linux CI runner; staged install and Arch package | Counter built, tested offscreen and smoke-tested from a staged install on Omarchy Wayland ([M2 results](DEVELOPMENT.md#milestone-2-verification)); package and CI unverified |
 | macOS arm64 | Apple Clang and native Qt arm64; `.app` bundle, unsigned DMG for development | Unverified |
 | macOS x86-64 | Intel host/runner and compatible Qt/SDK where available; separate bundle/DMG | Unverified; runner and SDK availability to confirm |
 | Windows x86-64 | VS 2022 and MSVC Qt kit; staged `.exe` and runtime, unsigned installer | Unverified |

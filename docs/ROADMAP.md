@@ -8,13 +8,15 @@ Dependencies flow in order. Milestones 6–8 are kept sequential to feed app dis
 - Inventory available and missing toolchains. Run an isolated upstream scaffold build, test, capture and staged install; distinguish observed results from proposed targets.
 - Record repository boundaries, toolchain and dependency decisions, design and platform plans, and acceptance criteria through release. Create the initial repository and final handoff.
 
-## 2. Minimal working foundation — next
+## 2. Minimal working foundation — complete
 
 - Add CMake/CTest and presets (`dev`, `dev-make`), C++20 with target-scoped compiler options, and a working Counter with a typed C++ backend, Qt Quick Controls, embedded QML and an asset.
 - Unit tests cover count changes and signal notifications; real-window tests cover module loading with no QML warnings, activation by button and keyboard, and focus. A development capture shows a visible count/control, normal and compact layout, and keyboard focus.
 - Configure and build cleanly, run registered tests with zero skipped, lint QML, stage install in ignored output, and smoke the application on Omarchy x86-64. Record the SDK, exact commands, results, warnings and which runner (native or offscreen) was used. Keep other OSes unverified. No generator, portal or packaging system required.
 
-## 3. Shared toolkit and design system — planned
+See [Milestone 2 verification](DEVELOPMENT.md#milestone-2-verification) for the offscreen and native results.
+
+## 3. Shared toolkit and design system — next
 
 - Extract reusable identity, paths, logging and preference/atomic save primitives; consume them from Counter. Implement typed token state, native system light/dark, custom theme defaults and optional Linux Omarchy theme and language providers.
 - Introduce a reusable Qt Quick module with a themed window and only components justified by actual reuse; use Qt Linguist catalogs when added. Keep bindings typed and avoid Linux-specific dependencies on other platforms. Test both enabled integration and disabled generic paths.
