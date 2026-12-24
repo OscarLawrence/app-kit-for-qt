@@ -115,8 +115,9 @@ export was named `Untitled`, since only Android set a default name. Afterwards
 `AdaptivePage` measures from the keyboard height on iOS and keeps 24 points
 below the cursor, iOS sets the same default name, and the tests navigate the
 picker and check that import restores the exported text. None of this has run
-on iOS. Desktop dev-make CTest passed 4/4 and `all_qmllint` passed; the phone
-was not rechecked.
+on iOS. Desktop dev-make CTest passed 4/4 and `all_qmllint` passed. On the
+phone, after 30 returns the cursor stayed above the keyboard with the tabs in
+place.
 
 ### ARM64 phone
 
