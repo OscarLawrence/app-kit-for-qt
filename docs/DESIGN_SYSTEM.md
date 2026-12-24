@@ -12,6 +12,13 @@ selection even while the field has focus. Save errors appear above the
 document, and Cancel initially takes focus in the unsaved-changes dialog.
 See [Milestone 7 captures](DEVELOPMENT.md#markdown-build-tests-and-captures).
 
+Image Converter keeps Open, Convert/Retry, Cancel, a progress bar, format,
+quality, size bounds and output-folder controls visible above an input list
+and split preview. Below 480 logical pixels it switches between Files and
+Preview. Failed rows pair text with error color, preview loads are skipped
+when the probe fails, and compact SpinBox widths keep values visible. See
+[Milestone 8 captures](DEVELOPMENT.md#milestone-8-verification).
+
 Desktop and future mobile views share color, typography, spacing and
 interaction semantics. Use width available to the content to choose layouts;
 keep primary actions visible and reachable without hover, right click, drag

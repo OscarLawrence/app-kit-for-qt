@@ -37,6 +37,14 @@ from an injected Qt Quick picker boundary. The display-free `check` command
 uses the same byte validation under `QCoreApplication`. See
 [ADR 0008](decisions/0008-markdown-document-and-desktop-writes.md).
 
+`examples/image-converter/` uses the same snapshot and packaging. Its
+`Converter` core owns deployed-plugin format reporting, option validation,
+bounded resize/convert, sequential cancellable batches and atomic
+non-overwriting outputs. `Backend` runs that core through Qt Concurrent for
+the preview UI and progress/cancel/retry state; display-free `formats` and
+`convert --json` commands reuse the same core under `QCoreApplication`. See
+[ADR 0009](decisions/0009-image-converter-batch-conversion.md).
+
 ## Application services
 
 - **Persistence:** `QStandardPaths` supplies app-local data, config, cache and state; use `QSettings` for validated preferences and check `sync()` / status at persistence boundaries. Store user documents at user-selected locations. Use SQLite through Qt SQL only for an app that needs it. Introduce a revision or a migration when a persistent format evolves.

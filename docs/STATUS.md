@@ -1,13 +1,15 @@
 # Status
 
-**Current checkpoint:** Milestone 7 — Markdown reference application complete
-(2026-12-24). `examples/markdown/` uses the Milestone 4 generator, pinned
-`0.1.0-git.7530b84` snapshot and kit packaging. It includes a local UTF-8
-editor, undo/redo, find, checked saves, unsaved dismissal, asset-free Qt
-preview and the display-free `check` command. Milestone 5.1's
+**Current checkpoint:** Milestone 8 — Image Converter reference application
+complete (2026-12-24). `examples/image-converter/` uses the Milestone 4
+generator, pinned `0.1.0-git.7530b84` snapshot and kit packaging. It provides
+drop/open preview, resize, quality and format conversion with deployed Qt
+plugins, bounded background batches with progress, cancellation and retry,
+atomic non-overwriting outputs, and display-free `formats`/`convert --json`
+commands. Milestone 5.1's
 [fourth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
 at `0e8fa42` remains the hosted verification for the generated packaging probe;
-there has been no hosted run for Focus or Markdown.
+there has been no hosted run for Focus, Markdown or Image Converter.
 
 The [standalone Go CLI](decisions/0006-standalone-go-cli.md) is the agreed
 direction for Milestone 15. Focus and Markdown used the existing Python generator.
@@ -52,6 +54,16 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
   a fixture through Qt's real fallback dialog and used Save As to create a
   non-ASCII filename with the exact edited bytes; the original was unchanged.
   See [Milestone 7 verification](DEVELOPMENT.md#milestone-7-verification).
+- Milestone 8: Linux x86-64 Debug and Release passed CTest 2/2 (12 state and
+  8 window passes, zero skips), QML lint, kit stage and isolated Arch package
+  checks, and an Omarchy-disabled/no-tests build. Inspected preview, progress,
+  cancellation/retry, partial-failure, compact and 520×360 stage captures.
+  Display-free `formats --json` reported deployed-plugin formats and
+  `convert --json` produced resized WebP from a PNG with the original
+  unchanged. A staged native Hyprland launch mapped the fixture preview and
+  closed cleanly. See
+  [Milestone 8 verification](DEVELOPMENT.md#milestone-8-verification) and
+  [ADR 0009](decisions/0009-image-converter-batch-conversion.md).
 - Four private hosted runs exercised the generated packaging probe on all
   three matrix targets. The [fourth run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
   at `0e8fa42` passed every job. Linux passed scaffold 4/4, Release build,
@@ -93,6 +105,12 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
 - Markdown was verified only on Linux x86-64 with Qt 6.12.1. System portal
   file selection, macOS, Windows (including console output), mobile and
   translations are unverified. It retains the generated placeholder icon.
+- Image Converter was verified only on Linux x86-64 with Qt 6.12.1 and system
+  Qt image plugins. Native Wayland dialog selection and drag and drop from a
+  compositor, XCB, macOS, Windows, mobile and translations are unverified. It
+  retains the generated placeholder icon. Output names use the source base
+  name plus the new extension, so existing destinations are refused rather
+  than overwritten.
 - Minimum SDKs, native generator publication on macOS and Windows, other
-  architectures, XCB and native pointer input remain unverified. Milestone 8
-  — Image Converter has not started.
+  architectures, XCB and native pointer input remain unverified. Milestone 9
+  — Desktop stabilization and development release has not started.

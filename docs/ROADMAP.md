@@ -102,13 +102,28 @@ the non-ASCII copy matched the expected edit. See
 [verification](DEVELOPMENT.md#milestone-7-verification) and
 [ADR 0008](decisions/0008-markdown-document-and-desktop-writes.md).
 
-## 8. Image Converter reference application — planned
+## 8. Image Converter reference application — complete
 
 - Generate, test and package a drop/open preview, resize and convert tool with Qt image readers/writers. Report available formats from deployed plugins and verify output from both GUI and display-free CLI (`--json`).
 - Background batch conversion has bounded work, progress and cancellation. Test mixed inputs, invalid options and corrupt images, cancellation and retry, input/output aliasing and existing destinations. Preserve originals and report partial results consistently. Inspect preview and progress states and smoke the installed tool.
 - Keep conversion independent of CLI arguments, drag and drop, and external executables. Provide an accessible open action and compact progress UI.
 
+Generated `examples/image-converter/` with the pinned `0.1.0-git.7530b84`
+snapshot and kit packaging. The app-owned `Converter` core lists deployed
+reader/writer formats, validates options, resizes without upscaling, bounds
+inputs and runs sequential cancellable batches with atomic non-overwriting
+outputs and per-item results. `Backend` runs the same core through Qt
+Concurrent for the accessible Open/drop preview UI, progress, cancellation
+and retry. Display-free `formats` and `convert --json` reuse the core. Linux
+x86-64 Debug and Release CTest passed 2/2 (12 state and 8 window passes, zero
+skips), as did QML lint, stage and Arch checks, the no-Omarchy build and a
+native Wayland smoke. Inspected preview, progress, cancel/retry, partial,
+compact and stage captures. See
+[verification](DEVELOPMENT.md#milestone-8-verification) and
+[ADR 0009](decisions/0009-image-converter-batch-conversion.md).
+
 ## 9. Desktop stabilization and development release — planned
+
 
 - Review generated and reference applications for accessibility, clean entry points, performance, data and settings compatibility, and duplication/API complexity. Verify a fresh independent project from the release payload and retest all claimed platforms/artifact types.
 - Audit attribution, bundled SDK/plugins and redistribution terms; verify docs and artifact provenance. Record known limitations, define compatibility boundaries and prepare release notes/versioned sources. Publish or sign only with user authorization and verified credentials/processes.

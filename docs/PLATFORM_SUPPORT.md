@@ -22,7 +22,11 @@ x86-64 locally; its macOS and Windows paths were not run. The
 [Markdown reference app](DEVELOPMENT.md#milestone-7-verification) passed
 Linux x86-64 stage and Arch package verification and used Qt's fallback file
 dialogs on isolated Wayland. Its portal, macOS and Windows paths remain
-unverified. The workflow asserts the runner
+unverified. The [Image Converter reference app](DEVELOPMENT.md#milestone-8-verification)
+passed Linux x86-64 Debug/Release tests, stage and Arch checks, display-free
+`formats`/`convert --json` and a native Hyprland smoke with system Qt image
+plugins; native dialog selection, drag and drop, portal, macOS and Windows
+paths remain unverified. The workflow asserts the runner
 architecture, logs compiler/Qt versions, uses read-only repository permissions
 and pins actions by commit. The Arch image is rolling; its package build
 records installed versions in `.BUILDINFO`. See the [first hosted run](DEVELOPMENT.md#first-private-hosted-run)

@@ -20,6 +20,14 @@ Linux x86-64 build, tests, staged launch, Arch package and Qt fallback
 Open/Save As dialogs on Wayland passed. See
 [Milestone 7 verification](docs/DEVELOPMENT.md#milestone-7-verification).
 
+The [Image Converter](examples/image-converter/) reference application previews
+local images, resizes and converts them with deployed Qt image plugins, and
+runs bounded background batches with progress, cancellation and retry. Outputs
+use atomic non-overwriting writes and originals are preserved. Display-free
+`formats --json` and `convert --json` reuse the same core. Linux x86-64 build,
+tests, staging, Arch package, CLI and native Wayland smoke passed. See
+[Milestone 8 verification](docs/DEVELOPMENT.md#milestone-8-verification).
+
 ## Try Counter
 
 With CMake 3.25+, a C++20 compiler and Qt 6.12.1 (Quick, Quick Controls, SVG image support and Qt Test):

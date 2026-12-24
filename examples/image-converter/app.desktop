@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Image Converter
+Exec=image-converter
+Icon=dev.nativeappkit.ImageConverter
+Terminal=false
+Categories=Utility;

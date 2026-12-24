@@ -20,6 +20,165 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 8 verification
+
+Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,
+GNU Make 4.4.1 and Qt 6.12.1. Started on clean `main` at `b23b624`, the
+handoff after Milestone 7 checkpoint `a3e92cd`. Ninja and Qt LinguistTools
+were absent from the default `PATH`; the release package preset used the
+existing `../../out/m5/ninja/usr/bin/ninja` extraction (1.13.2). All output
+and temporary data stayed under ignored `out/` directories.
+
+Before editing, ran the Counter baseline with capture directory
+`out/captures/m8-baseline` and install prefix `out/stage/counter-m8-baseline`:
+fresh `dev-make`, clean build, 3/3 CTest (`counter.state`, `counter.window`,
+`kit.toolkit`; 16 Qt Test passes, zero skips), `all_qmllint`, staged install
+and `desktop-file-validate` passed. Configure reported the two optional
+`WrapVulkanHeaders` misses and missing LinguistTools. Inspected
+`normal-mouse.png`, `compact-keyboard.png` and `compact-rtl-long.png`.
+`python3 tests/scaffold_tests.py -v` and `/usr/bin/python3 tests/scaffold_tests.py -v`
+passed 4/4 each (Python 3.15.3 and 3.14.10). `verify-snapshot` verified all
+18 files at `0.1.0-git.7530b84`. Logs: `out/logs/m8-baseline.log`,
+`out/logs/m8-scaffold.log`.
+
+```sh
+python3 tools/scaffold/native-app-kit new image-converter --display-name "Image Converter" \
+  --app-id dev.nativeappkit.ImageConverter --qml-uri ImageConverter.App --parent examples
+```
+
+The generated `examples/image-converter/` keeps the unchanged pinned snapshot
+and kit packaging; `third_party/native-app-kit/` matched the Markdown copy and
+manifest byte-for-byte. App-specific conversion and UI decisions are recorded
+in [ADR 0009](decisions/0009-image-converter-batch-conversion.md).
+
+### Image Converter build, tests and captures
+
+From `examples/image-converter/`:
+
+```sh
+mkdir -p out/{tmp,logs,captures,captures-release,captures-cli,stage}
+export TMPDIR="$PWD/out/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 IMAGE_CONVERTER_CAPTURE_DIR="$PWD/out/captures" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --build --preset dev-make --clean-first --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 IMAGE_CONVERTER_CAPTURE_DIR="$PWD/out/captures" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+
+export PATH="$PWD/../../out/m5/ninja/usr/bin:$PATH"
+cmake --preset package --fresh
+cmake --build --preset package --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 IMAGE_CONVERTER_CAPTURE_DIR="$PWD/out/captures-release" \
+  ctest --preset package -V --output-on-failure --no-tests=error
+cmake --build --preset package --target all_qmllint
+cmake --install out/build/package --prefix out/stage
+python3 packaging/check.py stage out/stage out/stage.png
+
+cmake -S . -B out/build/no-omarchy -G 'Unix Makefiles' -DNAK_WITH_OMARCHY=OFF -DBUILD_TESTING=OFF
+cmake --build out/build/no-omarchy --parallel 3
+ldd out/build/no-omarchy/image-converter
+```
+
+Debug and Release passed 2/2 CTest (`image-converter.state`: 12,
+`image-converter.window`: 8 passes including setup/cleanup; zero skips) and
+QML lint. The final clean Debug compile, lint and suites had no compiler or
+QML warnings and no diagnostics; configure reported only the two optional
+`WrapVulkanHeaders` misses. State tests cover format reporting and ordering,
+option validation (unknown format, quality, bounds, missing output folder,
+file instead of folder), bounded dimensions, format output names, resize with
+aspect preservation and no upscaling, existing-destination and same-path
+refusal, symlink destination refusal, missing/corrupt/mixed inputs with
+preserved originals, cancellation after the first item with skipped results
+and successful retry of only unfinished inputs, and display-free
+`formats --json` / `convert --json` output, partial failure exit 1 and usage
+errors exit 2 under `QT_QPA_PLATFORM=invalid` with no display. Window tests
+drive the compiled module with a real Qt picker rejection and adapter calls,
+checking preview load and info, dark-theme live update, immediate busy/progress
+UI, resize conversion and preserved source, existing-destination failure and
+Retry, corrupt-input preview placeholder and partial summary, progress bar
+during a batch, Cancel with skipped results and successful Retry, compact
+Files/Preview switching, visible controls within 320 pixels and the real
+`FileDialog`/`FolderDialog` objects.
+
+The staged kit check passed desktop metadata, notices and the 520×360 capture.
+Inspected the Debug and Release captures: `preview-light.png` (preview and
+split layout), `progress-dark.png` (Cancel, progress bar fill and per-item
+Converting/Done states), `complete-dark.png` (summary, Done detail and
+preview), `partial.png` (failed corrupt row, done row, Retry and unavailable
+preview), `retried-dark.png`, and 320×420 `compact-files.png` and
+`compact-preview.png`. Compact SpinBoxes originally clipped values; 100-pixel
+compact widths fixed that, and preview reloads after theme/layout changes
+were removed by a fixed 1024-pixel preview source size. Inspected
+`out/stage.png` (520×360, disabled Convert readable, empty hint and preview
+pane). Logs: `out/logs/m8-debug-final.log`, `out/logs/m8-release.log` and
+`out/logs/m8-test.log`.
+
+### Image Converter CLI, package and smoke
+
+With no display and `QT_QPA_PLATFORM=invalid`, the staged binary ran:
+
+```sh
+unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE
+export QT_QPA_PLATFORM=invalid QT_FORCE_STDERR_LOGGING=1
+c=out/stage/bin/image-converter
+"$c" formats --json
+"$c" convert --json --format webp --width 200 --quality 80 --output-dir out/captures-cli out/captures-cli/input.png
+"$c" formats
+```
+
+All commands exited 0 with empty stderr. `formats --json` reported 22 readable
+and 17 writable deployed-plugin formats including `png`, `jpeg`/`jpg` and
+`webp`; `convert --json` produced `input.webp` (200×138 by aspect fit) with
+schema version 1 and the original PNG stayed byte-identical (input copied from
+`out/stage.png`). Logs: `out/logs/m8-cli.log` and `out/logs/m8-cli.err`.
+
+The no-Omarchy/no-tests build passed; `ldd` listed system Qt including
+Concurrent, Gui, Core and QuickDialogs2, with no Qt6Test. A native Hyprland
+smoke launched the staged binary with isolated XDG directories,
+`QT_QPA_PLATFORM=wayland` and a fixture PNG: `hyprctl clients -j` showed class
+`dev.nativeappkit.ImageConverter`, title `Image Converter`, `xwayland: false`
+and mapped true; `grim` captured `native.png` (populated list and preview of
+the fixture), and compositor close terminated the process. The app log had
+only Qt's portal app-ID registration warning. Evidence:
+`examples/image-converter/out/native.CCqccy/`.
+
+Copied the app without `out/` to a standalone temporary Git checkout
+(`examples/image-converter/out/m8-arch.tN6fvl/image-converter`), committed the
+package inputs there and ran the generated workflow locally:
+
+```sh
+python3 packaging/check.py prepare-arch out/arch
+mkdir -p out/arch/{home,tmp} out/arch-unpacked
+(cd out/arch && HOME="$PWD/home" TMPDIR="$PWD/tmp" MAKEFLAGS=-j3 makepkg --noconfirm)
+bsdtar -xf out/arch/image-converter-0.1.0-1-x86_64.pkg.tar.zst -C out/arch-unpacked
+python3 packaging/check.py stage out/arch-unpacked/usr out/arch.png
+ldd out/arch-unpacked/usr/bin/image-converter
+```
+
+Checksum, `makepkg check()` (CTest 2/2), package creation
+(`image-converter-0.1.0-1-x86_64.pkg.tar.zst`, 282,794 bytes), extraction and
+extracted stage/capture passed; `ldd` resolved system Qt with no Qt6Test.
+Logs: `examples/image-converter/out/logs/m8-arch-{makepkg,stage}.log`; capture
+`examples/image-converter/out/arch.png`.
+
+### Milestone 8 limits
+
+Image Converter was verified only on Linux x86-64 with Qt 6.12.1 using system
+Qt image plugins. The real dialog was opened and rejected offscreen; native
+Wayland dialog selection, drag and drop from a compositor, XCB, macOS,
+Windows, mobile, translation catalogs and hosted CI were not run. The
+synthetic progress/cancellation test uses local files and a 4-image batch;
+real very large inputs and other plugins remain unverified. No packages were
+installed, no user configuration was changed, and there was no push, signing
+or publication.
+
 ## Milestone 7 verification
 
 Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,
