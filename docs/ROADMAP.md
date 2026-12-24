@@ -84,11 +84,23 @@ exited 0. macOS arm64, Windows x86-64 and mobile remain unverified for Focus.
 See [Milestone 6 verification](DEVELOPMENT.md#milestone-6-verification) and
 [ADR 0007](decisions/0007-focus-timer-clock-and-notifications.md).
 
-## 7. Markdown reference application — planned
+## 7. Markdown reference application — complete
 
 - Generate, test and package a file-open/save editor with Qt file selection, editing and undo/redo, native Markdown rendering (`QTextDocument` or Qt Quick), and find/shortcut support. Do not fetch remote preview assets. Add a display-free validation/export command where useful.
 - Test file bytes across round trips, saved-state comparison after undo, failed save and external-change handling, unsaved dismissal, and non-ASCII paths. Run UI tests with a picker fake; inspect editor and preview at compact widths and verify actual dialogs on available platforms.
 - Keep document logic separate from the desktop write policy. Keep picker URLs at the boundary and support a usable compact editor/preview layout.
+
+Generated `examples/markdown/` with the pinned snapshot and kit packaging.
+The app implements the local UTF-8 editor, safe saves and conflict handling,
+split and compact native preview, undo/redo, search and display-free `check`.
+Linux x86-64 Debug and Release CTest passed 2/2 (12 state and 8 window passes,
+zero skips), as did QML lint, stage and Arch checks. Inspected populated and
+empty, compact and split, light and dark, scaled, find, confirmation and error
+captures. The staged app accepted an Open and Save As through Qt's real
+fallback dialogs on isolated Wayland; the source remained byte-identical and
+the non-ASCII copy matched the expected edit. See
+[verification](DEVELOPMENT.md#milestone-7-verification) and
+[ADR 0008](decisions/0008-markdown-document-and-desktop-writes.md).
 
 ## 8. Image Converter reference application — planned
 

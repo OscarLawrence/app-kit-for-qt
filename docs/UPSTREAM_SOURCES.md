@@ -29,5 +29,7 @@ and distribution terms before shipping, including static Qt on iOS, relinking
 and installation requirements, and store signing and redistribution terms.
 See the [mobile assessment](MOBILE_COMPATIBILITY.md#toolchains-packaging-and-distribution).
 Milestone 5.1 imported no source or assets. Milestone 6 imported no source or assets; Focus's Linux notification adapter is original app code using Qt DBus and the documented `org.freedesktop.Notifications` interface.
+Milestone 7 imported no upstream source or assets; Markdown uses public Qt
+APIs and retains the generator's pinned kit and notices.
 
 Technical references: [QML CMake integration](https://doc.qt.io/qt-6/qtqml-cmake-integration.html), [Qt Quick Dialogs](https://doc.qt.io/qt-6/qtquickdialogs-index.html), and [QML deployment script](https://doc.qt.io/qt-6/qt-generate-deploy-qml-app-script.html).

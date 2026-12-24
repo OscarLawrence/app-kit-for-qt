@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Markdown
+Comment=Edit and preview local Markdown files
+Exec=markdown
+Icon=dev.nativeappkit.Markdown
+Terminal=false
+Categories=Utility;TextEditor;

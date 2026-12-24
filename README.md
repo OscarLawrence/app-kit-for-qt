@@ -12,6 +12,14 @@ The [Counter](examples/counter/) is the first consumer of the shared toolkit and
 
 The [Focus](examples/focus/) reference application is a generated standalone project with focus/break durations, visible start/pause/reset controls and shortcuts, checked persistence, an injected suspend-inclusive clock and notification seam, and in-app completion when system notifications are unavailable. It keeps the pinned `0.1.0-git.7530b84` kit snapshot and kit packaging. Linux x86-64 build, tests, staging, Arch packaging and native Wayland smoke passed; macOS, Windows and mobile Focus verification has not run. See [Milestone 6 verification](docs/DEVELOPMENT.md#milestone-6-verification).
 
+The [Markdown](examples/markdown/) reference application edits local UTF-8
+files with undo/redo, find, safe saving, and a live, asset-free preview. It
+switches from a split view to individual editor and preview panes in compact
+windows. `markdown check --json PATH` validates input without a display.
+Linux x86-64 build, tests, staged launch, Arch package and Qt fallback
+Open/Save As dialogs on Wayland passed. See
+[Milestone 7 verification](docs/DEVELOPMENT.md#milestone-7-verification).
+
 ## Try Counter
 
 With CMake 3.25+, a C++20 compiler and Qt 6.12.1 (Quick, Quick Controls, SVG image support and Qt Test):

@@ -18,7 +18,11 @@ generated repository the same workflow builds that app directly.
 See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for
 commands, warnings and runner limitations. The [Focus reference app](DEVELOPMENT.md#milestone-6-verification)
 was additionally built, tested, staged, packaged and smoke-checked on Linux
-x86-64 locally; its macOS and Windows paths were not run. The workflow asserts the runner
+x86-64 locally; its macOS and Windows paths were not run. The
+[Markdown reference app](DEVELOPMENT.md#milestone-7-verification) passed
+Linux x86-64 stage and Arch package verification and used Qt's fallback file
+dialogs on isolated Wayland. Its portal, macOS and Windows paths remain
+unverified. The workflow asserts the runner
 architecture, logs compiler/Qt versions, uses read-only repository permissions
 and pins actions by commit. The Arch image is rolling; its package build
 records installed versions in `.BUILDINFO`. See the [first hosted run](DEVELOPMENT.md#first-private-hosted-run)

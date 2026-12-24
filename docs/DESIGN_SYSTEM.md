@@ -6,6 +6,12 @@ Counter applies typed `Theme` colors and spacing through `NativeAppKit.Controls.
 
 Focus applies the same tokens to a timer layout with visible enabled/disabled control palettes, focus rings for buttons and SpinBoxes, accessible names, live light/dark theme updates and in-app completion that remains visible regardless of notification availability. See [Milestone 6 verification](DEVELOPMENT.md#milestone-6-verification).
 
+Markdown uses a themed split source/preview at wide widths and distinct
+Editor/Preview controls at compact widths. Find keeps a visible source
+selection even while the field has focus. Save errors appear above the
+document, and Cancel initially takes focus in the unsaved-changes dialog.
+See [Milestone 7 captures](DEVELOPMENT.md#markdown-build-tests-and-captures).
+
 Desktop and future mobile views share color, typography, spacing and
 interaction semantics. Use width available to the content to choose layouts;
 keep primary actions visible and reachable without hover, right click, drag

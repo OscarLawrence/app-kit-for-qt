@@ -1,19 +1,16 @@
 # Status
 
-**Current checkpoint:** Milestone 6 — Focus reference application complete
-(2026-12-24). `examples/focus/` was generated with the Milestone 4 generator
-and the pinned `0.1.0-git.7530b84` kit snapshot. App-owned C++ implements
-validated durations and checked persistence, suspend-inclusive deadline
-reconciliation, focus/break transitions and once-per-transition notifications
-with injected clock and notifier seams. QML provides visible Start/Pause/Reset
-controls, duration SpinBoxes, shortcuts, focus rings, accessible names, theme
-behavior and in-app completion. Milestone 5.1's
+**Current checkpoint:** Milestone 7 — Markdown reference application complete
+(2026-12-24). `examples/markdown/` uses the Milestone 4 generator, pinned
+`0.1.0-git.7530b84` snapshot and kit packaging. It includes a local UTF-8
+editor, undo/redo, find, checked saves, unsaved dismissal, asset-free Qt
+preview and the display-free `check` command. Milestone 5.1's
 [fourth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
 at `0e8fa42` remains the hosted verification for the generated packaging probe;
-no Focus hosted run has been performed.
+there has been no hosted run for Focus or Markdown.
 
 The [standalone Go CLI](decisions/0006-standalone-go-cli.md) is the agreed
-direction for Milestone 15. Focus used the existing Python generator.
+direction for Milestone 15. Focus and Markdown used the existing Python generator.
 
 ## Completed
 
@@ -48,6 +45,13 @@ direction for Milestone 15. Focus used the existing Python generator.
   1-minute smoke exercised shortcuts, live countdown, focus completion and
   in-app status, observed one real D-Bus `Notify` call for focus completion,
   and exited 0. See [Milestone 6 verification](DEVELOPMENT.md#milestone-6-verification).
+- Milestone 7: Linux x86-64 Debug and Release passed CTest 2/2 (12 state and
+  8 window passes, zero skips), QML lint, kit stage and isolated Arch package
+  checks, and an Omarchy-disabled/no-tests build. Inspected editor, preview,
+  find, error, dismissal and scaled captures. The staged Wayland app opened
+  a fixture through Qt's real fallback dialog and used Save As to create a
+  non-ASCII filename with the exact edited bytes; the original was unchanged.
+  See [Milestone 7 verification](DEVELOPMENT.md#milestone-7-verification).
 - Four private hosted runs exercised the generated packaging probe on all
   three matrix targets. The [fourth run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
   at `0e8fa42` passed every job. Linux passed scaffold 4/4, Release build,
@@ -66,7 +70,11 @@ direction for Milestone 15. Focus used the existing Python generator.
 
 ## Verification limits and follow-up
 
-- Ninja and Qt LinguistTools were absent locally. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
+- Ninja and Qt LinguistTools were absent from the default host toolchain.
+  Markdown's package preset used the Ninja binary already extracted under
+  `out/m5/ninja`. Counter's German and Arabic `.ts` files were checked against
+  the QML strings and placeholders; `.qm` builds and catalog loading still
+  need verification. The long-text/RTL test used a Qt translator fixture.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
 - Hosted verification is complete on Linux x86-64, macOS arm64 and Windows
   x86-64 with the pinned `0.1.0-git.7530b84` snapshot. The Windows launch
@@ -82,7 +90,9 @@ direction for Milestone 15. Focus used the existing Python generator.
   beyond the D-Bus `Notify` call, and the native break-completion transition
   was covered only by fake-clock tests. Focus has no translation catalogs yet
   and keeps the generated placeholder icon.
+- Markdown was verified only on Linux x86-64 with Qt 6.12.1. System portal
+  file selection, macOS, Windows (including console output), mobile and
+  translations are unverified. It retains the generated placeholder icon.
 - Minimum SDKs, native generator publication on macOS and Windows, other
-  architectures, XCB, native pointer input and portal behavior remain
-  unverified. Milestone 6 is complete. Milestone 7 — Markdown and the other
-  reference apps have not started.
+  architectures, XCB and native pointer input remain unverified. Milestone 8
+  — Image Converter has not started.

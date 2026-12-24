@@ -20,6 +20,179 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 7 verification
+
+Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,
+GNU Make 4.4.1 and Qt 6.12.1. Started on clean `main` at `7c46549`, the
+handoff after checkpoint `54f3e34`. On the default `PATH`, Ninja and Qt
+LinguistTools were absent. All output and temporary data stayed in `out/`.
+
+Before editing, ran the [Milestone 6 Counter baseline](#milestone-6-verification)
+with `COUNTER_CAPTURE_DIR="$PWD/out/captures/m7-baseline"` and install prefix
+`out/stage/counter-m7-baseline`: fresh `dev-make`, clean build, 3/3 CTest
+(4 state, 5 window and 7 kit Qt Test passes, zero skips), QML lint, staged
+install and `desktop-file-validate` passed. Configure reported two optional
+`WrapVulkanHeaders` misses and missing LinguistTools. The two expected
+offscreen RTL `propagateSizeHints()` warnings recurred. Inspected
+`normal-mouse.png`, `compact-keyboard.png` and `compact-rtl-long.png`: counts,
+focus and wrapped Arabic were visible. `python3 tests/scaffold_tests.py -v`
+and `/usr/bin/python3 tests/scaffold_tests.py -v` passed 4/4 each (Python
+3.15.3 and 3.14.10). `python3 tools/scaffold/native-app-kit verify-snapshot`
+verified all 18 files at `0.1.0-git.7530b84`. Logs: `out/logs/m7-baseline.log`
+and `out/logs/m7-scaffold.log`.
+
+```sh
+python3 tools/scaffold/native-app-kit new markdown --display-name Markdown \
+  --app-id dev.nativeappkit.Markdown --qml-uri Markdown.App --parent examples
+```
+
+In the generated project, the vendored manifest matched the scaffold manifest
+and all 18 vendored files matched their ZIP members byte-for-byte. The app
+uses the original kit packaging; app-specific file and preview decisions
+are recorded in [ADR 0008](decisions/0008-markdown-document-and-desktop-writes.md).
+
+### Markdown build, tests and captures
+
+From `examples/markdown/`:
+
+```sh
+mkdir -p out/{tmp,logs,captures,captures-release,captures-cli}
+export TMPDIR="$PWD/out/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 MARKDOWN_CAPTURE_DIR="$PWD/out/captures" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+
+export PATH="$PWD/../../out/m5/ninja/usr/bin:$PATH"
+ninja --version # 1.13.2, previously extracted, no system install
+cmake --preset package --fresh
+cmake --build --preset package --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 MARKDOWN_CAPTURE_DIR="$PWD/out/captures-release" \
+  ctest --preset package -V --output-on-failure --no-tests=error
+cmake --build --preset package --target all_qmllint
+cmake --install out/build/package --prefix out/stage
+python3 packaging/check.py stage out/stage out/stage.png
+
+cmake -S . -B out/build/no-omarchy -G 'Unix Makefiles' -DNAK_WITH_OMARCHY=OFF -DBUILD_TESTING=OFF
+cmake --build out/build/no-omarchy --parallel 3
+ldd out/build/no-omarchy/markdown
+```
+
+Debug and Release passed 2/2 CTest (`markdown.state`: 12, `markdown.window`:
+8; totals include setup/cleanup, zero skips) and QML lint. Final compile,
+lint and offscreen suites had no diagnostics; configure reported optional
+Vulkan header misses. State tests verify original and edited bytes for LF,
+CRLF, CR, mixed endings, BOM, Unicode and no trailing newline; rejected
+inputs; missing, changed and symlink destinations; and JSON/exit codes with
+no display and `QT_QPA_PLATFORM=invalid`. The window tests drive the compiled
+module with a picker fake, checking dirty-state transitions after undo/redo,
+failed save, external changes and new-path recovery, cancel/discard/save
+dismissal, failed open, nonlocal URLs, source find, compact switching and
+resource stripping. A separate window case opens and rejects the actual Qt
+fallback picker offscreen. The no-Omarchy/no-tests build passed, `ldd` had
+no Qt Test dependency, and its `check --json` accepted the fixture.
+
+The staged kit check passed metadata, notices and capture. Inspected the
+520×360 stage window and the final captures under `out/captures-release/`:
+normal light split (headings, emphasis, list, quote and code), 320-pixel
+editor, preview and find (highlighted source match), dark unsaved dialog
+(initial Cancel focus), and the conflict banner with the preserved draft.
+Compact controls originally clipped at 320 pixels. Content-width buttons
+and moving history actions into the File menu at large type fixed the
+clipping. With the synthetic `out/captures-cli/field-notes.md` fixture, ran:
+
+```sh
+unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE
+export QT_QPA_PLATFORM=invalid QT_FORCE_STDERR_LOGGING=1
+c=out/stage/bin/markdown
+"$c" check --json out/captures-cli/field-notes.md
+"$c" --version
+"$c" open out/captures-cli/field-notes.md --capture out/captures-cli/dark-split.png --theme dark --size 960x640
+"$c" open out/captures-cli/field-notes.md --capture out/captures-cli/dark-compact-scaled.png --theme dark --size 320x480 --text-scale 1.75
+```
+
+The commands exited 0 with no diagnostics. `check` returned
+`{"bytes":142,"schemaVersion":1,"valid":true}`. Inspected both populated dark
+captures; at 1.75× the filename elides and the visible toolbar and view
+switcher fit. Logs are `out/logs/m7-{debug-build,debug-test,lint,release,release-final,cli,no-omarchy*}.log`
+inside the app.
+
+### Markdown Arch package and Wayland dialogs
+
+Copied the app without `out/` into a standalone temporary Git checkout
+(`out/m7-arch.FhyFc1/markdown` from the kit root). Committed the package
+inputs there and ran the generated workflow locally:
+
+```sh
+python3 packaging/check.py prepare-arch out/arch
+mkdir -p out/arch/{home,tmp} out/arch-unpacked
+(cd out/arch && HOME="$PWD/home" TMPDIR="$PWD/tmp" MAKEFLAGS=-j3 makepkg --noconfirm)
+bsdtar -xf out/arch/markdown-0.1.0-1-x86_64.pkg.tar.zst -C out/arch-unpacked
+python3 packaging/check.py stage out/arch-unpacked/usr out/arch.png
+ldd out/arch-unpacked/usr/bin/markdown
+```
+
+Checksum, build, `makepkg check()` (2/2), package (263,103 bytes), extraction
+and extracted stage/capture passed. `ldd` resolved system Qt without Qt Test.
+Inspected the 520×360 extracted-package capture. Configure reported two
+optional Vulkan header misses. Logs: `examples/markdown/out/logs/m7-arch-{makepkg,stage}.log`.
+
+The staged binary mapped and closed on Hyprland with `QT_QPA_PLATFORM=wayland`,
+class `dev.nativeappkit.Markdown`, `xwayland: false`, and isolated HOME/XDG
+folders (`examples/markdown/out/native.JGrCPV/`). Compositor close returned
+0. Keyboard focus stayed with another window in that session, so no keys
+were sent there. With the inherited `qtengine` platform theme, the isolated
+home logged `QFSFileEngine::open: No file name specified` and
+`qtengine.configwatcher: No config file path available, config watching disabled`.
+
+Exercised the actual Qt file dialogs on an isolated Sway Wayland compositor
+with `WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1`,
+private HOME/XDG directories, `QT_QPA_PLATFORM=wayland` and no session bus
+or Qt platform-theme override. Invoked `bash out/smoke-dialogs.sh` (scratch
+script under the app's `out/`): `sway -c "$work/sway.conf"` with
+`output HEADLESS-1 resolution 960x640` and `seat seat0 fallback true`,
+then the staged app from the fixture directory. `swaymsg -t get_tree -r`
+confirmed the app PID, ID and `xdg_shell`. With that private Wayland socket:
+
+```sh
+wtype -M ctrl -s 150 -k o -s 150 -m ctrl
+wtype -s 150 -k Return -s 200
+wtype -M ctrl -s 150 -k End -m ctrl -s 80 -k Return -s 80 'Wayland round trip.'
+wtype -M ctrl -M shift -s 150 -k s -s 150 -m shift -m ctrl
+wtype -s 150 -k Tab -s 120 -M ctrl -k a -m ctrl -s 80 '航海 # copy.md' -s 150
+wtype -s 150 -k Return -s 250
+cmp out/captures-cli/field-notes.md "$work/home/field-notes.md"
+{ cat out/captures-cli/field-notes.md; printf '\nWayland round trip.'; } >"$work/expected.md"
+cmp "$work/expected.md" "$work/home/航海 # copy.md"
+wtype -M ctrl -s 150 -k o -m ctrl -s 200 -k Escape -s 150
+wtype -M ctrl -s 150 -k w -m ctrl
+```
+
+Open loaded the fixture, Save As refused the existing filename, and entering
+the new name in the filename field produced the expected 162 bytes with mode
+600. The original stayed byte-identical. An earlier save without a typed
+extension produced an extensionless file on this Qt fallback, so the verified
+`.md` run entered the full name. Escape cancelled a subsequent Open and the
+app closed with exit 0. Inspected `open-dialog.png`, `opened.png`,
+`save-dialog.png`, `save-entered.png`, `save-result.png` and `saved.png`
+under `examples/markdown/out/dialogs.4KbqkK/`, captured with `grim`. The
+fallback's selected file row had weak contrast; the dialog title, filename
+field and action controls were legible. Qt Wayland emitted 13 instances of
+`Ignoring unexpected wl_keyboard.leave event. wl_surface argument does not match the current focus This is most likely a compositor bug`
+during virtual keyboard use. Sway reported missing `swaybg`; the compositor
+and dialogs still worked. No QML warnings. Evidence: `app.log`, `sway.log`,
+`main-window.json`, `opened-tree.json`, `save-evidence.log` and the captures.
+
+Markdown support is verified for Linux x86-64 with Qt 6.12.1. The Qt fallback
+was verified; system portal dialogs, XCB, macOS, Windows, mobile, desktop
+translation catalogs and hosted CI were not run for Markdown. No packages
+were installed, no user configuration was changed, and there was no push,
+signing or publication.
+
 ## Milestone 6 verification
 
 Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,

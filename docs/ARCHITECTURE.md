@@ -29,6 +29,14 @@ Counter's app-owned `counter_module` embeds `Main.qml` and the SVG in `NativeApp
 
 `examples/focus/` is a standalone project generated in Milestone 6 from the pinned `0.1.0-git.7530b84` kit snapshot and its own kit packaging. Its app-owned `FocusTimer`, `FocusStore`, `FocusClock` and `FocusNotifier` keep duration validation, deadline reconciliation, transition policy, persistence and notification requests in C++ independent of the window. `main` injects the system clock and desktop notifier; tests inject fakes. See [ADR 0007](decisions/0007-focus-timer-clock-and-notifications.md).
 
+`examples/markdown/` is a standalone project using the same snapshot and
+packaging. Its `Document` owns the UTF-8/saved-byte contract; the desktop file
+policy owns checked atomic writes and conflict detection. The editor
+controller uses Qt Concurrent for file operations and consumes local paths
+from an injected Qt Quick picker boundary. The display-free `check` command
+uses the same byte validation under `QCoreApplication`. See
+[ADR 0008](decisions/0008-markdown-document-and-desktop-writes.md).
+
 ## Application services
 
 - **Persistence:** `QStandardPaths` supplies app-local data, config, cache and state; use `QSettings` for validated preferences and check `sync()` / status at persistence boundaries. Store user documents at user-selected locations. Use SQLite through Qt SQL only for an app that needs it. Introduce a revision or a migration when a persistent format evolves.
