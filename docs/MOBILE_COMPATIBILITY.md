@@ -135,7 +135,7 @@ release claims. See [license policy](UPSTREAM_SOURCES.md#license-policy).
   cancellation and partial results usable at compact widths.
 
 Implement adapters or shared components only after a concrete app or
-device test proves the need. See [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--in-progress).
+device test proves the need. See [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--complete).
 
 References: [Qt for Android setup](https://doc.qt.io/qt-6/android-getting-started.html),
 [Qt for iOS](https://doc.qt.io/qt-6/ios.html),

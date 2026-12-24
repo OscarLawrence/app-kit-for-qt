@@ -1,8 +1,10 @@
 # Status
 
-**Current checkpoint:** Milestone 10 — Counter cross-compiled for ARM64 and
-x86-64; the x86-64 API 36 emulator boots. APK/AAB packaging and real app
-verification remain open. See the [Android workflow](ANDROID.md) and
+**Current checkpoint:** Milestone 10 complete — Counter APK and AAB built
+for ARM64 and x86-64. APK install, QML/SVG, touch, private settings, resume
+and restart passed on the API 36 x86-64 emulator using ANGLE and on the
+physical API 34 ARM64 phone. AAB splits installed and launched on the
+emulator. See the [Android workflow](ANDROID.md) and
 [verification](DEVELOPMENT.md#milestone-10-verification).
 
 Milestone 9 completed the `0.1.0-dev.1` desktop development source candidate
@@ -46,7 +48,7 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
 - The generated Packaging Probe passed Release builds with Make and Ninja, tests, QML lint, staged startup, Arch checksum/build/check/package, extracted package startup and isolated native Wayland launch by desktop ID. The workflow passed `actionlint`; NSIS compiled a fixture installer on Linux. See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification).
 - Milestone 5.1: adopted App Kit for the native desktop/mobile product,
   kept technical identifiers stable, documented a pre-release naming plan
-  and added evidence-based [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--in-progress).
+  and added evidence-based [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--complete).
   The [mobile compatibility assessment](MOBILE_COMPATIBILITY.md) identifies
   reusable code and the likely lifecycle, interaction, data, toolchain and
   distribution gaps. No mobile implementation or target verification.
@@ -111,8 +113,22 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
   hidden, and Windows stage/ZIP/NSIS install/launch/uninstall checks. Inspected
   all seven 520×360 captures. See
   [Milestone 9 verification](DEVELOPMENT.md#milestone-9-verification).
+- Milestone 10: Qt 6.12.1, NDK r30 and JDK 21 built Counter APK and AAB
+  for `arm64-v8a` and `x86_64`, with API 28 minimum and API 36 target.
+  Verified package identity, contents, 16 KiB APK ZIP alignment and Android
+  QML lint. Both desktop presets passed CTest 3/3, QML lint and staging;
+  scaffold passed 4/4 on both Python versions and all 18 snapshot files
+  verified. Inspected Android APK cold, touch, resume and restart captures
+  on the emulator and phone, plus the emulator split build. See
+  [Milestone 10 verification](DEVELOPMENT.md#milestone-10-verification).
 
 ## Verification limits and follow-up
+
+- Counter Android was verified on API 36 x86-64 using emulator ANGLE and
+  API 34 physical ARM64. Direct emulator SwiftShader showed triangle
+  clipping with the same packages. API 28, other API/device combinations,
+  physical ARM64 splits, Play delivery and production-signed upgrades
+  remain unverified. iOS and the Android reference apps remain unverified.
 
 - Ninja and Qt LinguistTools were absent from the default host toolchain.
   Markdown's package preset used the Ninja binary already extracted under

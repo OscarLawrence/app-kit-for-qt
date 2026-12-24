@@ -42,6 +42,13 @@ Java dependencies and applicable notices, source and replacement or
 relinking requirements. These conditions still need to be verified before
 redistribution.
 
+The Milestone 10 [development package check](DEVELOPMENT.md#android-packages-and-app-smoke)
+records hashes and per-file inventories for the unsigned APK/AAB and
+local debug APK in `out/m10/packages/`. It identifies the two Qt runtimes,
+ABI-specific platform and image plugins, and the Java activity. The AAB
+base, x86-64, English and density splits were installed and launched
+locally. No production key or public distribution was used.
+
 ## Development artifact audit
 
 The source candidate includes the root MIT license and generated-project MIT
