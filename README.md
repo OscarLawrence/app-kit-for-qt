@@ -28,8 +28,11 @@ python3 tools/scaffold/native-app-kit new sample-tool --display-name "Sample Too
 
 The generator publishes a complete project and refuses to replace an existing
 directory, file or symlink. The app builds from its own sources and pinned
-toolkit snapshot with a local Qt SDK. Follow its README for build, test, capture
-and staged install commands. Choose a reverse-DNS ID you control before release.
+toolkit snapshot with a local Qt SDK. Its README covers building, testing,
+capturing and packaging for Linux (Arch), macOS (DMG) and Windows (ZIP and
+per-user installer). The included CI workflow exercises the same paths on
+native runners. See [platform verification](docs/PLATFORM_SUPPORT.md) for what
+has run. Choose a reverse-DNS ID you control before release.
 
 To install the self-contained [make-native-app](skills/make-native-app/SKILL.md)
 agent skill, choose an existing skills directory:

@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import plistlib
 import runpy
 import subprocess
 import sys
@@ -46,9 +47,9 @@ class ScaffoldTests(unittest.TestCase):
     def test_unicode_and_format_escapes(self):
         parent = self.parent / "Projet été"
         parent.mkdir()
-        name = r'Mon "été" < & \ 雪 @NAK_SLUG@'
+        name = r'Mon "été" < & \ 雪 @NAK_SLUG@ ${UNSET}'
         result = self.cli("new", "summer-app", "--display-name", name, "--parent", str(parent),
-                          "--app-id", "org.example.Summer", "--qml-uri", "Example.Days")
+                          "--app-id", "org.example.Summer_App", "--qml-uri", "Example.Days")
         self.assertEqual(result.returncode, 0, result.stderr)
         app = parent / "summer-app"
         desktop = (app / "app.desktop").read_text(encoding="utf-8")
@@ -58,9 +59,12 @@ class ScaffoldTests(unittest.TestCase):
         self.assertIn("Name=" + name.replace("\\", "\\\\") + "\n", desktop)
         self.assertIn('QStringLiteral(' + json.dumps(name, ensure_ascii=False) + ')', cpp)
         self.assertIn('qsTr(' + json.dumps(name, ensure_ascii=False) + ')', qml)
-        self.assertIn('Icon=org.example.Summer\n', desktop)
+        self.assertIn('Icon=org.example.Summer_App\n', desktop)
         self.assertIn('URI Example.Days\n', cmake)
         self.assertIn('Exec=summer-app\n', desktop)
+        plist = plistlib.loads((app / "packaging/macos/Info.plist").read_bytes())
+        self.assertEqual(plist["CFBundleDisplayName"], name)
+        self.assertEqual(plist["CFBundleIdentifier"], "org.example.Summer-App")
 
         vendor = app / "third_party/native-app-kit"
         manifest = json.loads((vendor / "manifest.json").read_bytes())
@@ -112,6 +116,11 @@ class ScaffoldTests(unittest.TestCase):
         template.write_bytes(original)
         result = self.cli("new", "sample", "--display-name", "App", tool=installed)
         self.assertEqual(result.returncode, 0, result.stderr)
+        sample = self.parent / "sample"
+        for path in (".github/workflows/build.yml", "packaging/check.py", "packaging/arch/PKGBUILD",
+                     "packaging/macos/icon.icns", "packaging/windows/icon.ico",
+                     "packaging/windows/installer.nsi"):
+            self.assertTrue((sample / path).is_file(), path)
         (installed.parent / "snapshot/kit.zip").write_bytes(b"corrupted")
         result = self.cli("new", "another", "--display-name", "App", tool=installed)
         self.assertIn("SHA-256 mismatch", result.stderr)

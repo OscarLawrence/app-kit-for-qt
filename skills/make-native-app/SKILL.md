@@ -30,10 +30,11 @@ description: Scaffold and build a local-first, compiled C++20 and Qt Quick deskt
    when Ninja is absent and Make is available. Exercise the actual user flow.
    Run the README's `--capture` command and inspect compact, normal, light and
    dark layouts and keyboard focus; record what you could verify.
-5. Stage with `cmake --install out/build/dev --prefix out/stage` (substitute
-   `dev-make` if used). The stage is a local CMake install, not a distributable
-   package. Follow the generated README and notices for runtime requirements;
-   platform packaging commands will come with the kit's packaging milestone.
+5. Follow the generated README to stage with the `package` preset and exercise
+   the staged app with `packaging/check.py`. It includes Arch, unsigned macOS
+   DMG and unsigned Windows ZIP/installer commands and a native CI matrix.
+   Record actual platforms and artifacts verified, and review the notices
+   before redistribution.
    If the user asks for a real local install, confirm the destination and use
    the verified build with `cmake --install out/build/dev --prefix <approved-prefix>`.
    Ask before installing dependencies or changing desktop settings. Commit,

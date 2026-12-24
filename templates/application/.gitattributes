@@ -1,0 +1,2 @@
+# The snapshot manifest hashes these files byte for byte.
+third_party/native-app-kit/** -text

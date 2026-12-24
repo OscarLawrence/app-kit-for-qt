@@ -42,7 +42,7 @@ examples/counter/                 M2: minimal backend, embedded module and tests
 kit/core/, kit/platform/, kit/qml/ M3: reusable targets and adapters
 tests/                            M3+: shared tests and tooling validation; app tests stay with apps
 tools/scaffold/, templates/application/, skills/make-native-app/  M4
-packaging/, .github/workflows/    M5: staged distributions and native CI
+templates/application/packaging/, .github/workflows/  M5: staged distributions and native CI
 examples/{focus,markdown,image-converter}/  M6–8: generator-produced projects
 ```
 

@@ -11,8 +11,11 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QGuiApplication>
+#include <QIcon>
+#include <QPainter>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
+#include <QSvgRenderer>
 
 #include <cstdlib>
 
@@ -43,6 +46,15 @@ int main(int argc, char *argv[])
         qCWarning(nak::kitLog).noquote() << error;
         return 2;
     }
+
+    QSvgRenderer iconSource(QStringLiteral(":/qt/qml/@NAK_QML_PATH@/icon.svg"));
+    QPixmap icon(64, 64);
+    icon.fill(Qt::transparent);
+    {
+        QPainter painter(&icon);
+        iconSource.render(&painter);
+    }
+    app.setWindowIcon(QIcon(icon));
 
     auto preferences = capture.preferences;
     if (capture.output.isEmpty()) {

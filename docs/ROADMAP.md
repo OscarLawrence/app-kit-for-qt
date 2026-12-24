@@ -33,10 +33,15 @@ See [Milestone 3 verification](DEVELOPMENT.md#milestone-3-verification) for resu
 See [Milestone 4 verification](DEVELOPMENT.md#milestone-4-verification) for the
 two isolated builds, installed skill check and platform limits.
 
-## 5. Cross-platform CI and packaging — planned
+## 5. Cross-platform CI and packaging — implemented; hosted verification pending
 
 - Build/test generated applications and stage distributions on native Linux x86-64, macOS arm64 and Windows x86-64 runners; add macOS Intel where a viable SDK and runner are available. See [platform plan](PLATFORM_SUPPORT.md).
 - Exercise Linux staged desktop registration and Arch PKGBUILD, macOS bundle/unsigned DMG, and Windows deployment/unsigned installer. Test application startup from staged artifacts with no developer Qt paths. Capture toolchain information, warnings and exact results; label infrastructure-blocked or unrun targets as unverified. Document signing/notarization and license prerequisites before release.
+
+Linux x86-64 stage, package and native desktop launch passed locally. The
+three native CI jobs are defined and linted; macOS/Windows execution and
+hosted Linux remain unverified. No remote or authorized runner was available.
+See [verification](DEVELOPMENT.md#milestone-5-verification).
 
 ## 6. Focus — planned
 

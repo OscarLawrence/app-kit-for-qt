@@ -6,6 +6,7 @@ from contextlib import contextmanager
 import ctypes
 import errno
 import hashlib
+import html
 import io
 import json
 import os
@@ -24,11 +25,15 @@ SNAPSHOT = TOOL.parent / "snapshot"
 TEMPLATE = Path("templates/application")
 SKILL = Path("skills/make-native-app/SKILL.md")
 TEMPLATE_FILES = (
-    ".gitignore", ".github/workflows/build.yml", "AGENTS.md", "CMakeLists.txt.in",
+    ".gitattributes", ".gitignore", "AGENTS.md", "CMakeLists.txt.in",
     "CMakePresets.json", "README.md.in", "THIRD_PARTY.md", "app.desktop.in",
     "app/Backend.cpp", "app/Backend.h", "app/Main.qml.in", "app/icon.svg",
     "app/main.cpp.in", "tests/state_tests.cpp", "tests/window_tests.cpp.in",
+    "packaging/check.py.in", "packaging/arch/PKGBUILD.in",
+    "packaging/macos/Info.plist.in", "packaging/macos/icon.icns",
+    "packaging/windows/app.rc.in", "packaging/windows/icon.ico", "packaging/windows/installer.nsi.in",
 )
+WORKFLOW = Path(".github/workflows/build.yml")
 WINDOWS_RESERVED = {
     "CON", "PRN", "AUX", "NUL",
     *(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in "123456789"),
@@ -70,6 +75,8 @@ def validated_identity(args):
         "QML_PATH": uri.replace(".", "/"),
         "STRING_NAME": json.dumps(name, ensure_ascii=False),
         "DESKTOP_NAME": name.replace("\\", "\\\\"),
+        "BUNDLE_ID": app_id.replace("_", "-"),
+        "PLIST_NAME": html.escape(name).replace("@", "&#64;").replace("$", "&#36;"),
     }
 
 
@@ -162,6 +169,8 @@ def generate(args):
             else:
                 shutil.copyfile(source, output)
 
+        (tree / WORKFLOW.parent).mkdir(parents=True)
+        shutil.copyfile(ROOT / WORKFLOW, tree / WORKFLOW)
         vendor = tree / "third_party/native-app-kit"
         vendor.mkdir(parents=True)
         (vendor / "manifest.json").write_bytes(manifest)
@@ -177,7 +186,7 @@ def install_skill(args):
     manifest, archive, _ = snapshot_payload()
     with staged_directory(args.skills_dir, "make-native-app") as tree:
         shutil.copyfile(ROOT / SKILL, tree / "SKILL.md")
-        for path in (TOOL, *(TEMPLATE / entry for entry in TEMPLATE_FILES)):
+        for path in (TOOL, WORKFLOW, *(TEMPLATE / entry for entry in TEMPLATE_FILES)):
             destination = tree / "bundle" / path
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, destination)

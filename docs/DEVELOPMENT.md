@@ -20,6 +20,124 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 5 verification
+
+Host: Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1, GNU Make 4.4.1,
+Qt 6.12.1 (base, declarative, SVG and Wayland), pacman/makepkg 7.1.0.
+Started on clean `main` at `20a92c1`. Before editing, ran the
+[fresh Counter `dev-make` baseline](#build-and-tests) through
+`desktop-file-validate`, with `COUNTER_CAPTURE_DIR="$PWD/out/captures/m5-baseline"`
+and stage `out/stage/counter-m5-baseline`. Build, 3/3 tests, lint, install
+and desktop validation passed. Inspected mouse/keyboard captures; the mark,
+count, hints and focused control were visible. As before, configure reported
+two missing optional `WrapVulkanHeaders` diagnostics and missing LinguistTools;
+the RTL test logged the two expected `propagateSizeHints()` warnings.
+Log: `out/logs/m5-baseline.log`.
+
+### Generated Linux build and Arch distribution
+
+From the kit root:
+
+```sh
+python3 tests/scaffold_tests.py -v
+/usr/bin/python3 tests/scaffold_tests.py -v
+python3 tools/scaffold/native-app-kit verify-snapshot
+export TMPDIR="$PWD/out/tmp"
+probe=$(mktemp -d "$PWD/out/m5/final.XXXXXX")
+python3 tools/scaffold/native-app-kit new packaging-probe \
+  --display-name 'Packaging Probe' --app-id org.example.Packaging_Probe --parent "$probe"
+cd "$probe/packaging-probe"
+git init -q
+git add .
+git -c user.name=CI -c user.email=ci@example.invalid commit -qm 'Generate packaging probe'
+
+cmake --preset dev-make --fresh -DCMAKE_BUILD_TYPE=Release
+cmake --build --preset dev-make --parallel 3
+ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --install out/build/dev-make --prefix out/stage
+python3 packaging/check.py stage out/stage out/stage.png
+python3 packaging/check.py prepare-arch out/arch
+mkdir -p out/arch/{home,tmp} out/arch-unpacked
+(cd out/arch && HOME="$PWD/home" TMPDIR="$PWD/tmp" MAKEFLAGS=-j3 makepkg --noconfirm)
+bsdtar -xf out/arch/packaging-probe-0.1.0-1-x86_64.pkg.tar.zst -C out/arch-unpacked
+python3 packaging/check.py stage out/arch-unpacked/usr out/arch.png
+ldd out/arch-unpacked/usr/bin/packaging-probe
+```
+
+Scaffold tests passed 4/4 on Python 3.15.3 and 3.14.10; the installed skill
+supplied the same packaging inputs. The 18 snapshot files verified at
+`0.1.0-git.7530b84`. The generated Release app passed 2/2 CTest entries
+(six Qt Test passes including setup and cleanup, zero skips), QML lint and
+stage startup. `makepkg` checked the source SHA-256, passed 2/2 in `check()`
+and produced one `packaging-probe-0.1.0-1-x86_64.pkg.tar.zst`. The stage
+and extracted package passed desktop validation and rendered 520×360
+captures with a clean environment (`PATH=/usr/bin:/bin`, temporary home,
+no Qt import/plugin or loader overrides). `ldd` resolved Qt from `/usr/lib`
+and listed no Qt Test library. The inspected capture showed the SVG mark,
+title, initial status and full Toggle control. Both configure runs reported
+the two optional Vulkan diagnostics; no compiler, QML, or packaging warnings.
+Log: `out/logs/m5-linux-final.log`; files: `out/m5/final.rx0Vzi/packaging-probe/out/`.
+
+The same generated flow also passed with the CI `package` preset. Used
+Ninja 1.13.2 from `ninja-1.13.2-3-x86_64.pkg.tar.zst`: `url=$(pacman -Spdd ninja)`,
+`curl -fsSL "$url" -o "out/m5/ninja/${url##*/}"`, then
+`bsdtar -xf "out/m5/ninja/${url##*/}" -C out/m5/ninja usr/bin/ninja` and
+`export PATH="$PWD/out/m5/ninja/usr/bin:$PATH"` from the kit root.
+Generated a fresh probe under `out/m5/ninja-probe.EVFu7c/` and repeated the
+commands above with `cmake --preset package`, `cmake --build --preset package`,
+`ctest --preset package` and `cmake --install out/build/package` in place of
+the Make variants. 2/2 CTest, QML lint, stage smoke, Arch `check()` (2/2) and
+extracted artifact smoke passed with the same optional Vulkan diagnostics.
+Inspected the staged capture. Log: `out/logs/m5-ninja.log`.
+
+With the Arch archive extracted above, registered and launched it in an
+isolated XDG environment:
+
+```sh
+stage="$PWD/out/arch-unpacked/usr"
+work="$PWD/out/native"
+mkdir -p "$work"/{config,data,cache,state}
+update-desktop-database "$stage/share/applications"
+env -i HOME="$HOME" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" \
+  XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state" XDG_DATA_DIRS="$stage/share:/usr/share" \
+  PATH="$stage/bin:/usr/bin:/bin" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+  DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1 \
+  QSG_INFO=1 gtk-launch org.example.Packaging_Probe
+```
+
+`hyprctl -j clients` showed a native Wayland window (`xwayland: false`) and
+class `org.example.Packaging_Probe`; `readlink /proc/<pid>/exe` matched the
+extracted executable. Used `grim -g` with the window geometry before and after
+`wtype -k Tab -k space`, then closed that window by its address using
+`hyprctl dispatch "hl.dsp.window.close({ window = \"address:$address\" })"` (`ok`).
+The 1256×1537 Wayland capture showed the native dark Omarchy palette, keyboard
+focus and status `Active`. Qt reported the default `C` locale from the clean
+environment and switched to `C.UTF-8`; native OpenGL used Intel Mesa 4.6.
+Log: `out/logs/m5-native.log`; XDG directories, client JSON and captures
+are under the generated app's `out/native/`.
+
+### Other packaging and runner checks
+
+- `GOCACHE="$PWD/out/m5/go-cache" GOMODCACHE="$PWD/out/m5/go-mod" TMPDIR="$PWD/out/tmp" go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11 -color=false .github/workflows/build.yml` exited 0 with no lint diagnostics.
+- Compared the generated workflow to the root workflow with `cmp` (identical).
+  `git diff --cached --check` passed, `git ls-files 'out/**' 'build/**'
+  'stage/**' 'dist/**'` returned no paths, and `git check-ignore -v` reported
+  the kit and generated `out/` rules for logs, captures and packages. Neither
+  the vendored snapshot nor the toolkit/Counter sources changed.
+- Compiled the generated NSIS script with Debian NSIS 3.11 extracted under
+  `out/m5/nsis.PBPNFv/root` (no install), from the app's `packaging/windows/`:
+  `NSISDIR="$work/root/usr/share/nsis" "$work/root/usr/bin/makensis" -NOCONFIG "-DSTAGE=$work/stage" "-DOUTPUT=$work/fixture-setup.exe" -DVERSION=0.1.0 installer.nsi`.
+  The input was an inert `stage/bin/fixture.txt`. Exit 0; `file` identified a
+  Nullsoft GUI PE32 self-extracting archive. This tests the NSIS script and
+  icon, not Windows deployment or installation. Log: `out/logs/m5-nsis.log`.
+- Checked the published runner labels and Qt 6.8.3 desktop repositories for
+  `clang_64` and `win64_msvc2022_64`. This checkout has no Git remote and
+  neither a macOS nor Windows runner. The hosted matrix, macOS CMake bundle
+  deployment/DMG mount and Cocoa startup, and Windows MSVC build, ZIP stage,
+  installer launch and uninstall remain unrun. See [platform support](PLATFORM_SUPPORT.md)
+  for the CI commands and release prerequisites.
+
 ## Milestone 4 verification
 
 Host: Omarchy 4.6.1 x86-64, GCC 16.2.1, Qt 6.12.1, CMake 4.5.1 and GNU Make 4.4.1.

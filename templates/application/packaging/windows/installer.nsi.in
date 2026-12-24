@@ -1,0 +1,42 @@
+Unicode true
+RequestExecutionLevel user
+InstallDir "$LOCALAPPDATA\Programs\@NAK_APP_ID@"
+Name "@NAK_SLUG@"
+OutFile "${OUTPUT}"
+Icon "icon.ico"
+UninstallIcon "icon.ico"
+SetCompressor /SOLID lzma
+
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\@NAK_APP_ID@"
+!define SHORTCUT "$SMPROGRAMS\@NAK_APP_ID@\@NAK_SLUG@.lnk"
+!define APP "$INSTDIR\payload\bin\@NAK_SLUG@.exe"
+
+Page instfiles
+UninstPage uninstConfirm
+UninstPage instfiles
+
+Section
+    SetShellVarContext current
+    SetOutPath "$INSTDIR\payload"
+    File /r "${STAGE}\*"
+    WriteUninstaller "$INSTDIR\uninstall.exe"
+    CreateDirectory "$SMPROGRAMS\@NAK_APP_ID@"
+    CreateShortCut "${SHORTCUT}" "${APP}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "@NAK_SLUG@"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "${APP}"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
+    WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+SectionEnd
+
+Section "Uninstall"
+    SetShellVarContext current
+    RMDir /r "$INSTDIR\payload"
+    Delete "${SHORTCUT}"
+    RMDir "$SMPROGRAMS\@NAK_APP_ID@"
+    DeleteRegKey HKCU "${UNINSTALL_KEY}"
+    Delete "$INSTDIR\uninstall.exe"
+    RMDir "$INSTDIR"
+SectionEnd
