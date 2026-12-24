@@ -30,7 +30,7 @@ jobs:
           sw_vers
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
-          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@7e5a5c3d95cf962cfc2f36c86ffa0d2c07f1a0d4'
+          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
           python -m aqt install-qt mac desktop "$QT_SDK_VERSION" clang_64 -O out/qt
           python -m aqt install-qt mac ios "$QT_SDK_VERSION" ios_simulator_arm64 -O out/qt
           test -f "out/qt/$QT_SDK_VERSION/ios_simulator_arm64/lib/cmake/Qt6/qt.toolchain.cmake"
@@ -118,7 +118,7 @@ jobs:
         run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
-          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@7e5a5c3d95cf962cfc2f36c86ffa0d2c07f1a0d4'
+          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
           python -m aqt install-qt mac desktop "$QT_SDK_VERSION" clang_64 -O out/qt
           python -m aqt install-qt mac ios "$QT_SDK_VERSION" ios_device -O out/qt
           test -f "out/qt/$QT_SDK_VERSION/ios_device/lib/cmake/Qt6/qt.toolchain.cmake"
