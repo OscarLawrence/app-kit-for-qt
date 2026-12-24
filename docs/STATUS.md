@@ -2,10 +2,10 @@
 
 **Current checkpoint:** Milestone 5.1 — Scope Alignment and Cross-Platform
 Verification (2026-12-24). Scope and mobile assessment are complete.
-The [first private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51600536560)
-verified Linux x86-64. macOS arm64 and Windows x86-64 stopped at a Qt 6.8.3
-compilation error. A Qt 6.12.1 workflow update is prepared locally for the
-next approved run.
+Both private hosted runs verified Linux x86-64. The
+[Qt 6.12.1 rerun](https://github.com/OscarLawrence/app-kit/actions/runs/51602091291)
+compiled on macOS arm64, then stopped at a window-test warning. Windows
+x86-64 stopped at SDK provisioning. Follow-up fixes are prepared locally.
 
 ## Completed
 
@@ -38,7 +38,8 @@ next approved run.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
 - `origin` points to the approved private `OscarLawrence/app-kit`. The first
   macOS and Windows jobs configured but failed in the generated QML type
-  registration. Neither reached CTest, lint, stage/package startup, DMG
+  registration. On the second run, macOS CTest passed 1/2 and Windows did
+  not reach the build. Neither reached lint, stage/package startup, DMG
   mount/launch/detach or Windows install/launch/removal. The
   [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed)
   covers the next run and required evidence.

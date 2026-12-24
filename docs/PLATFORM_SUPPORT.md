@@ -8,8 +8,8 @@ generated repository the same workflow builds that app directly.
 | Target | CI image and distribution | Verification |
 |---|---|---|
 | Linux x86-64 | Arch Linux `base-devel` container on `ubuntu-24.04`, rolling system Qt, GNU toolchain; staged desktop entry and Arch package | Hosted build, CTest, lint, stage and extracted package capture passed with Qt 6.12.1. Native Wayland launch by desktop ID passed locally on Omarchy. |
-| macOS arm64 | `macos-15`, Apple Clang and Qt 6.12.1 `clang_64` for the next run; deployed `.app` and unsigned DMG | Native configuration passed with Qt 6.8.3; QML type registration failed to compile. Qt 6.12.1 build, bundle/DMG, mount and launch unverified. |
-| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64` for the next run; deployed ZIP and unsigned per-user NSIS installer | Native configuration passed with Qt 6.8.3; QML type registration failed to compile. NSIS template cross-compiled on Linux; native ZIP launch and installer launch/removal unverified. |
+| macOS arm64 | `macos-15`, Apple Clang and Qt 6.12.1 `clang_64`; deployed `.app` and unsigned DMG | Qt 6.12.1 native build passed; CTest 1/2 due to an offscreen font warning. Bundle startup and DMG mount/launch/detach unverified. |
+| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | Qt 6.8.3 compilation failed, and Qt 6.12.1 initially failed SDK provisioning. The installer template cross-compiled on Linux; native ZIP startup and installer launch/removal unverified. |
 | macOS x86-64 | `macos-15-intel` is advertised; needs a dedicated native build and compatible SDK | Unverified and outside the current matrix. |
 | Linux arm64, Windows arm64 | Native toolchain and compatible Qt/runtime when infrastructure is available | Secondary, unverified. |
 | Android | Qt Android kit, APK and AAB planned | Architecture assessment only. No build, install or device run. |
@@ -31,11 +31,10 @@ The repository is private; `gh repo view` reports `ADMIN`, and
 `enabled: true` and `allowed_actions: all`. GitHub lists `ubuntu-24.04`,
 `macos-15` (arm64) and `windows-2022` as
 [standard runners for private repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories).
-The owner confirmed expected included compute and approved one private
-matrix run. `origin` now tracks `OscarLawrence/app-kit`; the
-[first hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51600536560)
-completed with Linux passing and macOS/Windows compilation failures. Obtain
-approval for the next run. An empty private `Vindao/app-kit` was created
+The owner confirmed expected included compute and approved two private
+matrix runs. `origin` tracks `OscarLawrence/app-kit`. Both runs passed Linux;
+see the [rerun evidence](DEVELOPMENT.md#qt-6121-hosted-rerun) for macOS and
+Windows. Obtain approval for the next run. An empty private `Vindao/app-kit` was created
 under the initial authorization before the destination changed; it received
 no push and is outside this verification run.
 

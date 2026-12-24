@@ -43,8 +43,8 @@ two isolated builds, installed skill check and platform limits.
 - Exercise Linux staged desktop registration and Arch PKGBUILD, macOS bundle/unsigned DMG, and Windows deployment/unsigned installer. Test application startup from staged artifacts with no developer Qt paths. Capture toolchain information, warnings and exact results; label infrastructure-blocked or unrun targets as unverified. Document signing/notarization and license prerequisites before release.
 
 Linux x86-64 stage and package startup passed locally and in hosted CI;
-native desktop launch passed locally. macOS and Windows ran on their native
-runners but did not complete compilation.
+native desktop launch passed locally. macOS compiled and failed its window
+test; Windows has not completed compilation.
 See [verification](DEVELOPMENT.md#milestone-5-verification).
 
 ## 5.1. Scope alignment and cross-platform verification — Linux passed; macOS and Windows pending
@@ -52,9 +52,9 @@ See [verification](DEVELOPMENT.md#milestone-5-verification).
 - Adopt App Kit as the project name and record the native desktop/mobile
   scope, compatibility constraints and [pre-release naming plan](decisions/0005-app-kit-scope-and-naming.md).
 - Verify the Counter and generator baseline, review the workflow and package
-  checks, and record actual results. The first run on private
-  `OscarLawrence/app-kit` passed the Linux job. Verify the Qt SDK change for
-  the two failed jobs in the next approved run. Close the verification
+  checks, and record actual results. Two runs on private
+  `OscarLawrence/app-kit` passed the Linux job. Verify the SDK provisioning
+  and window-test fixes in the next approved run. Close the verification
   gate with evidence for builds, registered tests and clean stage/package
   startup, including DMG mount/launch and Windows install/launch/removal.
 - Record [mobile compatibility risks](MOBILE_COMPATIBILITY.md) without

@@ -91,8 +91,8 @@ and an empty repository. Its repository Actions permission API confirmed
 Actions enabled and all actions allowed. Both
 `gh api 'users/OscarLawrence/settings/billing/usage/summary?product=Actions'`
 and `gh api users/OscarLawrence/settings/billing/actions` returned HTTP 404
-with a `user` scope diagnostic. No native jobs or artifact checks ran;
-the account's runner allowance is the outstanding pre-push check.
+with a `user` scope diagnostic. No native jobs or artifact checks ran at
+that checkpoint.
 
 ### First private hosted run
 
@@ -152,7 +152,54 @@ dev-make --parallel 3`, `ctest --preset dev-make -V --output-on-failure
 `python3 packaging/check.py stage out/stage out/stage.png` passed. CTest:
 2/2 (six Qt Test passes, no skips). Two optional Vulkan header misses;
 inspected the 520×360 stage capture. Log: probe `out/local-verify.log`.
-The updated native jobs have not run; approval is needed for another run.
+The updated native jobs first ran in the rerun below.
+
+### Qt 6.12.1 hosted rerun
+
+After approval, rechecked private visibility and Actions policy and pushed
+`4dee9be70f1e46db8030b24723609a94a3c2fe2b`. The
+[second run](https://github.com/OscarLawrence/app-kit/actions/runs/51602091291)
+used the same runner images and pinned kit as the first run. Collected the log
+and artifacts with the same commands and the new run ID under
+`out/hosted/51602091291/`; `watch` exited 1.
+
+- **Linux:** GCC 16.2.1, CMake 4.5.2, Ninja 1.13.2, Qt 6.12.1.
+  Build, CTest 2/2 (six Qt Test passes, no skips), lint, stage and clean
+  startup passed, as did Arch SHA-256, `makepkg check()` (2/2 with no
+  skips), extraction and clean startup. Inspected both 520×360 captures;
+  each showed the mark, title, Inactive status and Toggle button. Optional
+  Vulkan, container provision and Node diagnostics recurred.
+- **macOS:** macOS 15.8.3, Apple Clang 17.0.0, CMake 4.5.1, Ninja
+  1.13.2, Qt 6.12.1. Configuration warned that `Qt6QmlAssetDownloaderPrivate`
+  could not find `Qt6TaskTree`. Native compilation passed. CTest passed
+  1/2: `starter.state` had three Qt Test passes and `starter.window` two
+  passes and one failure, zero skips. The offscreen Qt warning was
+  `Populating font family aliases took 87 ms. Replace uses of missing font
+  family "Sans Serif" with one that exists to avoid this cost.` The test's
+  warning policy failed on it. Lint, stage and DMG checks did not run.
+- **Windows:** The `windows-2022` x64 job initialized MSVC, but aqt 3.3.0
+  looked for `qt6_6121/qt6_6121/Updates.xml` and exited 1 before configure.
+  Qt's repository publishes the MSVC metadata at
+  `qt6_6121/qt6_6121_msvc2022_64/Updates.xml`. Build, CTest, lint, stage,
+  ZIP and per-user installer launch/removal did not run.
+
+The follow-up pins [aqtinstall's Windows repository fix](https://github.com/miurahr/aqtinstall/commit/7e5a5c3d95cf962cfc2f36c86ffa0d2c07f1a0d4)
+for CI provisioning, requests `qttasktree`, and exempts only the observed
+font-alias warning from the macOS offscreen test's fail-on-warning policy.
+Installed that aqt revision in an isolated venv. Both
+`python -m aqt install-qt windows desktop 6.12.1 win64_msvc2022_64
+--modules qttasktree --dry-run` and its `mac desktop 6.12.1 clang_64`
+equivalent resolved the intended base SDK and TaskTree packages. A local
+Qt check confirmed the test's warning pattern accepts the observed
+diagnostic and still matches an unrelated warning for failure.
+
+`actionlint` 1.7.11, both Python scaffold suites (4/4 each) and snapshot
+verification passed. A newly generated probe emitted the root workflow
+byte-for-byte and passed the `dev-make` build, CTest 2/2 (six Qt Test passes,
+no skips), lint, staged install and `packaging/check.py stage` checks.
+Only the two optional Vulkan diagnostics appeared. See
+`out/hosted/51602091291/packaging-probe/out/local-verify.log` and the aqt
+dry-run logs in the run directory. The updated native jobs have not run.
 
 ## Milestone 5 verification
 

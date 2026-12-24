@@ -6,6 +6,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QRegularExpression>
 #include <QTest>
 
 class WindowTests : public QObject
@@ -18,7 +19,13 @@ private slots:
 
 void WindowTests::togglesFromKeyboard()
 {
+#ifdef Q_OS_MACOS
+    // The offscreen Qt backend can emit this one-time system font diagnostic.
+    QTest::failOnWarning(QRegularExpression(QStringLiteral(
+        R"(\A(?!Populating font family aliases took [0-9]+ ms\. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost\.\s*\z))")));
+#else
     QTest::failOnWarning();
+#endif
     Backend backend;
     nak::Theme theme;
     theme.update({}, Qt::ColorScheme::Dark);

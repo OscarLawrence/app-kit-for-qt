@@ -1,9 +1,9 @@
 # ADR 0004: Native development packaging for generated apps
 
 **Status:** Implemented in Milestone 5; verified locally and in hosted CI on
-Linux x86-64. macOS and Windows failed to compile against Qt 6.8.3. The next
-matrix run will test Qt 6.12.1 with the same pinned kit. See the
-[Milestone 5.1 run evidence](../DEVELOPMENT.md#first-private-hosted-run).
+Linux x86-64. The Qt 6.12.1 rerun compiled on macOS, where an offscreen font
+warning failed the window test. Windows stopped at SDK provisioning.
+See the [Milestone 5.1 run evidence](../DEVELOPMENT.md#qt-6121-hosted-rerun).
 
 **Decision:** Ship a single native CI workflow from the kit and copy it into
 generated repositories and the installable skill. Build the generated app

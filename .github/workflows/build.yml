@@ -51,7 +51,8 @@ jobs:
       - name: Provision desktop Qt SDK
         if: runner.os != 'Linux'
         run: |
-          python -m pip install aqtinstall==3.3.0
+          # Includes support for the split Qt 6.11+ Windows x64 repository.
+          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@7e5a5c3d95cf962cfc2f36c86ffa0d2c07f1a0d4'
           if [[ "$RUNNER_OS" == 'macOS' ]]; then
             host=mac
             sdk=clang_64
@@ -60,7 +61,8 @@ jobs:
             sdk=win64_msvc2022_64
             echo 'C:\Program Files (x86)\NSIS' >> "$GITHUB_PATH"
           fi
-          python -m aqt install-qt "$host" desktop "$QT_SDK_VERSION" "$sdk" --outputdir out/qt
+          python -m aqt install-qt "$host" desktop "$QT_SDK_VERSION" "$sdk" \
+            --outputdir out/qt --modules qttasktree
           # aqt's architecture identifier and the installed directory differ on Windows.
           qt_bin=$(find "$PWD/out/qt/$QT_SDK_VERSION" -mindepth 2 -maxdepth 2 -type d -name bin)
           test -d "$qt_bin"
