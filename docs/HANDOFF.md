@@ -2,17 +2,16 @@
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, branch `m11` in worktree
   `out/m11/worktree`. `main` at `0b0d9a9` (Milestone 10 complete) is merged
-  into `m11`. The merge is local and unpushed; `origin/m11` is at `c2a65ba`.
-  `main` has not been changed.
+  into `m11`, and `m11` is pushed to `origin/m11`. Local `main` has not been
+  changed. The temporary workflow triggers are removed.
 - **iOS implemented:** guarded CMake, `ios_main.cpp` with checked private
   settings, mobile layout, bundle metadata, icon catalog, `ios-simulator` and
   `ios-device` presets, XcodeGen UI tests and the manual `ios.yml` workflow.
   See [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
-- **iOS evidence:** hosted run
-  [51657020942](https://github.com/OscarLawrence/app-kit/actions/runs/51657020942)
-  at `01baa6b` passed simulator interaction, RTL, rotation, safe-area and icon
-  checks and an unsigned arm64 device build. It predates the merge. Details are
-  in [hosted verification](DEVELOPMENT.md#hosted-ios-verification-run-51657020942).
+- **iOS evidence:** hosted run [51660520343](https://github.com/OscarLawrence/app-kit/actions/runs/51660520343) on the merged tree passed
+  simulator interaction, RTL, rotation and safe-area checks and the unsigned
+  arm64 device build. Details are in
+  [re-verification](DEVELOPMENT.md#re-verification-after-merging-milestone-10-2026-12-24).
 - **Merged tree:** desktop CTest 3/3, lint and stage, scaffold 4/4 on both
   Pythons, snapshot 18 files, forced-`IOS` host compile, Android APK/AAB
   builds and an emulator smoke passed. See
@@ -26,9 +25,11 @@
   distribution, and keyboard behavior for a text input (Counter has no
   editable field). The Linux host has no Xcode or iOS SDK. Do not mark the
   milestone complete without device and archive evidence.
-- **Next steps:** review and merge `m11` into `main`, or provide an approved
-  Apple developer setup and a Mac for the device and archive checks. A hosted
-  run of the merged source needs approval to push.
+- **Next steps (proposed, awaiting the user's answer):** the user has no Mac,
+  Apple developer account or iOS device and suggested doing iOS last. The
+  proposal is to mark Milestone 11 deferred, merge `m11` into `main`, then do
+  Milestones 12-14 for Android, with an early macOS/Windows build of the
+  reference apps.
 
 ## Paste into a fresh session
 

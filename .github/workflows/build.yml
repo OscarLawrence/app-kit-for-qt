@@ -1,8 +1,5 @@
 name: Build, test and package
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: [push, pull_request]
 
 permissions:
   contents: read

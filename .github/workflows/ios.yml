@@ -1,7 +1,5 @@
 name: iOS simulator and device build check
 on:
-  push:
-    branches: [m11]
   workflow_dispatch:
 
 permissions:

@@ -268,7 +268,14 @@ handoff documents. On the merged tree, on the Linux host:
   `out/m11-s3-android/`. The ARM64 phone, the AAB split install and the
   German catalog were not rechecked.
 - A forced-`IOS` host build (`-DIOS=ON`) compiled `ios_main.cpp` and linked
-  `Counter`. No Xcode build or hosted run was made on the merged tree.
+  `Counter`.
+- Approved hosted run [51660520343](https://github.com/OscarLawrence/app-kit/actions/runs/51660520343) at `b8cccbd` (merged tree plus
+  temporary triggers) passed both iOS jobs on `macos-15-arm64` image
+  `20261215.0602.1` with Xcode 16.4: the three XCUITests (tap and background
+  save, Arabic/RTL, rotation and safe areas) and the unsigned arm64 device
+  build. Saved counts were 7 seeded and 8 after tap, restart and rotation.
+  Simulator screenshots were inspected. Evidence is under
+  `out/hosted/51660520343/`. The desktop workflow was not run.
 
 ## Milestone 10 verification
 

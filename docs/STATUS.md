@@ -29,7 +29,8 @@ text input (Counter has no editable field) remain unverified. See the
 `m11` now includes completed Milestone 10. The merged tree passed the desktop,
 scaffold, snapshot, forced-`IOS` host and Android emulator checks in
 [re-verification](DEVELOPMENT.md#re-verification-after-merging-milestone-10-2026-12-24);
-the hosted iOS evidence predates the merge.
+hosted iOS run
+[51660520343](https://github.com/OscarLawrence/app-kit/actions/runs/51660520343) also passed on the merged tree.
 
 Milestone 9 completed the `0.1.0-dev.1` desktop development source candidate
 (2026-12-24). Linux x86-64 passed the Counter
