@@ -1,7 +1,7 @@
 # Status
 
 **Current checkpoint:** Milestone 12 implemented and verified on the desktop
-and Android emulator. The ARM64 phone checks passed at its current settings. On the iOS
+and Android emulator. The ARM64 phone checks passed. On the iOS
 Simulator, Counter and the probe's RTL/rotation test pass; four probe tests
 failed and their fixes have not run, so it is not complete. Shared mobile QML and services, a
 [mobile probe](../examples/mobile-probe/) and

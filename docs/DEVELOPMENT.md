@@ -110,7 +110,13 @@ permission denial and grant, a reminder delivered with the process gone, export
 confirmation, picker cancel. Saving under an existing name created
 `name (1).txt`; choosing the existing file asked to replace it. The test files
 were removed. Not exercised: saving a half-composed word on leaving (this
-keyboard committed at once), and light theme, large text, rotation and RTL.
+keyboard committed at once).
+
+With the owner's approval the phone's dark mode, font scale and rotation and
+the probe's language were then changed and restored. Light theme (dark
+navigation icons, so the white icons seen on the emulator are specific to that
+image), font scale 2.0 in portrait and landscape, the two-pane landscape layout
+and Arabic/RTL in both orientations passed on inspected screenshots.
 Evidence is under `out/m12/phone/`.
 
 Not verified: API 28–29, third-party or cloud document

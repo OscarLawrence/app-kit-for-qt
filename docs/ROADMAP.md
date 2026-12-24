@@ -203,7 +203,7 @@ Device and distribution checks are deferred until after Milestone 16; see
 Implemented with a [mobile probe](../examples/mobile-probe/) and
 [ADR 0014](decisions/0014-mobile-platform-services.md); see
 [verification](DEVELOPMENT.md#milestone-12-verification-in-progress).
-Remaining: the failing hosted iOS Simulator probe tests, and the phone checks that need settings changes.
+Remaining: the failing hosted iOS Simulator probe tests.
 
 ## 12.1. Licensing and framework evaluation — complete
 

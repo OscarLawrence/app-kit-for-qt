@@ -11,9 +11,8 @@
      check the fixes from
      [run 51679430892](DEVELOPMENT.md#hosted-ios-run-51679430892). Keyboard
      reveal, draft restore, export and import have not yet passed on iOS.
-  2. [Phone checks](DEVELOPMENT.md#arm64-phone) passed. Light-theme navigation
-     icons, large text, rotation and RTL need a temporary settings change on
-     the phone, so ask first. The debug probe is still installed.
+  2. [Phone checks](DEVELOPMENT.md#arm64-phone) are done. The debug probe is
+     still installed on the phone.
 - **Milestone 12.1 is done** (local commit, not pushed):
   [ADR 0015](decisions/0015-framework-licensing.md) (proposed),
   [audit](QT_LICENSING_AUDIT.md) and
