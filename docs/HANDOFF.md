@@ -1,33 +1,50 @@
-# Handoff: Milestone 3 complete
+# Handoff: Milestone 4 complete
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, branch `main`.
-- **Milestone checkpoint:** `7530b84e17bbe485ea1433b0b8fa0e1554253279` (`Build the shared toolkit and theme Counter`). The following commit contains this handoff. This milestone started from `ff22ddd`, the Milestone 2 handoff.
-- **Toolkit:** `kit/` builds `nak_core` (identity, paths, logging, preferences, atomic save), `nak_platform` (Qt system appearance and the optional read-only Linux Omarchy adapter), `nak_controls` / `NativeAppKit.Controls` (typed colors, metrics, `UiLanguage` and `ThemedWindow`), and `nak_capture` (explicit PNG output). Counter is the first consumer. Its tally still resets on launch. See [Design system](DESIGN_SYSTEM.md#counter-preferences) for the INI keys and [ADR 0003](decisions/0003-shared-appearance-and-language.md) for the new seams.
-- **Verified:** Baseline 2/2; milestone 3/3 tests in both the normal and compiled-out Omarchy builds with no skips. Clean compiler and QML lint output; `BUILD_TESTING=OFF` links no Qt Test; staged desktop entry validates. Inspected light/dark/custom, compact/focused, large/scaled and long-text RTL captures. Staged Counter read the installed Omarchy palette on native Wayland and counted `0` → `2` with Tab and two Space presses. A second native launch honored isolated custom/light and text-scale preferences with Omarchy disabled. Both launches closed with exit 0.
-- **Limits:** Ninja and Qt LinguistTools are absent. The German and Arabic `.ts` files were checked against QML but `.qm` embedding/loading still needs a Linguist-enabled build. The long-text/RTL test used a translator fixture. Optional Vulkan headers, offscreen size-hint propagation and portal app-ID registration produced known diagnostics. Other OSes, minimum SDKs, XCB, launcher registration, native pointer input, portal functionality and packaging remain unverified. [Development](DEVELOPMENT.md#milestone-3-verification) records commands, warnings and ignored artifact paths.
-- **Next:** Milestone 4 — Generator and agent skill, when requested. Use the same toolkit sources and CMake targets in the vendored snapshot; keep packaging in Milestone 5.
+- **Milestone checkpoint:** `6fe068f1a594500a06e35c46f641f5e2a8931b3b`
+  (`Add the standalone app generator and installable skill`). The following
+  commit records this handoff. Milestone 4 started at `01ac288`.
+- **Generator:** `python3 tools/scaffold/native-app-kit new <slug> --display-name "Name"`
+  creates a standalone project with compiled QML, typed backend, tests,
+  CMake staging and starter Linux CI. Use `--parent`, `--app-id` and
+  `--qml-uri` to set the destination and stable identifiers. Publication uses
+  a native no-overwrite rename. `install-skill --skills-dir <existing-dir>`
+  installs `make-native-app` with its own generator payload.
+- **Snapshot:** `tools/scaffold/snapshot/` pins `0.1.0-git.7530b84`. The ZIP
+  contains 18 exact Git blobs from `kit/` and `LICENSE`; generated repositories
+  contain the unpacked sources, version, commit and digests. See [ADR 0002](decisions/0002-source-distribution.md)
+  and the [refresh workflow](DEVELOPMENT.md#generator-and-snapshot-workflow).
+- **Verified:** Counter `dev-make` baseline 3/3 before editing; scaffold tests
+  4/4 on Python 3.14 and 3.15. `lumen-board` and `atelier` built separately
+  without network or access to the repository, each passing 2/2 CTest, lint,
+  staged desktop validation and capture. The skill installed into temporary
+  `out/` and generated Atelier without the checkout. The Atelier no-tests
+  build had no Qt Test dependency. No compiler or QML warnings on the final
+  generated runs; optional Vulkan headers were missing.
+- **Limits:** Linux x86-64 on Qt 6.12.1 and GNU Make was verified. Ninja,
+  minimum SDKs, the Debian/GitHub Actions workflow, macOS and Windows,
+  generated-app native desktop launch and packaging remain unverified.
+  [Milestone 4 verification](DEVELOPMENT.md#milestone-4-verification) records
+  commands, warnings and ignored artifact paths.
+- **Next:** Milestone 5 — Cross-platform CI and packaging, when requested.
 
 ## Paste into a fresh session
 
 ```text
-Continue Native App Kit at /home/vindao/Work/native-app-kit on main. Work on
-Milestone 4 — Generator and agent skill only. Milestone 3 is complete at
-7530b84, followed by its handoff commit. Read AGENTS.md, README.md,
-docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/ARCHITECTURE.md,
-docs/DEVELOPMENT.md, docs/DESIGN_SYSTEM.md and docs/decisions/. Inspect Git
-status and recent commits, then rerun the documented Counter build/tests
-before editing. Use dev-make while Ninja is absent and keep scratch in out/.
+Continue Native App Kit from /home/vindao/Work/native-app-kit on main. Work on
+Milestone 5 — Cross-platform CI and packaging only. Milestone 4 is complete
+at 6fe068f, followed by its final handoff commit. Read AGENTS.md, README.md,
+docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/DEVELOPMENT.md,
+docs/PLATFORM_SUPPORT.md and ADR 0002. Check Git status and recent commits,
+and rerun the documented Counter dev-make baseline before editing.
 
-Implement Milestone 4's roadmap and ADR 0002: a Python generator with safe
-validation and staging, a versioned clean-source kit snapshot, and an
-installable make-native-app skill. Generate two independent projects and
-build/test them without access to the source kit or the network. Test skill
-installation into a temporary destination. Reuse kit/ CMake sources and
-the Counter integration seams; keep packaging and reference apps for their
-own milestones. Record verification, review the staged diff and exclusions,
-commit Milestone 4 and its final handoff, and stop.
+Use the generator to exercise native CI and the staged distribution paths
+in the Milestone 5 roadmap. Keep the vendored toolkit pinned. Verify what
+is available, record blocked or unverified platforms and tests explicitly,
+review the staged diff and artifact exclusions, and commit the milestone
+and final handoff separately. Leave the reference apps for later milestones.
 
-Treat installed Omarchy files as read-only. Don't install packages, change
-desktop configuration, push or publish without approval. Use ignored out/
-or isolated temporary directories for tests, captures and staged installs.
+Keep Omarchy integration read-only. Do not install system packages, change
+desktop configuration, push, sign or publish without approval. Use ignored
+out/ or isolated temporary directories for builds, stages and captures.
 ```
