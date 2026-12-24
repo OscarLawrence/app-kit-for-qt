@@ -1,6 +1,10 @@
 # Roadmap and acceptance criteria
 
-Dependencies flow in order. Milestones 6–8 are kept sequential to feed app discoveries back into the kit with minimal churn. A milestone closes with verification, updated persistent docs, a Git checkpoint and the final handoff.
+Milestones 6–8 are sequential to feed app discoveries back into the kit
+with minimal churn. Android and iOS build milestones can proceed independently
+after desktop stabilization; shared mobile work follows evidence from both.
+A milestone closes with verification, updated persistent docs, a Git
+checkpoint and the final handoff.
 
 ## 1. Research and architecture — complete
 
@@ -43,22 +47,112 @@ three native CI jobs are defined and linted; macOS/Windows execution and
 hosted Linux remain unverified. No remote or authorized runner was available.
 See [verification](DEVELOPMENT.md#milestone-5-verification).
 
-## 6. Focus — planned
+## 5.1. Scope alignment and cross-platform verification — hosted verification blocked
+
+- Adopt App Kit as the project name and record the native desktop/mobile
+  scope, compatibility constraints and [pre-release naming plan](decisions/0005-app-kit-scope-and-naming.md).
+- Verify the Counter and generator baseline, review the workflow and package
+  checks, and record actual results. Run all three hosted jobs after the
+  private repository and runner access are approved. Close the verification
+  gate with evidence for builds, registered tests and clean stage/package
+  startup, including DMG mount/launch and Windows install/launch/removal.
+- Record [mobile compatibility risks](MOBILE_COMPATIBILITY.md) without
+  implementing mobile infrastructure. If the hosted gate remains blocked,
+  require an explicit user decision to start Focus with provisional claims.
+
+## 6. Focus reference application — planned
 
 - Generate the app from M4 and use kit packaging. Cover duration validation and persistence, focus/break transitions, start/pause/reset shortcuts and accessible controls, theme behavior, notifications where available and in-app completion otherwise.
 - A fake clock covers suspend-sized gaps, delayed ticks and pause/resume. Derive remaining time from a deadline/elapsed source rather than counting ticks; check real suspend on an available target and document behavior on clock changes. Use a suspend-inclusive clock or a reconciled deadline, not an assumption that all monotonic clocks advance during suspend. Test notification delivery once per transition using a fake, and smoke native behavior where possible.
+- Keep clock and state transitions independent of the window and notifications. Exercise cold restart and make timer actions reachable without keyboard shortcuts.
 
-## 7. Markdown — planned
+## 7. Markdown reference application — planned
 
 - Generate, test and package a file-open/save editor with Qt file selection, editing and undo/redo, native Markdown rendering (`QTextDocument` or Qt Quick), and find/shortcut support. Do not fetch remote preview assets. Add a display-free validation/export command where useful.
 - Test file bytes across round trips, saved-state comparison after undo, failed save and external-change handling, unsaved dismissal, and non-ASCII paths. Run UI tests with a picker fake; inspect editor and preview at compact widths and verify actual dialogs on available platforms.
+- Keep document logic separate from the desktop write policy. Keep picker URLs at the boundary and support a usable compact editor/preview layout.
 
-## 8. Image Converter — planned
+## 8. Image Converter reference application — planned
 
 - Generate, test and package a drop/open preview, resize and convert tool with Qt image readers/writers. Report available formats from deployed plugins and verify output from both GUI and display-free CLI (`--json`).
 - Background batch conversion has bounded work, progress and cancellation. Test mixed inputs, invalid options and corrupt images, cancellation and retry, input/output aliasing and existing destinations. Preserve originals and report partial results consistently. Inspect preview and progress states and smoke the installed tool.
+- Keep conversion independent of CLI arguments, drag and drop, and external executables. Provide an accessible open action and compact progress UI.
 
-## 9. Stabilization and release — planned
+## 9. Desktop stabilization and development release — planned
 
 - Review generated and reference applications for accessibility, clean entry points, performance, data and settings compatibility, and duplication/API complexity. Verify a fresh independent project from the release payload and retest all claimed platforms/artifact types.
 - Audit attribution, bundled SDK/plugins and redistribution terms; verify docs and artifact provenance. Record known limitations, define compatibility boundaries and prepare release notes/versioned sources. Publish or sign only with user authorization and verified credentials/processes.
+
+## 10. Android builds and packaging — planned
+
+- After M9, pin a Qt Android/host SDK, NDK, JDK and Android tools. Cross-build
+  Counter from the shared kit with a minimal mobile entry point; build an APK
+  for emulator and ARM64 device. Verify install, cold launch, QML/SVG,
+  private settings persistence, resume and restart. Keep desktop presets
+  working.
+- Produce an AAB, record toolchain, API/ABI coverage and package contents,
+  and verify split installation through an approved path. Document the
+  production signing and update gates separately.
+
+## 11. iOS builds and packaging — planned
+
+- After M9, pin compatible Xcode, SDK and Qt for iOS. Use the same probe
+  backend and kit. Separate iOS bundle/target metadata from the macOS DMG
+  path. Verify simulator build, install, QML/SVG, private settings and resume.
+- Verify a device build and launch with approved development provisioning,
+  and confirm a reproducible Xcode archive with the chosen IDs/entitlements.
+  Record simulator versus device evidence and any signing/distribution blocker.
+
+## 12. Shared adaptive QML and mobile platform services — planned
+
+- After M10 and M11, use real workflows to extract only shared reflow,
+  navigation and touch behavior. Verify safe areas, font scaling, rotation,
+  keyboard and RTL on both mobile targets; keep desktop focus and shortcuts.
+- Probe Qt first for lifecycle, picker and permissions. Add narrow adapters
+  only for confirmed document access and notification gaps. Test resume/kill,
+  grant denial, cancellation and failed output with fakes and on device.
+
+## 13. Mobile validation of reference apps — planned
+
+- After M12, run the packaged Focus, Markdown and Image Converter workflows
+  on both mobile targets. Verify Focus resume/restart and notification rules;
+  Markdown drafts and document import/export; Image Converter source access,
+  cancellation and export. Verify no data loss on interruption or permission
+  failure, inspect compact/expanded layouts, and record device/OS evidence
+  per app. Retest desktop workflows.
+
+## 14. Multi-platform application generation — planned
+
+- After M13, offer explicit platform choices with the existing desktop
+  default. Share one pinned kit and the same app logic across selected targets;
+  add only the relevant packaging, presets and platform prerequisites.
+- Build and package an independent multi-platform project from the installed
+  skill without the source checkout. Verify existing desktop generation,
+  compatibility, and host/target test entry points.
+
+## 15. Unified App Kit tooling — planned
+
+- After M14, make generator, build/test and package guidance consistent
+  across platforms. Reuse CMake presets, CTest and native toolchains. Expose
+  target requirements and actionable missing-SDK diagnostics; keep credentials
+  separate and hosted runners optional for local work.
+- Verify the same documented brief-to-project workflow from a clean checkout
+  and the installed skill, including supported offline builds when SDKs are
+  already available. Preserve existing entry points.
+
+## 16. Coordinated naming migration — planned
+
+- After M15, approve canonical names and compatibility policy, apply the
+  [naming migration](decisions/0005-app-kit-scope-and-naming.md), and verify
+  legacy entry points, stable installed identities and existing-data upgrades
+  alongside fresh projects.
+
+## 17. Stable App Kit release — planned
+
+- After M16, verify the release snapshot, generator and reference apps on
+  every platform and artifact type claimed. Check fresh installation, upgrade,
+  removal (where applicable), accessibility and failure behavior on clean
+  systems/devices. Publish the exact support matrix and limitations.
+- Close licensing, provenance and authorized signing/store distribution
+  requirements. Include release notes and compatibility commitments. Only
+  claim platforms with end-to-end evidence.

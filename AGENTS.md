@@ -1,10 +1,10 @@
-# Native App Kit agent instructions
+# App Kit agent instructions
 
 Before editing, read `docs/HANDOFF.md`, `docs/STATUS.md`, the active milestone in `docs/ROADMAP.md`, and the relevant architecture and decisions. Check `git status --short --branch` and `git log -5 --oneline`, then verify the baseline with the commands in `docs/DEVELOPMENT.md`. Honor the user's current milestone; work on one per session. Do not start the next milestone on your own.
 
 ## Engineering
 
-- Build local-first, compiled desktop apps on C++20, Qt 6 and Qt Quick Controls. Keep startup light. No browser runtime, telemetry, mandatory account or network feature by default.
+- Build compiled native apps on C++20, Qt 6 and Qt Quick Controls. Keep startup light and local-first by default. Add networking or accounts when the app's workflow needs them. No browser runtime or default telemetry. The current implementation is desktop; preserve portable application logic without introducing mobile infrastructure before its milestone.
 - C++ owns application state, persistence, I/O and work. QML owns layout, interaction and presentation. Bind `Q_PROPERTY` state with meaningful notifications; register types, inject dependencies explicitly, and keep `main` small.
 - Use Qt's public APIs first. Keep OS-specific code in platform adapters and optional integrations. Omarchy is read-only and optional; no shared code may assume a Linux service is present.
 - Prefer explicit CMake target sources and private, target-scoped build flags. Keep dependencies small and pinned where distributed. Keep warnings visible. Document any imported source with its commit, license and attribution before committing it.

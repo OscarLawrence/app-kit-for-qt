@@ -1,6 +1,12 @@
-# Native App Kit
+# App Kit
 
-Native App Kit is an opinionated foundation for building compiled, local-first desktop applications with C++, Qt Quick and QML. The goal is to turn a short application brief into a maintainable repository with a working UI, tests, and native distribution paths.
+App Kit is an opinionated, AI-first toolkit for building high-quality compiled native applications. It helps developers and coding agents turn an application brief into a maintainable, testable project with native platform packaging.
+
+The intended targets are **Linux, macOS, Windows, Android and iOS**. The existing Native App Kit implementation is the desktop foundation. The plan is to share application logic, design tokens and reusable Qt Quick components across desktop and mobile, with platform-specific layout, services and packaging where needed. The stack is modern C++, Qt 6, Qt Quick and QML, CMake, Qt Test and CTest, with versioned reusable toolkit dependencies. Omarchy is a first-class, optional, read-only integration.
+
+Local-first is the default. Apps can use online APIs, cloud services, authentication, synchronization and collaboration when their workflows need them. Browser targets, React and other web frontend frameworks, WebAssembly deployment, QML-to-HTML or QML-to-React transpilers, custom universal UI languages, game engines and game development toolkits, and marketing websites and landing-page generation are outside App Kit's scope.
+
+The current generator targets desktop. Linux x86-64 packaging has passed locally; hosted Linux, macOS arm64 and Windows x86-64 verification is pending. Android and iOS are planned. See [platform support](docs/PLATFORM_SUPPORT.md) and the [App Kit scope and naming decision](docs/decisions/0005-app-kit-scope-and-naming.md).
 
 The [Counter](examples/counter/) is the first consumer of the shared toolkit and design system. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The tally resets on launch. Counter follows the system appearance or a supported Omarchy palette in Auto mode; see [configuration](docs/DESIGN_SYSTEM.md#counter-preferences) for overrides.
 
@@ -30,9 +36,8 @@ The generator publishes a complete project and refuses to replace an existing
 directory, file or symlink. The app builds from its own sources and pinned
 toolkit snapshot with a local Qt SDK. Its README covers building, testing,
 capturing and packaging for Linux (Arch), macOS (DMG) and Windows (ZIP and
-per-user installer). The included CI workflow exercises the same paths on
-native runners. See [platform verification](docs/PLATFORM_SUPPORT.md) for what
-has run. Choose a reverse-DNS ID you control before release.
+per-user installer). The included CI workflow is configured to exercise these
+paths on native runners. Choose a reverse-DNS ID you control before release.
 
 To install the self-contained [make-native-app](skills/make-native-app/SKILL.md)
 agent skill, choose an existing skills directory:
@@ -51,7 +56,8 @@ rules, snapshot refresh and isolated verification.
 - [Development and verification](docs/DEVELOPMENT.md)
 - [Platform support and packaging](docs/PLATFORM_SUPPORT.md)
 - [Design system](docs/DESIGN_SYSTEM.md)
+- [Mobile compatibility assessment](docs/MOBILE_COMPATIBILITY.md)
 - [Roadmap](docs/ROADMAP.md), [status](docs/STATUS.md) and [session handoff](docs/HANDOFF.md)
 - [Upstream research and attribution](docs/UPSTREAM_SOURCES.md)
 
-Native App Kit is MIT-licensed. Qt and other dependencies have their own licensing terms.
+App Kit's own code is MIT-licensed. Qt and other dependencies have their own licensing terms.

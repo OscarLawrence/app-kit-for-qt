@@ -24,4 +24,10 @@ The root `LICENSE` at each of these nine revisions was checked: all are MIT (the
 
 Native App Kit's MIT license covers its own work. Qt runtime modules, plugins and pulled-in third-party libraries are separate. Default to dynamic Qt and verify the exact per-module terms (including GPL-only modules and distinct tool licenses) for the chosen SDK. Before redistribution, include applicable license/notice and corresponding source or offer materials, honor library replacement/relinking and applicable installation-information requirements, and check bundled codecs and fonts. Keep Qt build-only tools out of runtime packages. Review [Qt licensing](https://doc.qt.io/qt-6/licensing.html), [Qt third-party licenses](https://doc.qt.io/qt-6/licenses-used-in-qt.html), and the [Qt SBOM](https://doc.qt.io/qt-6/sbom.html); generating a package alone does not establish compliance.
 
+For App Kit's planned mobile targets, assess the selected Qt kit's linkage
+and distribution terms before shipping, including static Qt on iOS, relinking
+and installation requirements, and store signing and redistribution terms.
+See the [mobile assessment](MOBILE_COMPATIBILITY.md#toolchains-packaging-and-distribution).
+Milestone 5.1 imported no source or assets.
+
 Technical references: [QML CMake integration](https://doc.qt.io/qt-6/qtqml-cmake-integration.html), [Qt Quick Dialogs](https://doc.qt.io/qt-6/qtquickdialogs-index.html), and [QML deployment script](https://doc.qt.io/qt-6/qt-generate-deploy-qml-app-script.html).

@@ -12,6 +12,8 @@ generated repository the same workflow builds that app directly.
 | Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.8.3 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | NSIS template cross-compiled with a fixture on Linux. Native MSVC build, deployment, ZIP launch and installed launch/removal unrun. |
 | macOS x86-64 | `macos-15-intel` is advertised; needs a dedicated native build and compatible SDK | Unverified and outside the current matrix. |
 | Linux arm64, Windows arm64 | Native toolchain and compatible Qt/runtime when infrastructure is available | Secondary, unverified. |
+| Android | Qt Android kit, APK and AAB planned | Architecture assessment only. No build, install or device run. |
+| iOS | Qt for iOS and Xcode bundles/archives planned | Architecture assessment only. No build, simulator or device run. |
 
 See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for
 commands, warnings and runner limitations. The workflow asserts the runner
@@ -19,6 +21,64 @@ architecture, logs compiler/Qt versions, uses read-only repository permissions
 and pins actions by commit. The Arch image is rolling; its package build
 records installed versions in `.BUILDINFO`. Qt 6.8.3 on macOS and Windows is
 the current CI input, not a release SDK recommendation.
+
+## Hosted verification: approval and repository needed
+
+Milestone 5.1 found no Git remote and no accessible matching repository under
+the authenticated account (`OscarLawrence`). GitHub CLI authenticated
+successfully with `repo` and `workflow` scopes. GitHub lists `ubuntu-24.04`,
+`macos-15` (arm64) and `windows-2022` as
+[standard runners for private repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories).
+An account's token scopes and the advertised labels do not establish an
+approved destination, repository policy, runner capacity or available minutes.
+No hosted jobs were submitted.
+
+1. Approve an existing private repository and provide its `OWNER/REPO`, or
+   authorize creating a private repository such as `OscarLawrence/native-app-kit`
+   and pushing the reviewed branch/history. The account must have write access
+   for that branch and permission to add the workflow. A repository admin
+   must allow Actions and the workflow's pinned actions, including
+   `ilammy/msvc-dev-cmd`, and confirm access to standard runners and sufficient
+   included minutes or approved spending.
+2. After approval, create an empty repo only if needed (`gh repo create
+   OWNER/REPO --private`), then check `gh repo view OWNER/REPO --json
+   visibility,viewerPermission` and confirm `PRIVATE` and write/admin access.
+   An admin can inspect repository settings or query `gh api
+   repos/OWNER/REPO/actions/permissions` and the applicable allowed-actions
+   policy. Organization rules and billing may also need admin confirmation.
+3. Configure the approved URL (`git remote add origin
+   https://github.com/OWNER/REPO.git`). Push the approved revision
+   (`git push -u origin main` for a new empty repo). For an existing repo
+   use the approved branch and do not overwrite its history. If Git has
+   no working HTTPS credential helper, use `git -c credential.helper=
+   -c 'credential.helper=!gh auth git-credential' push -u origin main` for
+   the approved new repo. The workflow triggers on push or pull request;
+   it does not have a manual dispatch trigger.
+4. Find the run for the pushed SHA with `gh run list -R OWNER/REPO --workflow
+   build.yml --commit SHA`, monitor it with `gh run watch RUN_ID -R OWNER/REPO
+   --exit-status`, and save `gh run view RUN_ID -R OWNER/REPO --log` and
+   `gh run download RUN_ID -R OWNER/REPO --dir out/hosted/RUN_ID` outputs
+   under ignored `out/hosted/`. If a runner or action is blocked, record the
+   exact error and required permission/image/billing action.
+5. Record the run URL and SHA, actual runner images/architectures, compiler
+   and Qt versions, registered CTest results (including skips), QML lint,
+   warnings, package checks and inspected captures. Require these checks:
+
+   | Job | Evidence beyond compilation, tests and lint |
+   |---|---|
+   | Linux x86-64 | Validate desktop metadata, render from the CMake stage, pass Arch checksum and `makepkg check()`, then extract the archive and render with distro Qt. Retain the separate local native Wayland evidence. |
+   | macOS arm64 | Verify the stage bundle's plist and dependency paths, render via Cocoa without SDK paths, mount the DMG read-only, repeat the bundle/launch checks from the mount and detach successfully. |
+   | Windows x86-64 | Check deployed app-local DLLs and render from stage, extracted ZIP and installed payload without SDK paths. Confirm the per-user shortcut and uninstall registration after install and removal of files, shortcut and registration after uninstall. |
+
+   The workflow clears SDK environment variables but leaves the SDK on disk.
+   For macOS, also inspect bundle load paths and `LC_RPATH` for references to
+   the SDK, or repeat the smoke after temporarily moving the provisioned SDK
+   away on the disposable runner. Record which check was performed.
+
+These are development artifact checks using capture mode and a clean process
+environment. Capture mode uses software rendering; this matrix does not replace
+interactive smoke tests or clean-machine release verification. Fix issues
+found in native runs and record the rerun before updating support claims.
 
 ## Packaging paths
 

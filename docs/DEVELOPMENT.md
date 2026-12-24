@@ -1,6 +1,6 @@
 # Development and verification
 
-## Native App Kit workflow
+## App Kit desktop workflow
 
 ```sh
 cmake --preset dev
@@ -19,6 +19,59 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - `native-app-kit new <slug> --display-name ... [--parent PATH] [--app-id ID] [--qml-uri URI]` writes under an existing parent (default: current directory). Use lowercase ASCII letters/digits and single hyphens for the slug, starting with a letter. App IDs use at least three dot-separated identifiers and QML URIs at least two; use ASCII letters, digits and underscores and start each segment with a letter. Both default to a namespace plus the slug with hyphens replaced by underscores (`dev.nativeappkit` and `App`, respectively). Set explicit IDs and URIs when the defaults are unsuitable. Windows device names and Qt/kit module namespaces are rejected. The display name is single-line Unicode with no control characters or surrounding whitespace.
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
+
+## Milestone 5.1 verification
+
+Started on clean `main` at `d56fe67`, the handoff following implementation
+commit `575d87fc3fd840cc598e7c4e473c437943682c63`. Host: Omarchy 4.6.1
+x86-64, GCC 16.2.1, CMake 4.5.1, GNU Make 4.4.1 and Qt 6.12.1. Ninja
+was not on `PATH`. Ran this baseline before editing:
+
+```sh
+mkdir -p out/tmp out/logs out/captures/m5.1-baseline
+export TMPDIR="$PWD/out/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --clean-first --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 COUNTER_CAPTURE_DIR="$PWD/out/captures/m5.1-baseline" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --install out/build/dev-make --prefix out/stage/counter-m5.1-baseline
+desktop-file-validate out/stage/counter-m5.1-baseline/share/applications/dev.nativeappkit.Counter.desktop
+python3 tests/scaffold_tests.py -v
+/usr/bin/python3 tests/scaffold_tests.py -v
+python3 tools/scaffold/native-app-kit verify-snapshot
+```
+
+- Counter clean build, 3/3 CTest (`counter.state`, `counter.window`, and
+  `kit.toolkit`; 16 Qt Test passes including setup/cleanup, zero skips),
+  `all_qmllint`, staged install and desktop metadata validation passed.
+  Configure reported two missing optional `WrapVulkanHeaders` diagnostics
+  and missing Qt LinguistTools. Offscreen RTL emitted two expected `This
+  plugin does not support propagateSizeHints()` warnings. No compiler or
+  QML diagnostics. Inspected `normal-mouse.png` (count 1),
+  `compact-keyboard.png` (count 2 and amber focus outline) and
+  `compact-rtl-long.png` (mirrored header and readable wrapped Arabic).
+  Log: `out/logs/m5.1-baseline.log`.
+- Scaffold passed 4/4 on Python 3.15.3 and 3.14.10; the pinned snapshot
+  verified all 18 files at `0.1.0-git.7530b84`. Log: `out/logs/m5.1-scaffold.log`.
+- Reviewed the CI matrix, CMake deployment, Arch recipe, DMG and ZIP checks
+  and NSIS install/uninstall path. Ran the M5 `actionlint` command below
+  again (v1.7.11, using the existing Go caches). An initial `GOPROXY=off`
+  invocation stopped at the module deprecation lookup; the normal retry
+  passed without lint diagnostics. Installed the skill into
+  `out/m5.1-workflow.mSg3im/skills`, generated a probe with its bundled
+  CLI and verified the resulting workflow matched the repository workflow
+  byte-for-byte (`cmp`). Log: `out/logs/m5.1-workflow.log`.
+- `git remote -v` returned no entries; `gh auth status` and
+  `gh api user --jq .login` confirmed GitHub access. An account repository
+  listing and direct `gh repo view` lookups for `OscarLawrence/native-app-kit`
+  and `OscarLawrence/app-kit` found no accessible match. The [private-runner
+  procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed)
+  records the approval, permissions and evidence required. No run IDs or
+  hosted results exist for this checkpoint. The prior local Linux packaging
+  verification below remains the packaging evidence.
 
 ## Milestone 5 verification
 

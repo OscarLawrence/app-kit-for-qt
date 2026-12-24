@@ -4,6 +4,16 @@ Start with Qt Quick Controls **Basic** as a predictable cross-platform base. Use
 
 Counter applies typed `Theme` colors and spacing through `NativeAppKit.Controls.ThemedWindow`. It keeps its tally layout and keyboard-focus outline at the app layer and uses a stock Basic button for interaction. See the [inspected layouts](DEVELOPMENT.md#milestone-3-verification).
 
+Desktop and future mobile views share color, typography, spacing and
+interaction semantics. Use width available to the content to choose layouts;
+keep primary actions visible and reachable without hover, right click, drag
+and drop or a hardware keyboard. The current 36-logical-pixel desktop control
+minimum is not a mobile touch target. Introduce comfortable touch hit areas
+and adaptive navigation when mobile workflows demonstrate reuse. Use desktop
+compact layouts to check reflow during reference-app development; use real
+devices later to verify safe areas, font scaling, touch and keyboard behavior.
+See the [mobile assessment](MOBILE_COMPATIBILITY.md).
+
 ## Token contract (Milestone 3)
 
 | Group | Initial roles |

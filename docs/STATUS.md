@@ -1,7 +1,9 @@
 # Status
 
-**Current checkpoint:** Milestone 5 implementation checkpoint (2026-12-24).
-Local Linux packaging is verified; hosted Linux, macOS and Windows runs are pending.
+**Current checkpoint:** Milestone 5.1 — Scope Alignment and Cross-Platform
+Verification (2026-12-24). Scope and mobile assessment are complete. The hosted
+desktop verification gate remains blocked pending user approval of a private
+repository and confirmation of its Actions access and runner usage.
 
 ## Completed
 
@@ -13,9 +15,30 @@ Local Linux packaging is verified; hosted Linux, macOS and Windows runs are pend
 - Two new projects built and tested independently without network or access to the kit repository. Each passed 2/2 CTest entries, QML lint, staged desktop validation and its offscreen capture. The temporarily installed skill generated one of them. The generator's four input, snapshot, cleanup and installation test cases passed on Python 3.14 and 3.15. See [Milestone 4 verification](DEVELOPMENT.md#milestone-4-verification).
 - Milestone 5: generated apps include native Linux x86-64, macOS arm64 and Windows x86-64 CI, an Arch PKGBUILD with a pinned source tarball, a deployed macOS bundle/DMG, and a deployed Windows ZIP/unsigned per-user NSIS installer. The toolkit snapshot remains `0.1.0-git.7530b84`.
 - The generated Packaging Probe passed Release builds with Make and Ninja, tests, QML lint, staged startup, Arch checksum/build/check/package, extracted package startup and isolated native Wayland launch by desktop ID. The workflow passed `actionlint`; NSIS compiled a fixture installer on Linux. See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification).
+- Milestone 5.1: adopted App Kit for the native desktop/mobile product,
+  kept technical identifiers stable, documented a pre-release naming plan
+  and added evidence-based [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--planned).
+  The [mobile compatibility assessment](MOBILE_COMPATIBILITY.md) identifies
+  reusable code and the likely lifecycle, interaction, data, toolchain and
+  distribution gaps. No mobile implementation or target verification.
+- Reproduced the Counter baseline (3/3 CTest), QML lint, staged install and
+  metadata validation; inspected three screenshots. Scaffold passed 4/4 on
+  both Python 3.14 and 3.15, snapshot verification passed, and the installed
+  skill emitted a byte-identical workflow that passed `actionlint`. See
+  [Milestone 5.1 verification](DEVELOPMENT.md#milestone-51-verification).
 
 ## Verification limits and follow-up
 
 - Ninja and Qt LinguistTools were absent. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
-- Minimum SDKs, hosted Arch CI, macOS and Windows native packages and generator publication paths, other architectures, XCB, native pointer input and portal behavior remain unverified. This checkout has no Git remote and no authorized macOS or Windows runner.
+- The project has no configured Git remote. `gh` is authenticated with
+  repository and workflow scopes; Actions policy, runners and minutes for
+  the eventual private repo are not verified. Hosted Linux x86-64, macOS
+  arm64 and Windows x86-64 remain unverified. The
+  [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed)
+  covers the exact next steps and required evidence.
+- Minimum SDKs, native generator publication on macOS and Windows, other
+  architectures, XCB, native pointer input and portal behavior remain
+  unverified. Await approval to finish hosted verification, or an explicit
+  decision to begin Milestone 6 — Focus with provisional support. Focus and
+  the other reference apps have not started.
