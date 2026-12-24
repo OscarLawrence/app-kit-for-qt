@@ -1,39 +1,36 @@
-# Handoff: Milestone 1 complete
+# Handoff: Milestone 2 complete
 
-- **Repository:** `/home/vindao/Work/native-app-kit`
-- **Branch:** `main`
-- **Architecture checkpoint:** `1c1363269485f8553f8643c46ee7a1b9192ce049` (`Document Native App Kit architecture and research`). The following handoff commit contains this file; use `git log -2 --oneline` to identify both.
-- **Completed:** Milestone 1, Research and architecture. The installed skill matches pinned upstream content; eight Omarchy apps were reviewed and their revisions, relevant paths and licenses recorded. The repository has an architecture, platform plan, design-system baseline and acceptance criteria for all nine milestones.
-- **Decisions:** C++20, Qt 6.8+ and CMake 3.25+; compiled QML modules with explicitly injected typed C++ backends; Qt Quick Controls Basic; optional, read-only Omarchy integration; versioned source snapshots in generated apps; MIT for kit work and separate review of Qt redistribution.
-- **Actual verification:** In isolated `/tmp/opencode` storage, the upstream Counter built, passed CTest 1/1 twice (14 Qt Test passes including test setup and cleanup, zero failures or skips), and staged an install. Read a 960×680 screenshot showing `1 press` and a nearly invisible Count button under software rendering. `qmllint` reported the upstream `layoutDirection` type warning, and verbose CTest reported one missing-config warning from `qtengine.configwatcher`. See [Development](DEVELOPMENT.md) for exact commands. Native App Kit has no presets, executable or tests at this checkpoint, and all kit targets are unverified.
-- **Next build/test commands:** Once implemented, `cmake --preset dev-make`, `cmake --build --preset dev-make`, `ctest --preset dev-make --output-on-failure --no-tests=error`, `cmake --build --preset dev-make --target all_qmllint`, `cmake --install out/build/dev-make --prefix out/stage/counter`. Use `dev` and `out/build/dev` where Ninja is available. Record the actual screenshot/smoke commands with the results.
-- **Open items:** Local Qt is 6.12.1, so the 6.8 floor needs separate verification. Ninja and Linguist tools are absent; Make and Qt Test are available. Confirm static QML module linking in both binaries and Basic-style contrast. Defer native dialog adapter selection and package format evaluation until platform evidence is available.
-- **Exact next milestone:** Milestone 2, Minimal working foundation, when the user initiates it.
+- **Repository:** `/home/vindao/Work/native-app-kit`, branch `main`.
+- **Milestone checkpoint:** `23e2317d2cd9ba6fbddc13de4cf651a426d2dba9` (`Build and verify the Counter foundation`). The following commit contains this handoff. Milestone 1 ended at `9d7d966`.
+- **Foundation:** `examples/counter/` contains the C++20 state and Basic Controls UI. `counter_module` embeds the `NativeAppKit.Counter` module and SVG. The app and window test link the generated static plugin and inject a live `Counter` through the same required, typed root property. The state test links the backing target directly. The count resets on launch.
+- **Verified:** Omarchy 4.6.1 x86-64, GCC 16.2.1, Qt 6.12.1, CMake 4.5.1 and GNU Make 4.4.1. Clean `dev-make` and `BUILD_TESTING=OFF` builds passed. CTest passed twice (2/2; 8 Qt Test passes including setup and cleanup, 0 skips, no warnings); QML lint and staged `.desktop` validation passed. Inspected 520×416 mouse and 320×336 keyboard-focus captures in `out/captures/`. The staged binary ran on native Hyprland Wayland with Intel OpenGL; captures showed `0` before input and `2` after Tab and two Space presses with a visible focus border. Compositor close returned app exit 0.
+- **Limits:** Optional Vulkan headers were missing at configure; `TMPDIR` had to be set inside `out/` after a `/tmp` quota error. Native Qt logged a host-portal app-ID registration warning. Ninja and Linguist tools were unavailable. Minimum Qt/compiler SDKs, other platforms, native pointer input, launcher registration, portal dialogs and packaging remain unverified. [Development](DEVELOPMENT.md#milestone-2-verification) has commands, exact warning text and artifact locations. Milestone 1's upstream scaffold results are separate research evidence.
+- **Next:** Milestone 3, Shared toolkit and design system. Preserve the working Counter and its tests as the first consumer. Start from the fixed Basic palette and the test-driven capture path; add reusable tokens, preferences and read-only integration at the documented seams.
 
-## Paste into a fresh Codex session
+## Paste into a fresh session
 
 ```text
 Continue Native App Kit at /home/vindao/Work/native-app-kit on main. Work on
-Milestone 2 — Minimal working foundation only. Milestone 1 is complete and
-documented. Start by reading AGENTS.md, README.md, docs/HANDOFF.md,
-docs/STATUS.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT.md,
-docs/DESIGN_SYSTEM.md and docs/decisions/. Inspect Git status and recent commits,
-then verify the baseline and available toolchains before editing. The expected
-baseline is documentation-only, with no CMake presets or project tests yet.
-Milestone 1's upstream scaffold results are research evidence, not kit results.
+Milestone 3 — Shared toolkit and design system only. Milestone 2 is complete
+at 23e2317 with a separate final handoff commit. Read AGENTS.md, README.md,
+docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/ARCHITECTURE.md,
+docs/DEVELOPMENT.md, docs/DESIGN_SYSTEM.md and docs/decisions/. Inspect Git
+status and recent commits, then rerun the documented Counter baseline before
+editing. Use dev-make while Ninja is absent and keep build scratch in out/
+if the default /tmp quota is still a blocker. Recheck Qt Linguist tooling.
 
-Implement the C++20/Qt Quick Counter foundation and the Milestone 2 acceptance
-criteria in docs/ROADMAP.md. Use explicit CMake targets and presets, typed C++
-state injected into an embedded QML module, and a focusable Qt Quick Controls
-interface. Exercise the same module in offscreen Qt Test/CTest tests. Build
-with the local Make preset if Ninja is absent, lint the QML, inspect actual
-screenshots and stage the install in ignored output. Smoke the app on Omarchy
-and report exactly what ran, including any unavailable native desktop checks.
+Implement Milestone 3's roadmap criteria with Counter as the first consumer:
+shared identity, paths, logging, preferences and atomic save; typed design
+tokens, system light/dark and custom defaults, and optional read-only Omarchy
+theme/language providers. Build a reusable Qt Quick module and capture entry
+point. Test temporary stores and failed writes, fake system and Omarchy
+changes, disabled integration, fallback, long strings and RTL. Inspect
+actual light/dark, compact/large and scaled captures. Use Qt Linguist
+catalogs when added. Record exact build, offscreen and native verification
+results, including tooling or SDK gaps.
 
-Treat installed Omarchy files as read-only. Do not install system packages,
-change desktop configuration, push or publish without approval. Keep the
-generator, shared platform integrations and distribution work for later
-milestones. Review the diff, update the persistent status and handoff, commit
-the milestone and final handoff, report results and provide a self-contained
-startup prompt for Milestone 3. Stop after Milestone 2.
+Treat installed Omarchy files as read-only. Don't install packages, change
+desktop configuration, push or publish without approval. Keep the generator
+and packaging for later milestones. Review the diff, update the persistent
+docs, commit Milestone 3 and its final handoff, and stop there.
 ```
