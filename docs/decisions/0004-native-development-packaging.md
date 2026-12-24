@@ -1,9 +1,10 @@
 # ADR 0004: Native development packaging for generated apps
 
 **Status:** Implemented in Milestone 5; verified locally and in hosted CI on
-Linux x86-64. The Qt 6.12.1 rerun compiled on macOS, where an offscreen font
-warning failed the window test. Windows stopped at SDK provisioning.
-See the [Milestone 5.1 run evidence](../DEVELOPMENT.md#qt-6121-hosted-rerun).
+Linux x86-64. The third Qt 6.12.1 hosted run passed Linux and macOS, including
+bundle startup and mounted-DMG launch/detach with the SDK path hidden. Windows
+provisioned Qt and built, then failed its offscreen window test on a missing
+font directory. See the [third hosted run](../DEVELOPMENT.md#third-hosted-run-and-windows-offscreen-font-fix).
 
 **Decision:** Ship a single native CI workflow from the kit and copy it into
 generated repositories and the installable skill. Build the generated app

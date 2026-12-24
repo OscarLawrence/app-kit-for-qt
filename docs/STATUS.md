@@ -2,10 +2,13 @@
 
 **Current checkpoint:** Milestone 5.1 — Scope Alignment and Cross-Platform
 Verification (2026-12-24). Scope and mobile assessment are complete.
-Both private hosted runs verified Linux x86-64. The
-[Qt 6.12.1 rerun](https://github.com/OscarLawrence/app-kit/actions/runs/51602091291)
-compiled on macOS arm64, then stopped at a window-test warning. Windows
-x86-64 stopped at SDK provisioning. Follow-up fixes are prepared locally.
+The [third private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51603798551)
+at `5db7275` verified Linux x86-64 and macOS arm64 through staged and
+packaged startup, including mounted-DMG launch/detach with the SDK path
+hidden. Windows x86-64 provisioned Qt 6.12.1 and built, then stopped at
+`starter.window` because the offscreen plugin could not find a font
+directory. A `QT_QPA_FONTDIR` fix for the generated app is prepared and
+verified locally; another hosted run needs approval.
 
 ## Completed
 
@@ -31,18 +34,30 @@ x86-64 stopped at SDK provisioning. Follow-up fixes are prepared locally.
 - Hosted Arch Linux passed build, CTest 2/2, QML lint, staged startup,
   source checksum, package `check()` 2/2 and extracted startup. Both
   captures were inspected. See the [hosted evidence](DEVELOPMENT.md#first-private-hosted-run).
+- Hosted macOS arm64 passed scaffold tests 4/4, Qt 6.12.1 provisioning with
+  the pinned aqt revision and Qt TaskTree, build, CTest 2/2, QML lint, stage
+  bundle startup, CPack DMG creation, read-only mount, launch from the mount
+  and detach after the SDK path was moved. Inspected stage and DMG captures.
+  Hosted Windows x86-64 passed scaffold tests 4/4, Qt 6.12.1 provisioning
+  including TaskTree, configure, build and `starter.state` (3 passes);
+  `starter.window` failed only on the missing-font-directory diagnostic.
+  Lint, stage, ZIP startup and installer install/launch/removal were not
+  reached. See the [third run evidence](DEVELOPMENT.md#third-hosted-run-and-windows-offscreen-font-fix).
 
 ## Verification limits and follow-up
 
 - Ninja and Qt LinguistTools were absent. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
 - `origin` points to the approved private `OscarLawrence/app-kit`. The first
-  macOS and Windows jobs configured but failed in the generated QML type
-  registration. On the second run, macOS CTest passed 1/2 and Windows did
-  not reach the build. Neither reached lint, stage/package startup, DMG
-  mount/launch/detach or Windows install/launch/removal. The
+  two runs failed in generated QML type registration on macOS/Windows or at
+  Windows SDK provisioning. The third passed Linux and macOS, including
+  macOS bundle and mounted-DMG checks. Windows failed its offscreen window
+  test on a missing font directory; stage, ZIP and installer checks remain
+  unverified. The prepared template fix sets `QT_QPA_FONTDIR` to the Windows
+  system font directory for that CTest entry and passed local generated-app
+  checks; its Windows branch is unverified. The
   [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed)
-  covers the next run and required evidence.
+  covers the next run and required evidence. Ask before triggering it.
 - Minimum SDKs, native generator publication on macOS and Windows, other
   architectures, XCB, native pointer input and portal behavior remain
   unverified. Finish hosted verification under Milestone 5.1. Focus and the

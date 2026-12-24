@@ -201,6 +201,75 @@ Only the two optional Vulkan diagnostics appeared. See
 `out/hosted/51602091291/packaging-probe/out/local-verify.log` and the aqt
 dry-run logs in the run directory. The updated native jobs have not run.
 
+### Third hosted run and Windows offscreen font fix
+
+Started on clean `main` at `5db7275` on Omarchy 4.6.1 x86-64, GCC 16.2.1,
+CMake 4.5.1, GNU Make 4.4.1 and Qt 6.12.1, with Python 3.15.3 and 3.14.10.
+Ran the baseline from `docs/DEVELOPMENT.md` with capture directory
+`out/captures/handoff-5db7275` and install prefix
+`out/stage/counter-handoff-5db7275`: fresh `dev-make`, clean build, 3/3 CTest
+(`counter.state` 4, `counter.window` 5 and `kit.toolkit` 7 Qt Test passes;
+16 total, zero skips), `all_qmllint`, install and `desktop-file-validate`
+passed. Configure reported the two optional `WrapVulkanHeaders` misses and
+missing LinguistTools; the RTL test logged the two expected
+`propagateSizeHints()` warnings. No compiler or QML diagnostics. Inspected
+`normal-mouse.png` (count 1), `compact-keyboard.png` (count 2 with amber
+focus) and `compact-rtl-long.png` (mirrored header and wrapped Arabic).
+Scaffold passed 4/4 on Python 3.15.3 and 3.14.10, and `verify-snapshot`
+verified all 18 files at `0.1.0-git.7530b84`. `actionlint` v1.7.11 exited 0
+with no diagnostics on the workflow. Logs:
+`out/logs/handoff-5db7275-baseline.log`.
+
+Rechecked `gh repo view OscarLawrence/app-kit` (`PRIVATE`, `ADMIN`),
+`gh api repos/OscarLawrence/app-kit/actions/permissions` (`enabled: true`,
+`allowed_actions: all`) and `origin`. Pushed reviewed `main` from `4dee9be` to
+`5db7275` after approval. GitHub Actions
+[run 51603798551](https://github.com/OscarLawrence/app-kit/actions/runs/51603798551)
+completed with two successes and one failure. Generated a `packaging-probe`
+from the same snapshot on every runner. `gh run download` needed `TMPDIR`
+inside ignored `out/tmp` because the host `/tmp` quota was full; logs and
+artifacts are under `out/hosted/51603798551/` (`run.log`, per-job logs and
+`artifacts/`).
+
+| Job and runner image | Toolchain | Result |
+|---|---|---|
+| Linux x86-64, `ubuntu-24.04` image `20261129.29.1`, Arch `base-devel` container | GCC 16.2.1, CMake 4.5.2, Ninja 1.13.2, Qt 6.12.1 | Scaffold 4/4. Release build, CTest 2/2 (`starter.state` and `starter.window`, 3 Qt Test passes each, zero skips), QML lint, stage desktop validation and clean capture passed. Arch source SHA-256 passed, `makepkg check()` passed 2/2 with no skips, extraction and clean extracted-package capture passed. |
+| macOS arm64, `macos-15` image `20261215.0602.1`, macOS 15.8.3 | Apple Clang 17.0.0, CMake 4.5.1, Ninja 1.13.2, Qt 6.12.1 from pinned aqt `3.3.1.dev79` with `qttasktree` | Scaffold 4/4. Configure found Qt TaskTree and built; CTest 2/2 (3 passes each, zero skips). QML lint, install and clean stage-bundle Cocoa capture passed. CPack made `packaging-probe-0.1.0-macOS-arm64.dmg`; `plutil` passed and `otool -L` listed only deployed `@loader_path` Qt frameworks and OS libraries. After moving `out/qt` to `out/qt-hidden`, stage capture, read-only DMG mount, plist/dependency checks, launch from the mount and `hdiutil detach` (`disk5 ejected`) passed. |
+| Windows x86-64, `windows-2022` image `20261213.394.1` | MSVC 19.44.35230.0, CMake 3.31.6, Ninja 1.13.2, Qt 6.12.1 `win64_msvc2022_64` from pinned aqt `3.3.1.dev79` with `qttasktree`; NSIS 3.10 | Scaffold 4/4. Qt provisioning and configure passed; all 91 build steps linked. CTest passed 1/2: `starter.state` passed (3 passes), `starter.window` had 2 passes and 1 failure, zero skips, failing on the offscreen Qt font warning. Lint, install/stage, ZIP, installer creation, per-user install/launch/removal and artifact upload did not run. |
+
+Warnings and diagnostics: Linux logged the optional Vulkan header misses
+twice per configure, container `journal-nocow.conf` `/etc/` and package
+`python ... up to date` provisioning notices, and Node 20/24 action and
+upload-script deprecations. macOS logged the allowed one-time offscreen
+`Populating font family aliases took 76 ms. Replace uses of missing font
+family "Sans Serif"...` warning and Node action deprecations; configure did
+not repeat the previous `Qt6TaskTree` or CMP0156 warnings. Windows logged the
+optional Vulkan header misses, a Git LF-to-CRLF notice from staging the
+generated repo, and Node deprecations. No Linux or macOS compiler/QML
+diagnostics appeared. Windows failed with:
+`QFontDatabase: Cannot find font directory D:/a/app-kit/app-kit/out/qt/6.12.1/msvc2022_64/lib/fonts.`
+and Qt's note that it no longer ships fonts, raised by the offscreen QPA
+plugin during `starter.window`; the test's warning policy failed it. There
+was no Windows artifact.
+
+Downloaded artifacts: `linux-x86_64` (`stage.png`, `arch.png`,
+`packaging-probe-0.1.0-1-x86_64.pkg.tar.zst`) and `macos-arm64` (`stage.png`,
+`dmg.png`, `packaging-probe-0.1.0-macOS-arm64.dmg`, 37,096,758 bytes).
+Inspected all four 520×360 captures; each showed the mark, `Packaging Probe`,
+`Inactive` and the Toggle control.
+
+Prepared locally: when `WIN32`, the generated app's `starter.window` CTest
+environment now sets `QT_QPA_FONTDIR` to `$ENV{WINDIR}/Fonts` (fallback
+`C:/Windows/Fonts`). Qt's Windows offscreen plugin uses FreeType and reads
+that directory (or the absent Qt `lib/fonts`), so this should remove the
+diagnostic and use real text metrics. Local verification: scaffold tests passed
+4/4 on Python 3.15.3 and 3.14.10, snapshot verification passed all 18 files,
+and a fresh probe at `out/m5.1-winfont.MGPStk/` passed configure, build,
+CTest 2/2 (3 passes each, zero skips), lint, install and stage check; its
+Linux test environment remained unchanged. Log:
+`out/logs/m5.1-winfont-local.log`. The Windows branch is unverified and the
+change is unpushed; another hosted run needs approval.
+
 ## Milestone 5 verification
 
 Host: Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1, GNU Make 4.4.1,
