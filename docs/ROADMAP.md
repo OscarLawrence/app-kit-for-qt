@@ -37,32 +37,34 @@ See [Milestone 3 verification](DEVELOPMENT.md#milestone-3-verification) for resu
 See [Milestone 4 verification](DEVELOPMENT.md#milestone-4-verification) for the
 two isolated builds, installed skill check and platform limits.
 
-## 5. Cross-platform CI and packaging — implemented; Windows hosted verification pending
+## 5. Cross-platform CI and packaging — complete
 
 - Build/test generated applications and stage distributions on native Linux x86-64, macOS arm64 and Windows x86-64 runners; add macOS Intel where a viable SDK and runner are available. See [platform plan](PLATFORM_SUPPORT.md).
 - Exercise Linux staged desktop registration and Arch PKGBUILD, macOS bundle/unsigned DMG, and Windows deployment/unsigned installer. Test application startup from staged artifacts with no developer Qt paths. Capture toolchain information, warnings and exact results; label infrastructure-blocked or unrun targets as unverified. Document signing/notarization and license prerequisites before release.
 
 Linux x86-64 stage and package startup passed locally and in hosted CI;
 native desktop launch passed locally. macOS arm64 build, tests, bundle startup
-and mounted-DMG launch/detach passed in hosted CI. Windows x86-64 provisioned
-Qt and built; its window test failed on a missing offscreen font directory.
-See [verification](DEVELOPMENT.md#milestone-5-verification).
+and mounted-DMG launch/detach passed in hosted CI. Windows x86-64 passed
+hosted build, CTest 2/2, QML lint, staged startup, ZIP startup and per-user
+installer install/launch/uninstall with Qt 6.12.1. See
+[verification](DEVELOPMENT.md#milestone-5-verification) and the
+[fourth hosted run](DEVELOPMENT.md#fourth-hosted-run-and-windows-verification).
 
-## 5.1. Scope alignment and cross-platform verification — Linux and macOS passed; Windows window test pending
+## 5.1. Scope alignment and cross-platform verification — complete
 
 - Adopt App Kit as the project name and record the native desktop/mobile
   scope, compatibility constraints and [pre-release naming plan](decisions/0005-app-kit-scope-and-naming.md).
 - Verify the Counter and generator baseline, review the workflow and package
-  checks, and record actual results. Three runs on private
-  `OscarLawrence/app-kit` passed the Linux job; the third also passed macOS
-  arm64 build, tests, lint, stage and mounted-DMG launch/detach with SDK paths
-  hidden. The third run verified Windows Qt provisioning and compilation, but
-  `starter.window` failed on a missing offscreen font directory. A local
-  `QT_QPA_FONTDIR` fix is prepared. Close the verification gate with evidence
-  for Windows tests, lint, stage/ZIP startup and installer launch/removal.
+  checks, and record actual results. Four runs on private
+  `OscarLawrence/app-kit` exercised the matrix. The fourth run at `0e8fa42`
+  passed Linux x86-64, macOS arm64 and Windows x86-64 through build, tests,
+  lint, stage and package startup, macOS mounted-DMG launch/detach with the
+  SDK path hidden, and Windows ZIP and per-user installer
+  install/launch/uninstall. The `QT_QPA_FONTDIR` fix is committed and
+  hosted-verified.
 - Record [mobile compatibility risks](MOBILE_COMPATIBILITY.md) without
-  implementing mobile infrastructure. If the hosted gate remains blocked,
-  require an explicit user decision to start Focus with provisional claims.
+  implementing mobile infrastructure. The hosted verification gate is closed;
+  Milestone 6 — Focus can start in a fresh session.
 
 ## 6. Focus reference application — planned
 

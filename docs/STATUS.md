@@ -1,14 +1,11 @@
 # Status
 
 **Current checkpoint:** Milestone 5.1 — Scope Alignment and Cross-Platform
-Verification (2026-12-24). Scope and mobile assessment are complete.
-The [third private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51603798551)
-at `5db7275` verified Linux x86-64 and macOS arm64 through staged and
-packaged startup, including mounted-DMG launch/detach with the SDK path
-hidden. Windows x86-64 provisioned Qt 6.12.1 and built, then stopped at
-`starter.window` because the offscreen plugin could not find a font
-directory. A `QT_QPA_FONTDIR` fix for the generated app is prepared and
-verified locally; another hosted run needs approval.
+Verification complete (2026-12-24). Scope and mobile assessment are complete.
+The [fourth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
+at `0e8fa42` passed Linux x86-64, macOS arm64 and Windows x86-64 through
+build, CTest, QML lint, staged/package startup, and Windows per-user
+install/launch/uninstall. Milestone 6 — Focus has not started.
 
 ## Completed
 
@@ -31,34 +28,35 @@ verified locally; another hosted run needs approval.
   both Python 3.14 and 3.15, snapshot verification passed, and the installed
   skill emitted a byte-identical workflow that passed `actionlint`. See
   [Milestone 5.1 verification](DEVELOPMENT.md#milestone-51-verification).
-- Hosted Arch Linux passed build, CTest 2/2, QML lint, staged startup,
-  source checksum, package `check()` 2/2 and extracted startup. Both
-  captures were inspected. See the [hosted evidence](DEVELOPMENT.md#first-private-hosted-run).
-- Hosted macOS arm64 passed scaffold tests 4/4, Qt 6.12.1 provisioning with
-  the pinned aqt revision and Qt TaskTree, build, CTest 2/2, QML lint, stage
-  bundle startup, CPack DMG creation, read-only mount, launch from the mount
-  and detach after the SDK path was moved. Inspected stage and DMG captures.
-  Hosted Windows x86-64 passed scaffold tests 4/4, Qt 6.12.1 provisioning
-  including TaskTree, configure, build and `starter.state` (3 passes);
-  `starter.window` failed only on the missing-font-directory diagnostic.
-  Lint, stage, ZIP startup and installer install/launch/removal were not
-  reached. See the [third run evidence](DEVELOPMENT.md#third-hosted-run-and-windows-offscreen-font-fix).
+- Four private hosted runs exercised the generated packaging probe on all
+  three matrix targets. The [fourth run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
+  at `0e8fa42` passed every job. Linux passed scaffold 4/4, Release build,
+  CTest 2/2 (3 passes each, zero skips), QML lint, stage desktop validation
+  and capture, Arch source SHA-256 validation, `makepkg check()` 2/2 with no
+  skips, extraction and extracted startup. macOS arm64 passed scaffold 4/4,
+  Qt 6.12.1 provisioning with pinned aqt and TaskTree, build, CTest 2/2, QML
+  lint, plist and `otool` checks, stage-bundle capture with the SDK path
+  moved away, CPack DMG creation, read-only mount, launch from the mount and
+  detach. Windows x86-64 passed scaffold 4/4, Qt provisioning, build, CTest
+  2/2 including `starter.window` with `QT_QPA_FONTDIR` (zero skips), QML
+  lint, stage capture with app-local DLL checks, ZIP startup, NSIS installer
+  build, per-user install with shortcut/registration checks, installed-payload
+  capture and complete silent uninstall. Inspected all seven captures. See the
+  [fourth run evidence](DEVELOPMENT.md#fourth-hosted-run-and-windows-verification).
 
 ## Verification limits and follow-up
 
-- Ninja and Qt LinguistTools were absent. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
+- Ninja and Qt LinguistTools were absent locally. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
-- `origin` points to the approved private `OscarLawrence/app-kit`. The first
-  two runs failed in generated QML type registration on macOS/Windows or at
-  Windows SDK provisioning. The third passed Linux and macOS, including
-  macOS bundle and mounted-DMG checks. Windows failed its offscreen window
-  test on a missing font directory; stage, ZIP and installer checks remain
-  unverified. The prepared template fix sets `QT_QPA_FONTDIR` to the Windows
-  system font directory for that CTest entry and passed local generated-app
-  checks; its Windows branch is unverified. The
-  [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed)
-  covers the next run and required evidence. Ask before triggering it.
+- Hosted verification is complete on Linux x86-64, macOS arm64 and Windows
+  x86-64 with the pinned `0.1.0-git.7530b84` snapshot. The Windows launch
+  environment clears SDK variables and uses deployed app-local DLLs, but the
+  provisioned SDK directory remained on the runner; macOS also moves the SDK
+  directory. The package smoke checks use capture mode and clean process
+  environments, not interactive desktop sessions or clean-machine release
+  checks. Additional hosted runs need approval; see the
+  [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed).
 - Minimum SDKs, native generator publication on macOS and Windows, other
   architectures, XCB, native pointer input and portal behavior remain
-  unverified. Finish hosted verification under Milestone 5.1. Focus and the
-  other reference apps have not started.
+  unverified. Milestone 5.1 is complete. Milestone 6 — Focus and the other
+  reference apps have not started.

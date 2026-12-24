@@ -9,7 +9,7 @@ generated repository the same workflow builds that app directly.
 |---|---|---|
 | Linux x86-64 | Arch Linux `base-devel` container on `ubuntu-24.04`, rolling system Qt, GNU toolchain; staged desktop entry and Arch package | Hosted build, CTest, lint, stage and extracted package capture passed with Qt 6.12.1. Native Wayland launch by desktop ID passed locally on Omarchy. |
 | macOS arm64 | `macos-15`, Apple Clang and Qt 6.12.1 `clang_64`; deployed `.app` and unsigned DMG | Hosted build, CTest 2/2, lint, stage bundle startup and mounted-DMG launch/detach passed with the SDK path hidden. Native desktop interaction remains unverified. |
-| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | Hosted Qt provisioning and native build passed; CTest 1/2 (`starter.window` failed on a missing offscreen font directory). Lint, stage, ZIP startup and installer launch/removal unverified. Local fix prepared for `QT_QPA_FONTDIR`. |
+| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | Hosted build, CTest 2/2 including `starter.window` with `QT_QPA_FONTDIR`, QML lint, stage and ZIP startup, and per-user install/launch/uninstall passed without developer SDK paths in the launch environment. |
 | macOS x86-64 | `macos-15-intel` is advertised; needs a dedicated native build and compatible SDK | Unverified and outside the current matrix. |
 | Linux arm64, Windows arm64 | Native toolchain and compatible Qt/runtime when infrastructure is available | Secondary, unverified. |
 | Android | Qt Android kit, APK and AAB planned | Architecture assessment only. No build, install or device run. |
@@ -31,13 +31,16 @@ The repository is private; `gh repo view` reports `ADMIN`, and
 `enabled: true` and `allowed_actions: all`. GitHub lists `ubuntu-24.04`,
 `macos-15` (arm64) and `windows-2022` as
 [standard runners for private repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories).
-The owner confirmed expected included compute and approved three private
-matrix runs. `origin` tracks `OscarLawrence/app-kit`. All three passed Linux;
-the third passed macOS arm64 build, tests, lint, stage and mounted-DMG
-launch/detach with the SDK path hidden. Windows provisioned Qt and built, then
-failed its offscreen window test on a missing font directory. See the
-[third run evidence](DEVELOPMENT.md#third-hosted-run-and-windows-offscreen-font-fix).
-Obtain approval for the next run. An empty private `Vindao/app-kit` was created
+The owner confirmed expected included compute and approved four private
+matrix runs. `origin` tracks `OscarLawrence/app-kit`. The
+[fourth run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
+at `0e8fa42` passed every job: Linux build/tests/lint/stage/Arch checks and
+startup, macOS build/tests/lint/bundle startup and mounted-DMG launch/detach
+with the SDK path hidden, and Windows build/tests/lint/stage/ZIP startup plus
+per-user install/launch/uninstall with app-local DLLs and a cleared launch
+environment. See the
+[fourth run evidence](DEVELOPMENT.md#fourth-hosted-run-and-windows-verification).
+Additional runs need approval. An empty private `Vindao/app-kit` was created
 under the initial authorization before the destination changed; it received
 no push and is outside this verification run.
 
