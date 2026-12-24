@@ -1,7 +1,7 @@
 # Handoff: Milestone 11 closed for now — next is Milestone 12
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, `main`, with `m11` merged
-  in. Local `main` is unpushed; `origin/m11` holds the iOS work.
+  in and pushed to `origin/main`. The repository is private.
 - **Milestone 11:** simulator-verified; device install, signing, archive and
   IPA/TestFlight are deferred until after Milestone 16. Hosted simulator tests
   stay in use. See [ADR 0013](decisions/0013-ios-device-work-last.md).
