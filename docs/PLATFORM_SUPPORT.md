@@ -24,14 +24,20 @@ the current CI input, not a release SDK recommendation.
 
 ## Hosted verification: approval and repository needed
 
-Milestone 5.1 found no Git remote and no accessible matching repository under
-the authenticated account (`OscarLawrence`). GitHub CLI authenticated
-successfully with `repo` and `workflow` scopes. GitHub lists `ubuntu-24.04`,
+Milestone 5.1 initially found no Git remote or matching repository. The
+user subsequently authorized creating and pushing to `OscarLawrence/app-kit`.
+The repository is private and empty; `gh repo view` reports `ADMIN`, and
+`gh api repos/OscarLawrence/app-kit/actions/permissions` reports
+`enabled: true` and `allowed_actions: all`. GitHub lists `ubuntu-24.04`,
 `macos-15` (arm64) and `windows-2022` as
 [standard runners for private repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories).
-An account's token scopes and the advertised labels do not establish an
-approved destination, repository policy, runner capacity or available minutes.
-No hosted jobs were submitted.
+The authenticated `gh` credential has `repo` and `workflow` scopes. The
+personal billing usage endpoint returned HTTP 404 with a `user` scope
+diagnostic, so remaining included compute or an approved budget could not
+be confirmed. No remote is configured, no source was pushed, and no hosted
+jobs were submitted. An empty private `Vindao/app-kit` was created under
+the initial authorization before the destination changed; it received no
+push and is outside this verification run.
 
 1. Approve an existing private repository and provide its `OWNER/REPO`, or
    authorize creating a private repository such as `OscarLawrence/native-app-kit`

@@ -1,9 +1,10 @@
 # Status
 
 **Current checkpoint:** Milestone 5.1 — Scope Alignment and Cross-Platform
-Verification (2026-12-24). Scope and mobile assessment are complete. The hosted
-desktop verification gate remains blocked pending user approval of a private
-repository and confirmation of its Actions access and runner usage.
+Verification (2026-12-24). Scope and mobile assessment are complete.
+`OscarLawrence/app-kit` is approved, private and empty. Repository Actions
+is enabled; remaining included compute or an approved budget must be
+confirmed before pushing and triggering the hosted jobs.
 
 ## Completed
 
@@ -31,14 +32,14 @@ repository and confirmation of its Actions access and runner usage.
 
 - Ninja and Qt LinguistTools were absent. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
-- The project has no configured Git remote. `gh` is authenticated with
-  repository and workflow scopes; Actions policy, runners and minutes for
-  the eventual private repo are not verified. Hosted Linux x86-64, macOS
-  arm64 and Windows x86-64 remain unverified. The
+- The project has no configured Git remote. `gh` has repository and
+  workflow scopes, but could not read personal Actions billing usage.
+  Hosted Linux x86-64, macOS arm64 and Windows x86-64 remain unverified:
+  no hosted build, CTest, lint, stage/package startup, DMG mount/launch/detach
+  or Windows install/launch/removal ran. The
   [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed)
   covers the exact next steps and required evidence.
 - Minimum SDKs, native generator publication on macOS and Windows, other
   architectures, XCB, native pointer input and portal behavior remain
-  unverified. Await approval to finish hosted verification, or an explicit
-  decision to begin Milestone 6 — Focus with provisional support. Focus and
-  the other reference apps have not started.
+  unverified. Finish hosted verification under Milestone 5.1. Focus and the
+  other reference apps have not started.

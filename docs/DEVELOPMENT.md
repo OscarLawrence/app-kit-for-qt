@@ -73,6 +73,27 @@ python3 tools/scaffold/native-app-kit verify-snapshot
   hosted results exist for this checkpoint. The prior local Linux packaging
   verification below remains the packaging evidence.
 
+### Hosted verification follow-up at `3e2a14f`
+
+Reran the baseline above on clean `main` before editing, with capture
+directory `out/captures/handoff-3e2a14f` and install prefix
+`out/stage/counter-handoff-3e2a14f`. Counter passed the clean build, 3/3
+CTest (16 Qt Test passes, zero skips), QML lint, install and desktop
+metadata validation. The two optional Vulkan diagnostics, missing
+LinguistTools and two offscreen RTL size-hint warnings recurred. Inspected
+all three PNGs. Scaffold passed 4/4 each on Python 3.15.3 and 3.14.10;
+`verify-snapshot` passed all 18 files at `0.1.0-git.7530b84`. Logs:
+`out/logs/handoff-3e2a14f-{counter,scaffold}.log`.
+
+Created the approved private `OscarLawrence/app-kit` with `gh repo create
+OscarLawrence/app-kit --private`. `gh repo view` confirmed `PRIVATE`, `ADMIN`
+and an empty repository. Its repository Actions permission API confirmed
+Actions enabled and all actions allowed. Both
+`gh api 'users/OscarLawrence/settings/billing/usage/summary?product=Actions'`
+and `gh api users/OscarLawrence/settings/billing/actions` returned HTTP 404
+with a `user` scope diagnostic. No native jobs or artifact checks ran;
+the account's runner allowance is the outstanding pre-push check.
+
 ## Milestone 5 verification
 
 Host: Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1, GNU Make 4.4.1,

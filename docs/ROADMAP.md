@@ -44,7 +44,8 @@ two isolated builds, installed skill check and platform limits.
 
 Linux x86-64 stage, package and native desktop launch passed locally. The
 three native CI jobs are defined and linted; macOS/Windows execution and
-hosted Linux remain unverified. No remote or authorized runner was available.
+hosted Linux remain unverified. The private verification destination is now
+approved; account runner allowance remains to be confirmed.
 See [verification](DEVELOPMENT.md#milestone-5-verification).
 
 ## 5.1. Scope alignment and cross-platform verification — hosted verification blocked
@@ -52,8 +53,9 @@ See [verification](DEVELOPMENT.md#milestone-5-verification).
 - Adopt App Kit as the project name and record the native desktop/mobile
   scope, compatibility constraints and [pre-release naming plan](decisions/0005-app-kit-scope-and-naming.md).
 - Verify the Counter and generator baseline, review the workflow and package
-  checks, and record actual results. Run all three hosted jobs after the
-  private repository and runner access are approved. Close the verification
+  checks, and record actual results. The private `OscarLawrence/app-kit`
+  repository is approved and Actions is enabled. Run all three hosted jobs
+  after confirming its runner allowance. Close the verification
   gate with evidence for builds, registered tests and clean stage/package
   startup, including DMG mount/launch and Windows install/launch/removal.
 - Record [mobile compatibility risks](MOBILE_COMPATIBILITY.md) without

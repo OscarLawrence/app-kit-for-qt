@@ -1,8 +1,8 @@
 # ADR 0004: Native development packaging for generated apps
 
 **Status:** Implemented in Milestone 5; verified locally on Linux x86-64.
-Hosted matrix execution is pending approval for a private repository and
-verification of its Actions permissions and runner usage. See the
+Hosted matrix execution is pending confirmation of the account's runner
+allowance. The approved private repository has Actions enabled. See the
 [Milestone 5.1 run procedure](../PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed).
 
 **Decision:** Ship a single native CI workflow from the kit and copy it into
