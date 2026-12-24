@@ -189,7 +189,7 @@ and [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
 Device and distribution checks are deferred until after Milestone 16; see
 [ADR 0013](decisions/0013-ios-device-work-last.md).
 
-## 12. Shared adaptive QML and mobile platform services — Android emulator verified, iOS and phone pending
+## 12. Shared adaptive QML and mobile platform services — Android verified, iOS pending
 
 - After M10 and the M11 simulator checks, use real workflows to extract only shared reflow,
   navigation and touch behavior. Verify safe areas, font scaling, rotation,
@@ -203,7 +203,7 @@ Device and distribution checks are deferred until after Milestone 16; see
 Implemented with a [mobile probe](../examples/mobile-probe/) and
 [ADR 0014](decisions/0014-mobile-platform-services.md); see
 [verification](DEVELOPMENT.md#milestone-12-verification-in-progress).
-Remaining: the hosted iOS Simulator run and the ARM64 phone.
+Remaining: the failing hosted iOS Simulator probe tests, and the phone checks that need settings changes.
 
 ## 12.1. Licensing and framework evaluation — complete
 

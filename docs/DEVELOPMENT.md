@@ -85,7 +85,35 @@ probe UI test ran.** The folder and an earlier probe launch capture were added
 to `ios.yml` afterwards; that change has not run. Evidence is under
 `out/hosted/51677068106/`.
 
-Not verified: the mobile probe running on iOS, the ARM64 phone, API 28–29, third-party or cloud document
+### Hosted iOS run 51679430892
+
+Approved Simulator-only run
+[51679430892](https://github.com/OscarLawrence/app-kit/actions/runs/51679430892)
+at `efaa4eb`. Counter passed again. The probe ran on iOS for the first time:
+`testRightToLeftAndRotation` passed and four tests failed, so the job failed.
+Screenshots show both permission prompts handled, the denied and scheduled
+states, and the reminder banner. Two causes: the status labels, empty at start,
+were missing from the iOS accessibility tree; and XCTest `typeText` found no
+keyboard focus in Qt's text input (a keyboard introduction also covered one
+run). Afterwards the labels became hidden while empty and the tests tap
+on-screen keys. Neither change has run on iOS. Keyboard reveal, draft restore,
+export and import are still unverified there. After the change, dev-make CTest
+passed 4/4 and `all_qmllint` passed.
+
+### ARM64 phone
+
+Fire 6, API 34, German, dark mode, font scale 1.0, three-button navigation;
+debug probe from the Milestone 12 source. Passed: layout and system bars,
+keyboard with the cursor kept visible, draft saved and restored after `am kill`,
+permission denial and grant, a reminder delivered with the process gone, export
+(53 bytes), overwrite of that file with 4 bytes, import with the replace
+confirmation, picker cancel. Saving under an existing name created
+`name (1).txt`; choosing the existing file asked to replace it. The test files
+were removed. Not exercised: saving a half-composed word on leaving (this
+keyboard committed at once), and light theme, large text, rotation and RTL.
+Evidence is under `out/m12/phone/`.
+
+Not verified: API 28–29, third-party or cloud document
 providers, grant revocation and failed export on a device (host fakes only),
 and reminders across reboot.
 

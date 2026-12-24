@@ -61,6 +61,9 @@ ThemedWindow {
 
     component Notice: Label {
         Layout.fillWidth: true
+        // Qt's iOS accessibility tree does not pick up a label that only gains
+        // text later; showing it then does.
+        visible: text.length > 0
         wrapMode: Text.Wrap
         textFormat: Text.PlainText
         horizontalAlignment: Text.AlignLeft

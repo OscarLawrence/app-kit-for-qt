@@ -35,6 +35,28 @@ final class ProbeUITests: XCTestCase {
         XCTAssertTrue(element(label).waitForExistence(timeout: timeout), "missing \(label)")
     }
 
+    // Qt's text input does not report keyboard focus to XCTest, so typeText
+    // refuses it. Tap the on-screen keys instead.
+    private func type(_ text: String) {
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 10), "no keyboard")
+        // A new simulator covers the keyboard with a swipe-typing introduction.
+        let introduction = app.buttons["Continue"]
+        if introduction.waitForExistence(timeout: 2) {
+            introduction.tap()
+        }
+        for character in text {
+            switch character {
+            case "\n": keyboard.buttons["Return"].tap()
+            case " ": keyboard.keys["space"].tap()
+            default:
+                keyboard.keys
+                    .matching(NSPredicate(format: "label ==[c] %@", String(character)))
+                    .firstMatch.tap()
+            }
+        }
+    }
+
     private func attachScreenshot(named name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -45,8 +67,7 @@ final class ProbeUITests: XCTestCase {
     func testKeyboardAndDraftSurviveTermination() {
         app.launch()
         tap("Note text")
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
-        app.typeText(String(repeating: "\n", count: 24) + "kept words")
+        type(String(repeating: "\n", count: 24) + "kept words")
         attachScreenshot(named: "keyboard-cursor")
 
         // Leave before the autosave timer can matter, then end the process.
@@ -56,7 +77,7 @@ final class ProbeUITests: XCTestCase {
         app.launch()
         let editor = element("Note text")
         XCTAssertTrue(editor.waitForExistence(timeout: 15))
-        XCTAssertTrue((editor.value as? String ?? "").contains("kept words"))
+        XCTAssertTrue((editor.value as? String ?? "").localizedCaseInsensitiveContains("kept words"))
     }
 
     func testDeniedRemindersAndCancelledExport() {
@@ -94,7 +115,7 @@ final class ProbeUITests: XCTestCase {
     func testExportAndImport() {
         app.launch()
         tap("Note text")
-        app.typeText("round trip")
+        type("round trip")
         tap("Services")
         tap("Export…")
         let save = app.buttons["Save"].firstMatch

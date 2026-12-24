@@ -1,20 +1,19 @@
 # Handoff: Milestone 12 — iOS Simulator run and phone check remain
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, `main`. The repository is
-  private. `origin/main` is at `d32dcbe`; the iOS workflow fix is local.
+  private. `origin/main` is at `efaa4eb`; the iOS test fixes are local.
 - **Done:** shared mobile QML and services, `examples/mobile-probe/`, desktop
   and Android emulator checks. See
   [verification](DEVELOPMENT.md#milestone-12-verification-in-progress) and
   [ADR 0014](decisions/0014-mobile-platform-services.md).
 - **Remaining, same milestone:**
-  1. Run 51677068106 compiled the kit's `.mm` files and both apps and passed
-     Counter, but no probe UI test ran (see
-     [the record](DEVELOPMENT.md#hosted-ios-run-51677068106)). With approval,
-     push and dispatch `ios.yml` with `-f device=false`. The probe's XCUITests
-     have never been compiled; expect fixes. Check keyboard scrolling (Qt iOS
-     also pans), document picker element names and RTL.
-  2. With the ARM64 phone connected: keyboard, export/import, permission,
-     reminder, text size and light-theme navigation icons.
+  1. With approval, push and dispatch `ios.yml` with `-f device=false` to
+     check the fixes from
+     [run 51679430892](DEVELOPMENT.md#hosted-ios-run-51679430892). Keyboard
+     reveal, draft restore, export and import have not yet passed on iOS.
+  2. [Phone checks](DEVELOPMENT.md#arm64-phone) passed. Light-theme navigation
+     icons, large text, rotation and RTL need a temporary settings change on
+     the phone, so ask first. The debug probe is still installed.
 - **Milestone 12.1 is done** (local commit, not pushed):
   [ADR 0015](decisions/0015-framework-licensing.md) (proposed),
   [audit](QT_LICENSING_AUDIT.md) and
