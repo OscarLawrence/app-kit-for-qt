@@ -1,7 +1,7 @@
 # 0014: Mobile platform services
 
-Date: 2026-12-24. Status: accepted; Android emulator verified, iOS and
-physical device verification pending.
+Date: 2026-12-24. Status: accepted; verified on the Android emulator, an
+ARM64 Android phone and the iOS Simulator. iOS device verification is deferred.
 
 Qt 6.12.1 was probed first (source and the API 36 emulator).
 
@@ -30,3 +30,13 @@ alarms would need another permission. Android cannot tell a dismissed
 permission prompt from a denial, so the app does not ask again. The reference
 apps and generated projects still use snapshot `0.1.0-git.7530b84` and do not
 have these changes until Milestone 13 refreshes it.
+
+## iOS behaviour found during verification
+
+- Qt iOS pans the window while the text cursor is hidden and reports the
+  keyboard rectangle shifted by that pan, so `AdaptivePage` measures from the
+  keyboard height.
+- A label that only gains text later is missing from Qt's iOS accessibility
+  tree; show it only once it has text.
+- Both Android and iOS take the exported document's name from the file
+  dialog's `selectedFile`.

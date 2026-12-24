@@ -1,12 +1,11 @@
 # Status
 
-**Current checkpoint:** Milestone 12 implemented and verified on the desktop
-and Android emulator. The ARM64 phone checks passed. On the iOS Simulator, Counter and three of
-five probe tests pass; fixes for the keyboard pan and the two picker tests have
-not run, so it is not complete. Shared mobile QML and services, a
+**Current checkpoint:** Milestone 12 is complete (2026-12-25): verified on the
+desktop, the Android emulator, an ARM64 phone and the hosted iOS Simulator. iOS
+device work remains deferred. Shared mobile QML and services, a
 [mobile probe](../examples/mobile-probe/) and
 [ADR 0014](decisions/0014-mobile-platform-services.md) were added. See
-[verification](DEVELOPMENT.md#milestone-12-verification-in-progress).
+[verification](DEVELOPMENT.md#milestone-12-verification).
 
 Milestone 12.1 (licensing and framework evaluation) is complete
 (2026-12-24): [ADR 0015](decisions/0015-framework-licensing.md) is proposed,

@@ -20,7 +20,7 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
-## Milestone 12 verification (in progress)
+## Milestone 12 verification
 
 2026-12-24, Omarchy x86-64, GCC 16.2.1, CMake 4.5.1, Qt 6.12.1, on `main`
 from `af6be41`. Local evidence is in ignored `out/m12/`. The baseline before
@@ -118,6 +118,22 @@ picker and check that import restores the exported text. None of this has run
 on iOS. Desktop dev-make CTest passed 4/4 and `all_qmllint` passed. On the
 phone, after 30 returns the cursor stayed above the keyboard with the tabs in
 place.
+
+### Hosted iOS run 51685119507
+
+Approved Simulator-only run
+[51685119507](https://github.com/OscarLawrence/app-kit/actions/runs/51685119507)
+at `63487ed` passed: Counter's three UI tests and all five probe tests
+(keyboard and draft restore after termination, denied reminders with a
+cancelled export, a reminder delivered in the background, export and import
+round trip, RTL with rotation). Inspected screenshots show the tabs and status
+bar in place with the keyboard open, the export named `note` (10 bytes) and the
+imported text restored, plus large text, RTL and two-pane landscape. The device
+build was skipped; it last passed at `d32dcbe`, and only QML and UI tests
+changed since.
+
+Closeout at the same code: scaffold tests 4/4 on both Python versions,
+`verify-snapshot` 18 files and the `android` release preset build passed.
 
 ### ARM64 phone
 
