@@ -6,7 +6,7 @@ The intended targets are **Linux, macOS, Windows, Android and iOS**. The existin
 
 Local-first is the default. Apps can use online APIs, cloud services, authentication, synchronization and collaboration when their workflows need them. Browser targets, React and other web frontend frameworks, WebAssembly deployment, QML-to-HTML or QML-to-React transpilers, custom universal UI languages, game engines and game development toolkits, and marketing websites and landing-page generation are outside App Kit's scope.
 
-The current generator targets desktop. Linux x86-64 packaging has passed locally and in hosted CI. macOS arm64 passed hosted build, tests, lint, bundle startup and mounted-DMG launch/detach with Qt 6.12.1. Windows x86-64 passed hosted build, tests, lint, stage and ZIP startup, and per-user install/launch/uninstall with Qt 6.12.1. Android and iOS are planned. See [platform support](docs/PLATFORM_SUPPORT.md) and the [App Kit scope and naming decision](docs/decisions/0005-app-kit-scope-and-naming.md).
+The current generator targets desktop. Linux x86-64 packaging has passed locally and in hosted CI. macOS arm64 passed hosted build, tests, lint, bundle startup and mounted-DMG launch/detach with Qt 6.12.1. Windows x86-64 passed hosted build, tests, lint, stage and ZIP startup, and per-user install/launch/uninstall with Qt 6.12.1. Android and iOS are in progress; no Android or iOS target build has been verified. See [platform support](docs/PLATFORM_SUPPORT.md) and the [App Kit scope and naming decision](docs/decisions/0005-app-kit-scope-and-naming.md).
 
 The [0.1.0-dev.1 source candidate](docs/RELEASE_NOTES.md) was retested locally
 on Linux x86-64. The macOS and Windows results above apply to an earlier

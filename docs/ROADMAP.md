@@ -158,7 +158,7 @@ two-ABI package path. See
 [verification](DEVELOPMENT.md#milestone-10-verification) for the current
 build and runtime evidence.
 
-## 11. iOS builds and packaging — planned
+## 11. iOS builds and packaging — in progress
 
 - After M9, pin compatible Xcode, SDK and Qt for iOS. Use the same probe
   backend and kit. Separate iOS bundle/target metadata from the macOS DMG
@@ -166,6 +166,17 @@ build and runtime evidence.
 - Verify a device build and launch with approved development provisioning,
   and confirm a reproducible Xcode archive with the chosen IDs/entitlements.
   Record simulator versus device evidence and any signing/distribution blocker.
+
+The Milestone 11 checkpoint on branch `m11`, rebased onto the Milestone 10
+checkpoint, adds explicit `IOS` handling alongside Android, `ios_main.cpp`
+with checked private settings and background commit, iOS bundle properties,
+Xcode presets for the split Qt 6.12.1 simulator/device packages and a manual
+hosted workflow. Host verification and a desktop regression passed. No
+Xcode build, simulator install/launch, persistence or resume check, device
+build/launch/archive or signing ran; these remain blocked on a macOS/Xcode
+host or an approved hosted run. See the
+[Milestone 11 checkpoint](DEVELOPMENT.md#milestone-11-checkpoint-in-progress)
+and [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
 
 ## 12. Shared adaptive QML and mobile platform services — planned
 

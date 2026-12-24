@@ -10,7 +10,7 @@ target_include_directories(nak_controls PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(nak_controls PUBLIC nak_platform PRIVATE Qt6::Quick Qt6::QuickControls2)
 nak_cxx(nak_controls)
 
-if(NOT ANDROID)
+if(NOT ANDROID AND NOT IOS)
     add_library(nak_capture STATIC capture.cpp capture.h)
     target_include_directories(nak_capture PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(nak_capture PUBLIC Qt6::Quick PRIVATE nak_core)

@@ -1,8 +1,19 @@
 # Status
 
 **Current checkpoint:** Milestone 10 — Android Counter implementation and
-toolchain provisioning. See the [Android workflow](ANDROID.md) and
-[verification](DEVELOPMENT.md#milestone-10-verification).
+toolchain provisioning on `main` at `084fc5b` — plus Milestone 11 in
+progress on local branch `m11` based on `084fc5b`: iOS source support and
+host verification only (2026-12-24). Counter has an explicit iOS branch, a
+minimal `ios_main.cpp` with checked private settings and background commit,
+iOS bundle metadata, Xcode presets for the split Qt 6.12.1 simulator/device
+packages and a manual hosted workflow. Desktop build/tests/lint and a
+forced-`IOS` host compile smoke passed. No Xcode build, simulator
+install/launch, settings/resume, device build or signing ran. See the
+[iOS checkpoint](DEVELOPMENT.md#milestone-11-checkpoint-in-progress) and
+[ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md). See the
+[Android workflow](ANDROID.md) and
+[verification](DEVELOPMENT.md#milestone-10-verification) for the Android
+checkpoint.
 
 Milestone 9 completed the `0.1.0-dev.1` desktop development source candidate
 (2026-12-24). Linux x86-64 passed the Counter
@@ -111,7 +122,30 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
   all seven 520×360 captures. See
   [Milestone 9 verification](DEVELOPMENT.md#milestone-9-verification).
 
+## In progress
+
+- Milestone 10 (Android): checkpoint on `main` at `084fc5b`; SDK
+  provisioning, cross-build, APK/AAB and emulator/device checks remain. See
+  the [Android workflow](ANDROID.md).
+- Milestone 11 (iOS): source support, presets and a manual hosted workflow
+  are prepared on branch `m11`. Host checks passed: desktop CTest 3/3
+  (17 Qt Test passes, zero skips), QML lint, install and desktop-file
+  validation; `verify-snapshot` verified 18 files; scaffold passed 4/4 on
+  Python 3.15.3 and 3.14.10; and a forced-`IOS` host compile built
+  `ios_main.cpp`. Simulator build/install/launch, QML/SVG, private settings
+  persistence, resume/restart, device build/launch, Xcode archive and
+  signing remain unverified and blocked on a macOS/Xcode host or an
+  approved hosted run.
+
 ## Verification limits and follow-up
+
+- iOS has no build, simulator or device evidence. The Linux host has no
+  Xcode, iOS SDK or Qt for iOS packages; Qt repository metadata and aqt
+  architecture names were checked only. The prepared
+  `.github/workflows/ios.yml` needs approval to push and dispatch. Device
+  provisioning, signing and distribution need an approved Apple developer
+  setup. Counter still uses a placeholder iOS icon and has no iOS coverage
+  for translation catalogs, safe areas or shared adaptive navigation.
 
 - Ninja and Qt LinguistTools were absent from the default host toolchain.
   Markdown's package preset used the Ninja binary already extracted under

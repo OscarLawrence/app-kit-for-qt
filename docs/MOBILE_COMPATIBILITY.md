@@ -106,6 +106,12 @@ the selected Qt release and target.
 | Android | Pin compatible host Qt tools, a Qt Android kit, SDK/build tools and target API, NDK/Clang, JDK, Gradle and CMake/Ninja as required by that Qt version. Use Qt's Android deployment tooling through CMake. Start with emulator and ARM64 device APK install/launch; produce an AAB and verify its generated splits through an approved test path before claiming AAB delivery. | App ID, manifest/icon/version metadata and upgrade test; choose min/target API and ABIs; keep release/upload keys out of Git and obtain approval for store distribution and signing. |
 | iOS | Use macOS with compatible Xcode, Apple SDKs/Clang and Qt for iOS; select simulator and device targets explicitly. Build and install on a simulator, then check a physical device with approved development signing/provisioning. Separate macOS DMG rules from iOS packaging: CMake `APPLE` is true on iOS too. | Bundle ID, version, entitlements, deployment minimum and upgrade test; prove archive and approved IPA/TestFlight distribution only when authorized. Keep certificates/profiles outside source control. |
 
+The Android and iOS checkpoints added explicit mobile target handling,
+minimal Counter entry points and private settings persistence; see
+[ADR 0011](decisions/0011-android-counter-build.md) and
+[ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md). Android
+runtime checks are in progress and all iOS runs remain unverified.
+
 Current desktop presets, CPack generators and package smoke commands are
 desktop-specific. Add target-specific inputs to the same application only
 after proving the toolchain and launch path. Build a platform-specific

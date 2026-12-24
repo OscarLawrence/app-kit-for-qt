@@ -20,6 +20,66 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 11 checkpoint (in progress)
+
+Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,
+GNU Make 4.4.1 and Qt 6.12.1 on local branch `m11`, rebased onto `084fc5b`
+(Milestone 10 handoff). The Android checkpoint is included and its guards
+are preserved. Evidence is under ignored `out/m11/worktree/out/` in the
+isolated worktree; `main` is unchanged by this checkpoint.
+
+- iOS source support: root CMake treats `ANDROID` and `IOS` together as
+  mobile targets, requires Qt 6.12.1 exactly with Quick, Quick Controls and
+  SVG there, defaults `BUILD_TESTING` to off and rejects host tests on
+  mobile targets. `nak_capture` is skipped on both mobile platforms.
+  Counter has an explicit `IOS` branch using `ios_main.cpp`, bundle
+  name/identifier/version and `XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"`
+  properties, and imports the SVG plugin. `ios_main.cpp` restores the count
+  from private INI storage, commits on each change and on leaving the
+  active state, and injects the shared theme and language. `Counter` has an
+  initial-count constructor (negative values clamp to zero); `Main.qml`
+  treats Android and iOS as mobile. Root presets keep `android` and add
+  `ios-simulator` and `ios-device` Xcode presets using `$NAK_IOS_QT/macos`
+  as `QT_HOST_PATH` and the split Qt 6.12.1 iOS packages at
+  `$NAK_IOS_QT/ios_simulator_arm64` and `$NAK_IOS_QT/ios_device`. See
+  [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
+- Host verification after edits and the Android rebase: fresh
+  `dev-make` build, CTest 3/3 (`counter.state` 5 passes including restored
+  count 7 and clamped negative, `counter.window` 5 and `kit.toolkit` 7;
+  17 total, zero skips), QML lint, install and `desktop-file-validate`
+  passed with no compiler or QML diagnostics. Configure reported only the
+  two optional `WrapVulkanHeaders` misses. Logs:
+  `out/logs/m11-final-{configure,build,test,lint,install,desktop}.log`.
+  Inspected `out/captures/m11-final/normal-mouse.png`,
+  `compact-keyboard.png` and `compact-rtl-long.png`: the mark, counts,
+  focused control, hint and wrapped Arabic text render as before. Scaffold
+  passed 4/4 on Python 3.15.3 and 3.14.10; `verify-snapshot` verified all
+  18 files at `0.1.0-git.7530b84`. Logs:
+  `out/logs/m11-final-{scaffold,scaffold-314,snapshot}.log`.
+- A pre-rebase baseline on `d6598cc` also passed the same desktop, scaffold
+  and snapshot checks (logs `out/logs/m11-baseline-*.log`).
+- Non-iOS compile smoke for the iOS branch:
+  `cmake -S . -B out/build/host-ios-smoke -G 'Unix Makefiles' -DIOS=ON -DBUILD_TESTING=OFF`
+  and `cmake --build out/build/host-ios-smoke --target counter` compiled
+  `ios_main.cpp` and linked against host Qt. An earlier attempt failed
+  because the mobile target did not link `Qt6::Quick` directly for
+  `QQmlApplicationEngine`; adding the direct link fixed it. This is a
+  syntax/compile check, not an iOS build. Logs:
+  `out/logs/m11-final-host-ios-{configure,build}.log`.
+- Qt repository metadata confirmed the Qt 6.12.1 layout: `aqt` macOS
+  desktop `clang_64` extracts to `6.12.1/macos`, iOS architectures are
+  `ios_simulator_arm64` and `ios_device` and extract to
+  `6.12.1/ios_simulator_arm64` and `6.12.1/ios_device`. Qt 6.12 supports
+  Xcode 16 or newer with the iOS 18 SDK or newer.
+  `.github/workflows/ios.yml` is a manual-dispatch macOS workflow for
+  simulator install/launch/background/relaunch captures and an unsigned
+  arm64 device compile check. It has not run; it needs approval.
+
+Not verified: any real Xcode iOS configure or build, simulator install and
+launch, QML/SVG rendering, settings persistence, background/resume and cold
+restart, device build and launch, Xcode archive, or signing. The simulator
+and device jobs also have no iOS icon catalog or device provisioning.
+
 ## Milestone 10 verification
 
 Started on clean `main` at `d6598cc` (ahead of `origin/main` by two)

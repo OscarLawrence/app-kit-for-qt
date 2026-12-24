@@ -1,0 +1,140 @@
+name: iOS simulator and device build check
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+  QT_SDK_VERSION: '6.12.1'
+
+jobs:
+  ios-simulator:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Provision Qt for macOS host and iOS Simulator
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@7e5a5c3d95cf962cfc2f36c86ffa0d2c07f1a0d4'
+          python -m aqt install-qt mac desktop "$QT_SDK_VERSION" clang_64 -O out/qt
+          python -m aqt install-qt mac ios "$QT_SDK_VERSION" ios_simulator_arm64 -O out/qt
+          test -f "out/qt/$QT_SDK_VERSION/ios_simulator_arm64/lib/cmake/Qt6/qt.toolchain.cmake"
+          echo "NAK_IOS_QT=$PWD/out/qt/$QT_SDK_VERSION" >> "$GITHUB_ENV"
+      - name: Configure and build Counter for iOS Simulator
+        run: |
+          cmake --version
+          cmake --preset ios-simulator
+          cmake --build --preset ios-simulator
+          app=$(find out/build/ios-simulator -maxdepth 3 -name '*.app' -type d | head -n 1)
+          test -n "$app"
+          echo "APP_PATH=$PWD/$app" >> "$GITHUB_ENV"
+          plutil -lint "$app/Info.plist"
+          plutil -p "$app/Info.plist" | tee out/ios-info.plist.txt
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
+      - name: Install, launch, background and relaunch on Simulator
+        run: |
+          udid=$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "-j"], text=True))
+          for runtime in sorted(data["devices"], reverse=True):
+              for device in data["devices"][runtime]:
+                  if device.get("isAvailable") and "iPhone" in device.get("name", ""):
+                      print(device["udid"])
+                      raise SystemExit
+          raise SystemExit("no available iPhone simulator")
+          PY
+          )
+          wait_for_app() {
+            for _ in $(seq 1 30); do
+              if xcrun simctl spawn "$udid" launchctl list | grep -q 'dev.nativeappkit.Counter'; then
+                return 0
+              fi
+              sleep 1
+            done
+            return 1
+          }
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$APP_PATH"
+          xcrun simctl launch "$udid" dev.nativeappkit.Counter
+          wait_for_app
+          sleep 2
+          xcrun simctl io "$udid" screenshot out/ios-simulator-launch.png
+          container=$(xcrun simctl get_app_container "$udid" dev.nativeappkit.Counter data)
+          xcrun simctl launch "$udid" com.apple.Preferences
+          sleep 2
+          find "$container" -maxdepth 5 -type f | sort | tee out/ios-container-files.txt
+          find "$container" -name counter.ini -exec cat {} + > out/ios-counter-ini.txt || true
+          xcrun simctl terminate "$udid" com.apple.Preferences || true
+          xcrun simctl launch "$udid" dev.nativeappkit.Counter || true
+          wait_for_app
+          sleep 2
+          xcrun simctl io "$udid" screenshot out/ios-simulator-resume.png
+          xcrun simctl terminate "$udid" dev.nativeappkit.Counter
+          xcrun simctl launch "$udid" dev.nativeappkit.Counter
+          wait_for_app
+          sleep 2
+          xcrun simctl io "$udid" screenshot out/ios-simulator-restart.png
+          xcrun simctl shutdown "$udid"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ios-simulator
+          if-no-files-found: warn
+          path: |
+            out/*.png
+            out/ios-*.txt
+
+  ios-device-build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Provision Qt for macOS host and iOS device
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@7e5a5c3d95cf962cfc2f36c86ffa0d2c07f1a0d4'
+          python -m aqt install-qt mac desktop "$QT_SDK_VERSION" clang_64 -O out/qt
+          python -m aqt install-qt mac ios "$QT_SDK_VERSION" ios_device -O out/qt
+          test -f "out/qt/$QT_SDK_VERSION/ios_device/lib/cmake/Qt6/qt.toolchain.cmake"
+          echo "NAK_IOS_QT=$PWD/out/qt/$QT_SDK_VERSION" >> "$GITHUB_ENV"
+      - name: Configure and unsigned-build Counter for iOS device
+        run: |
+          cmake --preset ios-device -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
+          cmake --build --preset ios-device
+          app=$(find out/build/ios-device -maxdepth 3 -name '*.app' -type d | head -n 1)
+          test -n "$app"
+          binary="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
+          lipo -archs "$binary" | tee out/ios-device-arch.txt
+          test "$(cat out/ios-device-arch.txt)" = "arm64"
+          plutil -lint "$app/Info.plist"
+          plutil -extract CFBundleIdentifier raw "$app/Info.plist"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ios-device-build
+          if-no-files-found: warn
+          path: out/ios-*.txt

@@ -7,7 +7,7 @@ ThemedWindow {
     id: window
 
     required property Counter counter
-    readonly property bool mobile: Qt.platform.os === "android"
+    readonly property bool mobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property bool captureReady: mark.status === Image.Ready
 
     visibility: mobile ? Window.Maximized : Window.Windowed

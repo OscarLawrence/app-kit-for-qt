@@ -9,6 +9,7 @@ class CounterStateTests : public QObject
 
 private slots:
     void startsAtZero();
+    void startsFromPersistedCount();
     void incrementsAndNotifies();
 };
 
@@ -16,6 +17,14 @@ void CounterStateTests::startsAtZero()
 {
     const Counter counter;
     QCOMPARE(counter.count(), 0);
+}
+
+void CounterStateTests::startsFromPersistedCount()
+{
+    const Counter restored(7);
+    QCOMPARE(restored.count(), 7);
+    const Counter clamped(-3);
+    QCOMPARE(clamped.count(), 0);
 }
 
 void CounterStateTests::incrementsAndNotifies()

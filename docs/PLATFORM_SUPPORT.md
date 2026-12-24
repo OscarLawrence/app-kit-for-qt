@@ -20,7 +20,7 @@ remains additional probe evidence.
 | macOS x86-64 | `macos-15-intel` is advertised; needs a dedicated native build and compatible SDK | Unverified and outside the current matrix. |
 | Linux arm64, Windows arm64 | Native toolchain and compatible Qt/runtime when infrastructure is available | Secondary, unverified. |
 | Android | [Qt 6.12.1 Android Counter](ANDROID.md), API 28 minimum, API 36 target, ARM64 and x86-64 | Milestone 10 in progress; see [verification](DEVELOPMENT.md#milestone-10-verification). |
-| iOS | Qt for iOS and Xcode bundles/archives planned | Architecture assessment only. No build, simulator or device run. |
+| iOS | Qt 6.12.1 for iOS (`ios_simulator_arm64` and `ios_device`) with macOS host Qt and Xcode 16 or newer; Xcode bundle planned | Milestone 11 in progress: source support, presets and a forced-`IOS` host compile smoke only. No Xcode build, simulator install/launch, QML/SVG, persistence/resume or device run. Manual `.github/workflows/ios.yml` is prepared but not run. |
 
 See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for
 commands, warnings and runner limitations. The [Focus reference app](DEVELOPMENT.md#milestone-6-verification)
@@ -136,6 +136,13 @@ found in native runs and record the rerun before updating support claims.
   Qt activity and runtime as an APK or AAB. APK installation and bundle
   split installation use a separately approved local test key. See the
   [pinned workflow and production gates](ANDROID.md).
+- **iOS:** Counter has an explicit `IOS` branch with `ios_main.cpp` and its
+  own bundle properties (display name, reverse-DNS identifier and versions)
+  separate from desktop install and macOS DMG rules. Presets use the macOS
+  host Qt at `$NAK_IOS_QT/macos` with the split `ios_simulator_arm64` or
+  `ios_device` toolchain. Qt's default iOS `Info.plist` and launch screen
+  are used. Signing, provisioning, archiving, IPA/TestFlight and an icon
+  asset catalog are not configured yet.
 
 Clean startup verifies that a staged executable can render with the expected
 QPA, QML modules and SVG plugin. Desktop identity, shortcut conventions,

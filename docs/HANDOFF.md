@@ -1,55 +1,77 @@
-# Handoff: Milestone 10 — Android Counter checkpoint
+# Handoff: Milestone 11 checkpoint — iOS source support, not yet verified
 
-- **Repository:** `/home/vindao/Work/native-app-kit`, `main`. Implementation
-  and evidence checkpoint `d510e12`; this handoff is the next commit.
-  Milestone 9 ended at `d6598cc`. No push.
-- **Android:** The `android` CMake preset pins Qt 6.12.1 host and targets,
-  NDK r30 and the API 28 native floor. The [toolchain and workflow](ANDROID.md)
-  add JDK 21, API 36 compile/target, Build Tools, Gradle, `adb`, emulator,
-  image and bundletool pins. Counter has a minimal entry point, checked
-  sandbox tally persistence, a touch control, and the same C++ backend,
-  kit, QML and SVG. See [ADR 0011](decisions/0011-android-counter-build.md).
-- **Verified:** The pre-edit Counter and scaffold baseline passed.
-  Post-edit Linux `dev` and `dev-make` each passed CTest 3/3 (16 Qt Test
-  passes, no skips), QML lint, stage and metadata validation; both sets
-  of captures match the baseline. Scaffold passed 4/4 on both Python
-  versions and verified all 18 snapshot files. An isolated Linux build of
-  the Android entry point rendered the SVG and restored count 2 after
-  `SIGKILL` and relaunch. See [exact commands and warnings](DEVELOPMENT.md#milestone-10-verification).
-- **Android provisioning blocker:** Initial Qt archive downloads timed out;
-  the alternate mirror returned incomplete reads. `adb` 37.0.4 is verified
-  under `out/m10/sdk/`. See `out/m10/` for the resumable downloader scratch
-  scripts, partial archives and logs. Preflight configure stopped before
-  compilation because the Qt ARM64 toolchain file was missing. Do not treat
-  Linux evidence as Android verification.
-- **Remaining:** Finish provisioning and verify checksums, configure and
-  cross-build both ABIs, produce and inventory the APK/AAB, verify cold
-  launch, SVG, touch, private settings, resume and process restart on the
-  x86-64 emulator and ARM64 phone, then validate and locally install AAB
-  splits. The user approved a disposable debug key in `out/m10/` for
-  these checks. A phone is available; request an authorized connection
-  when the APK is ready. Production signing, publication, remote pushes,
-  system packages and user configuration are outside scope.
-- **Desktop candidate:** `0.1.0-dev.1` remains at source checkpoint
-  `5314d0b`; the generated toolkit snapshot `0.1.0-git.7530b84` and the
-  [Milestone 9 hosted verification](DEVELOPMENT.md#milestone-9-verification)
-  remain the desktop candidate evidence.
+- **Repository:** `/home/vindao/Work/native-app-kit`. `main` is at `084fc5b`
+  (the Milestone 10 Android checkpoint handoff; implementation `d510e12`).
+  This checkpoint is committed on local branch `m11`, rebased onto
+  `084fc5b`, in isolated worktree `out/m11/worktree`. `main` itself is
+  unchanged by this checkpoint.
+- **Android (inherited from `main`):** The `android` preset, `ANDROID.md`
+  and Counter's Android branch remain intact. SDK provisioning is still
+  blocked by mirror timeouts; APK/AAB and emulator or ARM64 phone
+  verification have not run. The user approved a disposable debug key in
+  `out/m10/`; see the Android details in the [verification
+  notes](DEVELOPMENT.md#milestone-10-verification) and `out/m10/`.
+- **iOS prepared:** explicit `IOS` handling in root CMake (Qt 6.12.1 exact
+  for mobile, host tests off and rejected on mobile), `nak_capture` off for
+  Android/iOS, Counter's `ios_main.cpp` entry point with checked private
+  `QSettings` persistence and commit on leaving the active state,
+  `Counter(int)` restored count (negative clamps to zero), mobile layout in
+  `Main.qml`, iOS bundle properties (display name, `dev.nativeappkit.Counter`,
+  versions, iPhone/iPad family, SVG plugin) separate from desktop install,
+  Xcode presets `ios-simulator` and `ios-device` for `$NAK_IOS_QT/macos` +
+  `$NAK_IOS_QT/ios_simulator_arm64` or `$NAK_IOS_QT/ios_device`,
+  [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md), and manual
+  `.github/workflows/ios.yml`.
+- **Verified on Linux x86-64 with Qt 6.12.1:** baseline and post-rebase
+  `dev-make` builds, CTest 3/3 (`counter.state` 5, `counter.window` 5,
+  `kit.toolkit` 7 passes; 17 total, zero skips), QML lint, install and
+  `desktop-file-validate`. Inspected `normal-mouse`, `compact-keyboard` and
+  `compact-rtl-long` captures. Scaffold passed 4/4 on Python 3.15.3 and
+  3.14.10; snapshot verified 18 files at `0.1.0-git.7530b84`. A
+  forced-`IOS` host configure/build of `counter` compiled `ios_main.cpp`
+  and linked against host Qt. Configure reports only the optional Vulkan
+  header misses; no compiler or QML diagnostics. Evidence:
+  `out/m11/worktree/out/logs/` and `out/m11/worktree/out/captures/m11-final/`.
+- **Not verified, and the remaining Milestone 11 work:** real Xcode configure
+  and build, simulator install, cold launch, QML/SVG rendering, private
+  settings persistence, background/resume and cold restart, device build and
+  launch, Xcode archive, and signing. There is no iPhone icon asset catalog.
+  The Linux host has no macOS/Xcode SDK or Qt for iOS. The prepared manual
+  workflow has not run and needs approval to push/dispatch; device
+  provisioning and signing need an approved Apple developer setup. Device
+  launch, archive and updates stay behind those gates.
+- **Next steps:** either run the prepared workflow on approved hosted macOS,
+  inspect its screenshots and logs, fix findings and add assertions for
+  non-zero persisted count, or run the same commands on a macOS host with
+  Xcode 16+/iOS 18 SDK and Qt 6.12.1 (`aqt install-qt mac desktop 6.12.1
+  clang_64 -O out/qt`, `aqt install-qt mac ios 6.12.1 ios_simulator_arm64 -O
+  out/qt`, `export NAK_IOS_QT="$PWD/out/qt/6.12.1"`, `cmake --preset
+  ios-simulator`, `cmake --build --preset ios-simulator`, then `simctl`
+  install/launch/capture). Do not mark Milestone 11 complete until simulator
+  and device evidence is recorded. The Android and iOS branches now share
+  `main`'s guarded CMake, preset, Counter and QML files; review both when
+  merging.
 
 ## Paste into a fresh session
 
 ```text
-Continue App Kit on main in /home/vindao/Work/native-app-kit. Read AGENTS.md,
+Continue App Kit in /home/vindao/Work/native-app-kit on branch `m11` (worktree
+`out/m11/worktree`) at the Milestone 11 checkpoint, based on main at `084fc5b`
+with the Milestone 10 Android checkpoint included. Read AGENTS.md,
 docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/DEVELOPMENT.md,
-docs/ANDROID.md, docs/PLATFORM_SUPPORT.md and docs/UPSTREAM_SOURCES.md.
-Check Git status/history and rerun the documented desktop/scaffold baseline.
+docs/ANDROID.md, docs/PLATFORM_SUPPORT.md and
+docs/decisions/0012-ios-target-and-bundle-metadata.md. Check Git status and
+history and run the documented Counter baseline before editing.
 
-Continue Milestone 10 only. Finish pinned SDK provisioning under out/m10/
-(initial Qt downloads hit mirror timeouts; partial data and logs are there).
-Cross-build Counter for ARM64 and x86-64, build the APK and AAB, and record
-toolchain, package contents, emulator and ARM64 phone lifecycle/settings
-checks, AAB split install and screenshots. Local debug-key use under out/m10/
-is approved; no production signing, publishing, remote push, system packages
-or user configuration changes. A phone is available for ARM64 verification.
-Fix build/runtime issues, keep desktop presets working, and update status,
-verification, decisions, roadmap and handoff with the actual results.
+Milestone 11 is in progress: iOS source support, presets and a manual
+macOS workflow are prepared, and desktop plus forced-`IOS` host checks passed.
+Finish Milestone 11 by running the iOS Simulator build/install/launch,
+QML/SVG, private settings persistence and resume/restart checks, then a
+device build and launch with approved provisioning and a reproducible Xcode
+archive. The Linux host has no Xcode/iOS SDK; ask for approval before any
+hosted macOS push/run, and keep signing, credentials, store distribution and
+system packages outside scope unless approved. Record exact commands,
+results, warnings and blockers, update the docs and handoff, and do not mark
+Milestone 11 complete without device evidence. Keep the inherited Milestone
+10 Android work intact; continue it separately on main if asked.
 ```

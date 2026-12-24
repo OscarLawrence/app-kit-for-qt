@@ -24,6 +24,18 @@ if(ANDROID)
     )
     target_link_libraries(counter PRIVATE Qt6::Svg)
     qt_import_plugins(counter INCLUDE Qt6::QSvgPlugin)
+elseif(IOS)
+    qt_add_executable(counter ios_main.cpp)
+    set_target_properties(counter PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_BUNDLE_NAME "Counter"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "dev.nativeappkit.Counter"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
+    )
+    target_link_libraries(counter PRIVATE Qt6::Svg)
+    qt_import_plugins(counter INCLUDE Qt6::QSvgPlugin)
 else()
     qt_add_executable(counter main.cpp)
     target_link_libraries(counter PRIVATE nak_capture)
@@ -31,7 +43,7 @@ else()
     install(FILES "${PROJECT_SOURCE_DIR}/LICENSE"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/native-app-kit")
 endif()
-target_link_libraries(counter PRIVATE counter_moduleplugin nak_controlsplugin nak_controls)
+target_link_libraries(counter PRIVATE counter_moduleplugin nak_controlsplugin nak_controls Qt6::Quick)
 target_compile_definitions(counter PRIVATE COUNTER_VERSION="${PROJECT_VERSION}")
 nak_cxx(counter)
 
