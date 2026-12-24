@@ -58,7 +58,7 @@ jobs:
           assert "de" in locales and "ar" in locales, locales
           assert data.get("CFBundleDevelopmentRegion") == "en", data.get("CFBundleDevelopmentRegion")
           PY
-          test "$(plutil -extract CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
+          test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
           test -s "$app/Assets.car"
           ls -la "$app" | tee out/ios-app-contents.txt
           if xcrun --find assetutil >/dev/null 2>&1; then
@@ -282,7 +282,7 @@ jobs:
           assert "de" in locales and "ar" in locales, locales
           assert data.get("CFBundleDevelopmentRegion") == "en", data.get("CFBundleDevelopmentRegion")
           PY
-          test "$(plutil -extract CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
+          test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
           test -s "$app/Assets.car"
           ls -la "$app" | tee out/ios-device-app-contents.txt
           if xcrun --find assetutil >/dev/null 2>&1; then
