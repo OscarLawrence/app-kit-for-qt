@@ -1,7 +1,8 @@
 # ADR 0015: Framework licensing and evaluation
 
-- **Status:** Proposed (2026-12-24). The owner has not decided on a
-  framework. No migration is authorized.
+- **Status:** Superseded on the framework question by
+  [ADR 0016](0016-stay-with-qt.md) (2026-12-25). The findings below remain the
+  record of the evaluation as of 2026-12-24.
 - **Relates to:** [ADR 0001](0001-portable-qt-foundation.md), which stays in
   force; [Qt licensing audit](../QT_LICENSING_AUDIT.md);
   [Focus comparison plan](../FOCUS_COMPARISON.md).
@@ -13,10 +14,9 @@ for a qualified lawyer.
 
 App Kit must let independent developers build and sell proprietary or
 open-source native apps on Linux, macOS, Windows, Android and iOS without a
-mandatory paid framework license. It is meant to integrate with CoSpace and
-SpaceStore. This repository contains no specification for either, so this ADR
-assumes CoSpace produces releases with metadata and SpaceStore distributes
-them.
+mandatory paid framework license. It also considers releases that carry
+metadata and are distributed by a separate service; this repository contains no
+specification for one.
 
 ## Findings: Qt
 
@@ -37,7 +37,7 @@ them.
 Qt therefore does not currently meet the requirement **with confidence** on
 iOS, and to a lesser degree Android. It has not been shown to fail it.
 
-## Automation with CoSpace and SpaceStore
+## Release automation
 
 A release pipeline can cover the mechanical duties. Proposed release
 manifest fields:
@@ -59,7 +59,7 @@ on unmapped or forbidden components; bundling notices and texts; in-app
 license screen; hosting and checking source archives; producing relink kits;
 a desktop library-replacement smoke test; keeping records per release.
 
-SpaceStore serving binaries would itself convey them **[Legal]**, so it needs
+A distribution service serving binaries would itself convey them **[Legal]**, so it needs
 matching source access, retention after a publisher leaves, and store terms
 that add no restriction on the LGPL rights.
 
@@ -72,7 +72,7 @@ that add no restriction on the LGPL rights.
 - A publisher's EULA, DRM or anti-tamper choices that restrict modification.
 - Honest declaration of framework patches and added dependencies.
 - Keeping the source offer alive: an organizational and financial commitment.
-- Who is liable: publisher, SpaceStore or both.
+- Who is liable: publisher, distribution service or both.
 - Commercial license purchase and open-source-to-commercial transition.
 - Patents (codecs and similar), trademarks and export rules, under any
   framework.
@@ -116,8 +116,8 @@ that add no restriction on the LGPL rights.
 Excluded from prototyping. The royalty-free license says it "does not permit
 the distribution of Application that exposes the APIs, in part or in total,
 of the Software", excludes embedded systems and requires attribution. App Kit
-is a toolkit that wraps framework APIs for other developers, and CoSpace may
-expose extension surfaces. GPL-3.0 does not allow proprietary apps. **[Legal]**
+is a toolkit that wraps framework APIs for other developers, and integrations
+may expose extension surfaces. GPL-3.0 does not allow proprietary apps. **[Legal]**
 Whether a source-template toolkit falls under the restriction could be asked
 of the vendor; do not rely on the royalty-free license without a written
 answer.
@@ -176,6 +176,6 @@ and the alternative passes the comparison gates.
 4. Do bundled, replaceable desktop libraries satisfy 4d1, or is 4d0 material
    needed?
 5. Is Play App Signing or MSIX signing compatible with the relinking right?
-6. Who conveys the binary when SpaceStore distributes it, and who must host
+6. Who conveys the binary when a distribution service distributes it, and who must host
    source for how long?
 7. Does Slint's API-exposure limitation reach a template toolkit?

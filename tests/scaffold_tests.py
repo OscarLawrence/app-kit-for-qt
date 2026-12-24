@@ -12,7 +12,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / "tools/scaffold/native-app-kit"
+TOOL = ROOT / "tools/scaffold/qt-app-kit"
 
 
 class ScaffoldTests(unittest.TestCase):
@@ -94,14 +94,21 @@ class ScaffoldTests(unittest.TestCase):
                 (tree / "completed").touch()
                 racing.mkdir()  # A target that regular POSIX rename could replace.
         self.assertEqual(list(racing.iterdir()), [])
-        self.assertEqual(list(self.parent.glob(".native-app-kit-*")), [])
+        self.assertEqual(list(self.parent.glob(".qt-app-kit-*")), [])
+
+    def test_legacy_tool_name_forwards(self):
+        legacy = TOOL.with_name("native-app-kit")
+        result = self.cli("new", "sample", "--display-name", "App", tool=legacy)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.parent / "sample/CMakeLists.txt").is_file())
+        self.assertNotEqual(self.cli("new", "sample", "--display-name", "App", tool=legacy).returncode, 0)
 
     def test_installed_payload_and_failure_cleanup(self):
         result = self.cli("install-skill", "--skills-dir", str(self.parent))
         self.assertEqual(result.returncode, 0, result.stderr)
-        skill = self.parent / "make-native-app"
+        skill = self.parent / "make-qt-app"
         self.assertTrue((skill / "SKILL.md").is_file())
-        installed = skill / "bundle/tools/scaffold/native-app-kit"
+        installed = skill / "bundle/tools/scaffold/qt-app-kit"
         result = self.cli("install-skill", "--skills-dir", str(self.parent))
         self.assertNotEqual(result.returncode, 0)
         result = self.cli("verify-snapshot", tool=installed)
@@ -125,7 +132,7 @@ class ScaffoldTests(unittest.TestCase):
         result = self.cli("new", "another", "--display-name", "App", tool=installed)
         self.assertIn("SHA-256 mismatch", result.stderr)
         self.assertFalse((self.parent / "another").exists())
-        self.assertEqual(list(self.parent.glob(".native-app-kit-*")), [])
+        self.assertEqual(list(self.parent.glob(".qt-app-kit-*")), [])
 
 
 if __name__ == "__main__":

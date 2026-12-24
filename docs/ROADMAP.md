@@ -30,9 +30,9 @@ See [Milestone 3 verification](DEVELOPMENT.md#milestone-3-verification) for resu
 
 ## 4. Generator and agent skill — complete
 
-- Implement `native-app-kit new <slug> --display-name ...` with standard-library Python. Validate safe paths, Windows-reserved names and separate slug/ID/URI inputs; escape display strings for each output format. Stage generation before publishing the directory and refuse to overwrite existing projects. Test rejection/cleanup and valid Unicode/path cases.
+- Implement `qt-app-kit new <slug> --display-name ...` with standard-library Python. Validate safe paths, Windows-reserved names and separate slug/ID/URI inputs; escape display strings for each output format. Stage generation before publishing the directory and refuse to overwrite existing projects. Test rejection/cleanup and valid Unicode/path cases.
 - Create the versioned vendored snapshot workflow and a functioning template with C++ backend, compiled QML, metadata, icon placeholder, notices, README, AGENTS, CMake/presets, tests, and minimal CI/install configuration. Refine distribution formats in M5. Generate two separate projects and configure/build/test without the source kit available or network access during build.
-- Provide an installable `make-native-app` skill and docs that point to the generator, tests, capture and packaging commands; cover requirements through local install on request. Test the skill's installation into a temporary destination without touching global configuration.
+- Provide an installable `make-qt-app` skill and docs that point to the generator, tests, capture and packaging commands; cover requirements through local install on request. Test the skill's installation into a temporary destination without touching global configuration.
 
 See [Milestone 4 verification](DEVELOPMENT.md#milestone-4-verification) for the
 two isolated builds, installed skill check and platform limits.
@@ -186,7 +186,7 @@ and keyboard behavior for a text input (Counter has no editable field). See
 the [Milestone 11 verification](DEVELOPMENT.md#milestone-11-verification-in-progress)
 and [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
 
-Device and distribution checks are deferred until after Milestone 16; see
+Device and distribution checks are deferred until Milestone 17; see
 [ADR 0013](decisions/0013-ios-device-work-last.md).
 
 ## 12. Shared adaptive QML and mobile platform services — complete
@@ -215,12 +215,29 @@ iOS device verification is deferred by
 See [ADR 0015](decisions/0015-framework-licensing.md) (proposed) and the
 [Qt licensing audit](QT_LICENSING_AUDIT.md). Legal questions remain open.
 
-## 12.2. Focus framework comparison — proposed
+## 12.2. Focus framework comparison — cancelled
 
-- Build the isolated [Flutter Focus comparison](FOCUS_COMPARISON.md) and
-  report against its gates and measures. Starts only when the owner asks.
+The [comparison plan](FOCUS_COMPARISON.md) is kept as a record.
+[ADR 0016](decisions/0016-stay-with-qt.md) keeps Qt.
 
-## 13. Mobile validation of reference apps — planned
+## 13. Realignment and licensing compliance — in progress
+
+No public release happens before this closes.
+
+- **13.1 Decision and name.** Record the framework decision, adopt the Qt App
+  Kit name, keep compatible identifiers, and update scope and roadmap.
+- **13.2 Inventory and documentation.** Inventory the kit's license, template
+  and asset redistribution rights, Qt modules, dependencies and platform SDK
+  pieces, separating build-only from shipped. Write developer-facing
+  [licensing](LICENSING.md) with per-platform readiness and open questions.
+- **13.3 Compliance tooling.** Generated apps get their own license choice,
+  Qt notices and texts, an inventory with SBOM and a release check. Verify
+  against a built Linux package.
+- Acceptance: a freshly generated app builds, tests and packages; the check
+  passes on its package and fails on seeded violations; unverified platforms
+  and unresolved legal questions are listed.
+
+## 14. Mobile validation of reference apps — planned
 
 - After M12, run the packaged Focus, Markdown and Image Converter workflows
   on Android and the iOS Simulator. Build and test the three apps on hosted
@@ -230,19 +247,19 @@ See [ADR 0015](decisions/0015-framework-licensing.md) (proposed) and the
   failure, inspect compact/expanded layouts, and record device/OS evidence
   per app. Retest desktop workflows.
 
-## 14. Multi-platform application generation — planned
+## 15. Multi-platform application generation — planned
 
-- After M13, offer explicit platform choices with the existing desktop
+- After M14, offer explicit platform choices with the existing desktop
   default. Share one pinned kit and the same app logic across selected targets;
   add only the relevant packaging, presets and platform prerequisites.
 - Build and package an independent multi-platform project from the installed
   skill without the source checkout. Verify existing desktop generation,
   compatibility, and host/target test entry points.
 
-## 15. Unified App Kit tooling — planned
+## 16. Unified tooling — planned
 
 - Deliver the [standalone Go CLI](decisions/0006-standalone-go-cli.md) for project generation and skill installation, with embedded templates and a pinned kit snapshot. Verify both operations from the distributed executable without Python or the source checkout.
-- After M14, make generator, build/test and package guidance consistent
+- After M15, make generator, build/test and package guidance consistent
   across platforms. Reuse CMake presets, CTest and native toolchains. Expose
   target requirements and actionable missing-SDK diagnostics; keep credentials
   separate and hosted runners optional for local work.
@@ -250,21 +267,22 @@ See [ADR 0015](decisions/0015-framework-licensing.md) (proposed) and the
   and the installed skill, including supported offline builds when SDKs are
   already available. Preserve existing entry points.
 
-## 16. Coordinated naming migration — planned
+## 17. Public release readiness — planned
 
-- After M15, approve canonical names and compatibility policy, apply the
-  [naming migration](decisions/0005-app-kit-scope-and-naming.md), and verify
-  legacy entry points, stable installed identities and existing-data upgrades
-  alongside fresh projects.
+The first stable public version may support fewer distribution targets than the
+kit can build.
 
-## 17. Stable App Kit release — planned
-
-- Before claiming iOS device support, complete the deferred M11 device launch,
-  signed archive and IPA/TestFlight checks.
-- After M16, verify the release snapshot, generator and reference apps on
-  every platform and artifact type claimed. Check fresh installation, upgrade,
-  removal (where applicable), accessibility and failure behavior on clean
-  systems/devices. Publish the exact support matrix and limitations.
-- Close licensing, provenance and authorized signing/store distribution
-  requirements. Include release notes and compatibility commitments. Only
-  claim platforms with end-to-end evidence.
+- After M16, verify clean-environment installation and generation,
+  reproducible build and release procedures, CI, and the completed reference
+  apps with the current kit snapshot. Check fresh installation, upgrade,
+  removal where applicable, accessibility and failure behavior.
+- Publish a platform support matrix and known limitations. Before claiming iOS
+  device support, complete the deferred M11 device launch, signed archive and
+  IPA/TestFlight checks.
+- Review licensing, dependency and asset provenance, security and privacy.
+  Remove secrets and machine-specific assumptions, and review the repository
+  and its Git history for accidental disclosures.
+- Complete the public README, getting-started and contributor documentation,
+  and versioning and changelog conventions.
+- Publish, sign or make the repository public only with the owner's
+  authorization.

@@ -14,7 +14,7 @@ Use CMake 3.25+, a C++20 compiler, Qt 6.12.1 (Quick, Quick Controls, SVG includi
 its image plugin, and Qt Test for tests), and Ninja or GNU Make. Point
 `CMAKE_PREFIX_PATH` at your SDK in an ignored `CMakeUserPresets.json` if Qt is
 not on CMake's default search path. With the SDK installed, configure and build
-can run offline and do not require a separate Native App Kit checkout.
+can run offline and do not require a separate Qt App Kit checkout.
 
 ```sh
 cmake --preset dev

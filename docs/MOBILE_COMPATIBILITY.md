@@ -125,7 +125,7 @@ desktop-specific. Add target-specific inputs to the same application only
 after proving the toolchain and launch path. Build a platform-specific
 package around the same source, not a separate app repo per device.
 
-**Qt licensing:** App Kit's MIT license does not cover Qt. Audit selected
+**Qt licensing:** Qt App Kit's MIT license does not cover Qt. Audit selected
 Qt modules, plugins, third-party codecs/fonts and exact license versions
 before redistribution. The toolkit's own static C++/QML libraries do not
 require static Qt on desktop. For mobile, check the selected SDK's linkage

@@ -1,16 +1,10 @@
-# App Kit
+# Qt App Kit
 
-App Kit is an opinionated, AI-first toolkit for building high-quality compiled native applications. It helps developers and coding agents turn an application brief into a maintainable, testable project with native platform packaging.
+Qt App Kit is an opinionated development kit for building high-quality Qt applications with people and coding agents. It turns an application brief into a maintainable, testable, local-first project with native packaging, built on C++20, Qt 6, Qt Quick and QML, CMake and CTest, with a pinned reusable toolkit. Omarchy is an optional, read-only integration.
 
-The intended targets are **Linux, macOS, Windows, Android and iOS**. The existing Native App Kit implementation is the desktop foundation. The plan is to share application logic, design tokens and reusable Qt Quick components across desktop and mobile, with platform-specific layout, services and packaging where needed. The stack is modern C++, Qt 6, Qt Quick and QML, CMake, Qt Test and CTest, with versioned reusable toolkit dependencies. Omarchy is a first-class, optional, read-only integration.
+The intended targets are **Linux, macOS, Windows, Android and iOS**. Intended does not mean verified, and verified does not mean ready to distribute: see [platform support](docs/PLATFORM_SUPPORT.md) and [licensing](docs/LICENSING.md). The generator currently targets desktop. Android and the iOS Simulator are covered by the kit's own examples. Web applications and game development are out of scope.
 
-Local-first is the default. Apps can use online APIs, cloud services, authentication, synchronization and collaboration when their workflows need them. Browser targets, React and other web frontend frameworks, WebAssembly deployment, QML-to-HTML or QML-to-React transpilers, custom universal UI languages, game engines and game development toolkits, and marketing websites and landing-page generation are outside App Kit's scope.
-
-The current generator targets desktop. Linux x86-64 packaging has passed locally and in hosted CI. macOS arm64 passed hosted build, tests, lint, bundle startup and mounted-DMG launch/detach with Qt 6.12.1. Windows x86-64 passed hosted build, tests, lint, stage and ZIP startup, and per-user install/launch/uninstall with Qt 6.12.1. Android is in progress. iOS simulator build, install, QML/SVG, private settings, resume/restart and an unsigned arm64 device build passed in hosted macOS run 51642485106; device launch, signing and archive are unverified. See [platform support](docs/PLATFORM_SUPPORT.md) and the [App Kit scope and naming decision](docs/decisions/0005-app-kit-scope-and-naming.md).
-
-The [0.1.0-dev.1 source candidate](docs/RELEASE_NOTES.md) was retested locally
-on Linux x86-64. The macOS and Windows results above apply to an earlier
-generated packaging probe.
+No public release has been made. The [0.1.0-dev.1 source candidate](docs/RELEASE_NOTES.md) was retested locally on Linux x86-64.
 
 The [Counter](examples/counter/) is the first consumer of the shared toolkit and design system. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The tally resets on launch. Counter follows the system appearance or a supported Omarchy palette in Auto mode; see [configuration](docs/DESIGN_SYSTEM.md#counter-preferences) for overrides.
 
@@ -50,7 +44,7 @@ Use `dev-make` in the commands and launch path if Ninja is unavailable. Qt Lingu
 From this checkout, using Python 3.10+ and an existing destination parent:
 
 ```sh
-python3 tools/scaffold/native-app-kit new sample-tool --display-name "Sample Tool" \
+python3 tools/scaffold/qt-app-kit new sample-tool --display-name "Sample Tool" \
   --app-id org.example.SampleTool --qml-uri Example.SampleTool --parent "$HOME/Work"
 ```
 
@@ -61,14 +55,14 @@ capturing and packaging for Linux (Arch), macOS (DMG) and Windows (ZIP and
 per-user installer). The included CI workflow is configured to exercise these
 paths on native runners. Choose a reverse-DNS ID you control before release.
 
-To install the self-contained [make-native-app](skills/make-native-app/SKILL.md)
+To install the self-contained [make-qt-app](skills/make-qt-app/SKILL.md)
 agent skill, choose an existing skills directory:
 
 ```sh
-python3 tools/scaffold/native-app-kit install-skill --skills-dir /path/to/skills
+python3 tools/scaffold/qt-app-kit install-skill --skills-dir /path/to/skills
 ```
 
-The installer adds `make-native-app/` with the generator, templates and snapshot.
+The installer adds `make-qt-app/` with the generator, templates and snapshot.
 See [Development](docs/DEVELOPMENT.md#generator-and-snapshot-workflow) for input
 rules, snapshot refresh and isolated verification.
 
@@ -84,6 +78,6 @@ or a source checkout. The Python workflow above is the current one.
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Mobile compatibility assessment](docs/MOBILE_COMPATIBILITY.md)
 - [Roadmap](docs/ROADMAP.md), [status](docs/STATUS.md) and [session handoff](docs/HANDOFF.md)
-- [Upstream research and attribution](docs/UPSTREAM_SOURCES.md) and [Qt licensing audit](docs/QT_LICENSING_AUDIT.md)
+- [Upstream research and attribution](docs/UPSTREAM_SOURCES.md), [licensing](docs/LICENSING.md) and [Qt licensing audit](docs/QT_LICENSING_AUDIT.md)
 
-App Kit's own code is MIT-licensed. Qt and other dependencies have their own licensing terms.
+Qt App Kit's own code is [MIT-licensed](LICENSE). Qt and other dependencies have their own terms. See [licensing](docs/LICENSING.md) before distributing an app.

@@ -1,7 +1,7 @@
 # ADR 0005: App Kit scope and pre-release naming
 
 **Status:** Accepted for project scope and documentation in Milestone 5.1.
-Technical naming migration is proposed for Milestone 16.
+Naming is superseded by [ADR 0017](0017-qt-app-kit-name-and-licensing-defaults.md).
 
 **Decision:** App Kit is the umbrella product for AI-first, compiled native app
 development on Linux, macOS, Windows, Android and iOS. Native App Kit is the

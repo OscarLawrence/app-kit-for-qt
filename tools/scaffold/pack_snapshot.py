@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--ref", required=True)
     parser.add_argument("--source", type=Path, help="clean Git checkout to read (default: this repository)")
     args = parser.parse_args()
-    tool = runpy.run_path(str(Path(__file__).with_name("native-app-kit")))
+    tool = runpy.run_path(str(Path(__file__).with_name("qt-app-kit")))
     root = tool["ROOT"]
 
     def git(*arguments):

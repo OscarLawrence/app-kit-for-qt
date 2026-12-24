@@ -1,20 +1,20 @@
 ---
-name: make-native-app
-description: Scaffold and build a local-first, compiled C++20 and Qt Quick desktop app with Native App Kit. Use for a new app brief, starter repository, or app implementation based on the kit.
+name: make-qt-app
+description: Scaffold and build a local-first, compiled C++20 and Qt Quick desktop app with Qt App Kit. Use for a new app brief, starter repository, or app implementation based on the kit.
 ---
 
-# Make a native desktop app
+# Make a Qt desktop app
 
 1. Establish the app's job, primary workflow, target platforms, and any local
    files or OS capabilities it needs. Keep essential data local. Agree on a
    stable executable slug, reverse-DNS app ID, QML URI and destination.
-2. Locate `bundle/tools/scaffold/native-app-kit` relative to this installed
+2. Locate `bundle/tools/scaffold/qt-app-kit` relative to this installed
    skill. If using the skill directly from the kit checkout, use
-   `tools/scaffold/native-app-kit` from the repository root instead. Run it
+   `tools/scaffold/qt-app-kit` from the repository root instead. Run it
    with Python 3.10+ and an existing project parent:
 
    ```sh
-   python3 /path/to/native-app-kit new example-tool --display-name "Example Tool" \
+   python3 /path/to/qt-app-kit new example-tool --display-name "Example Tool" \
      --app-id com.example.ExampleTool --qml-uri Example.Tool --parent /path/to/projects
    ```
 

@@ -17,3 +17,6 @@ be verified locally and on a phone.
   verified before a release claims iOS device support (Milestone 17).
 
 Simulator results do not establish device behavior.
+
+*2026-12-25:* milestones were renumbered. The deferred checks now belong to
+Milestone 17, public release readiness.

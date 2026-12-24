@@ -1,7 +1,7 @@
 # ADR 0006: Standalone Go CLI
 
 **Status:** Accepted as the long-term direction. Implementation is planned for
-[Milestone 15](../ROADMAP.md#15-unified-app-kit-tooling--planned).
+[Milestone 16](../ROADMAP.md#16-unified-tooling--planned).
 
 **Decision:** Distribute App Kit's project generator and agent skill installer
 as a standalone CLI written in Go. Ship a single executable per supported
@@ -17,4 +17,4 @@ CMake. The existing Python generator and skill installer remain in use until
 the replacement is ready; moving packaging or CI helpers off Python is outside
 the initial CLI scope. Command names, flags and installation conventions are
 deferred. The coordinated naming and compatibility policy remains in
-[ADR 0005](0005-app-kit-scope-and-naming.md).
+[ADR 0017](0017-qt-app-kit-name-and-licensing-defaults.md).
