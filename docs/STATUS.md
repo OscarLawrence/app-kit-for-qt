@@ -5,16 +5,19 @@ toolchain provisioning on `main` at `084fc5b` — plus Milestone 11 in
 progress on local branch `m11` based on `084fc5b` (2026-12-24). Counter has
 an explicit iOS branch with `ios_main.cpp` checked private settings and
 background commit, `Counter` bundle metadata, Xcode presets for the split
-Qt 6.12.1 packages and a hosted macOS workflow. Approved run
-[51642485106](https://github.com/OscarLawrence/app-kit/actions/runs/51642485106)
-at `b1a4a0b` passed: iOS Simulator arm64 build, install, cold launch,
-QML/SVG, seeded count 7 private settings restore, count 7 still present after
-backgrounding, resume, restart and dark appearance, plus an unsigned arm64
-device build with plist checks. Linux
-desktop build/tests/lint/install, scaffold and snapshot also passed on the
-final code. Device install/launch with provisioning, a signed reproducible
-Xcode archive and IPA/TestFlight distribution remain unverified and blocked
-on an approved Apple developer setup. See the
+Qt 6.12.1 packages, an iOS icon asset catalog and a hosted macOS workflow.
+Approved run
+[51657020942](https://github.com/OscarLawrence/app-kit/actions/runs/51657020942)
+at `01baa6b` passed both jobs: iOS Simulator arm64 build, install, cold
+launch, QML/SVG, seeded count 7 restore, tap increment to 8, background save
+of the changed count, restart/resume, Arabic/RTL switch, safe areas,
+rotation, no unexpected keyboard, icon/localization plist checks, plus an
+unsigned arm64 device build with icon and localization checks. Earlier run
+51642485106 at `b1a4a0b` covered the baseline simulator and device build.
+Linux desktop build/tests/lint/install, scaffold and snapshot passed on the
+final source. Device install/launch with provisioning, a signed reproducible
+Xcode archive, IPA/TestFlight distribution and keyboard presentation for a
+text input (Counter has no editable field) remain unverified. See the
 [iOS verification](DEVELOPMENT.md#milestone-11-verification-in-progress) and
 [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md). See the
 [Android workflow](ANDROID.md) and
@@ -134,38 +137,44 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
   provisioning, cross-build, APK/AAB and emulator/device checks remain. See
   the [Android workflow](ANDROID.md).
 - Milestone 11 (iOS): implemented on branch `m11`. Approved hosted run
-  51642485106 at `b1a4a0b` passed the iOS Simulator job (iPhone 17 Pro,
-  arm64: install, launch, SVG mark, light/dark appearance, seeded count 7
-  private settings restore, count 7 readback after backgrounding and
-  resume/restart) and the unsigned `iphoneos`
-  arm64 device build with plist checks (`Counter`,
-  `dev.nativeappkit.Counter`, iOS 18 minimum, iPhone/iPad). Linux host
-  checks on final code passed: desktop CTest 3/3 (17 Qt Test passes, zero
-  skips), QML lint, install, desktop-file validation, scaffold 4/4 on
-  Python 3.15.3 and 3.14.10, snapshot 18 files and forced-`IOS` compile.
-  Remaining: simulator touch/tap increment and a changed-count save on
-  background, iOS language/RTL switch, safe areas/rotation/keyboard, device
-  install and launch with approved
-  provisioning, signed reproducible Xcode archive, IPA/TestFlight,
-  icon asset catalog; see
-  [hosted iOS verification](DEVELOPMENT.md#hosted-ios-verification-run-51642485106).
+  [51657020942](https://github.com/OscarLawrence/app-kit/actions/runs/51657020942)
+  at `01baa6b` passed both jobs on `macos-15-arm64` (Xcode 16.4, SDK 18.5,
+  iPhone 17 Pro simulator iOS 26.2). `ios-simulator` passed arm64
+  build/install/launch, seeded count 7 restore, Count tap to 8 with
+  `count=8` in the INI after tap and restart, XCUITest RTL switch (Arabic
+  title/button, mirrored mark), safe areas/rotation (window 874×402, button
+  inside margins, landscape tap to 8, `count=8` in the INI), no unexpected
+  keyboard or text field, and icon/localization plist checks
+  (`CFBundleLocalizations` `de`/`ar`, `CFBundleDevelopmentRegion` `en`,
+  nested `CFBundleIconName` `AppIcon`, `Assets.car`, 1024 opaque phone/pad
+  icon; home-screen icon present). `ios-device-build` passed unsigned
+  `iphoneos` arm64 build with the same icon/localization checks. Linux host
+  checks on the final source passed: desktop CTest 3/3 (17 Qt Test passes,
+  zero skips), byte-identical layout captures, QML lint, install,
+  desktop-file validation, scaffold 4/4 on Python 3.15.3 and 3.14.10,
+  snapshot 18 files and forced-`IOS` compile. Remaining: real device install
+  and launch with approved provisioning, signed reproducible Xcode archive,
+  IPA/TestFlight distribution, and keyboard behavior for a text input
+  (Counter has no editable field); see
+  [hosted iOS verification](DEVELOPMENT.md#hosted-ios-verification-run-51657020942).
 
 ## Verification limits and follow-up
 
-- iOS was verified only on an approved hosted macOS simulator and with an
-  unsigned device build (run 51642485106 at `b1a4a0b`). The Linux host has
-  no Xcode, iOS SDK or Qt for iOS packages. Simulator input injection was
-  not used: seeded count 7 proves restore, but the INI still containing
-  `count=7` after backgrounding cannot prove a written change; increment and
-  background commit are covered only by host state/host compile checks
-  (background commit is not directly observed). Tapping Count on the
-  simulator, language/RTL switching, on-screen keyboard, safe areas and
-  rotation were not exercised. Device
-  install and launch, provisioning, signing, reproducible archive,
-  IPA/TestFlight distribution and an iOS icon asset catalog remain
-  unverified; they need an approved Apple developer setup. The temporary
-  `m11` push trigger used to run the hosted workflow was removed; the
-  committed workflow is manual-dispatch only and can be dispatched after
+- iOS was verified on approved hosted macOS simulators with XCUITest and
+  with unsigned device builds (runs 51657020942 at `01baa6b` and 51642485106
+  at `b1a4a0b`). The Linux host has no Xcode, iOS SDK or Qt for iOS packages.
+  Simulator run 51657020942 verified tap increment, changed-count background
+  save (`count=8`), restart, Arabic/RTL switch, safe areas, rotation, no
+  unexpected keyboard/text field, icon catalog and home-screen icon.
+  `app.frame` stayed portrait after rotation, so rotation is checked against
+  the app window frame; the XCUITest PNG buffer stays 1206×2622 with EXIF
+  orientation metadata. Counter has no editable field, so keyboard
+  presentation/dismissal for a text control was not exercised. Device install
+  and launch, provisioning, signing, reproducible archive, IPA/TestFlight
+  distribution remain unverified; they need an approved Apple developer
+  setup. The temporary `m11` push trigger and the temporary `build.yml`
+  restriction were restored before the final docs commit; the committed
+  `ios.yml` workflow is manual-dispatch only and can be dispatched after
   merge to `main` (or with a temporary branch trigger).
 
 - Ninja and Qt LinguistTools were absent from the default host toolchain.

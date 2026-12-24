@@ -169,16 +169,18 @@ build and runtime evidence.
 
 The Milestone 11 work on branch `m11` adds explicit `IOS` handling alongside
 Android, `ios_main.cpp` with checked private settings and background commit,
-iOS bundle properties, Xcode presets for the split Qt 6.12.1 packages and a
-hosted macOS workflow. Approved hosted run 51642485106 at `b1a4a0b` passed
-the simulator job (arm64 build, install, QML/SVG, seeded count 7 settings
-restore, INI still `count=7` after backgrounding, resume/restart, dark
-appearance) and the unsigned arm64 device build with plist checks; Linux
-desktop, scaffold and snapshot checks also passed. Not done: simulator tap
-increment and a background save of a changed count, iOS language/RTL, safe
-areas/rotation/keyboard, device launch with approved provisioning, signed
-reproducible archive, IPA/TestFlight and an icon catalog. See the
-[Milestone 11 verification](DEVELOPMENT.md#milestone-11-verification-in-progress)
+iOS bundle properties, an opaque 1024×1024 icon asset catalog, Xcode presets
+for the split Qt 6.12.1 packages, an XcodeGen UI-test project and a hosted
+macOS workflow. Approved hosted runs 51642485106 at `b1a4a0b` and 51657020942
+at `01baa6b` passed simulator and unsigned device jobs. The later run verified
+tap increment to 8, changed-count background save, restart, Arabic/RTL
+switch, safe areas, rotation, no unexpected keyboard/text field,
+icon/localization metadata, home-screen icon and the unsigned arm64 device
+build with icon/localization checks. Linux desktop, scaffold and snapshot
+checks also passed. Not done: real device install/launch with approved
+provisioning, signed reproducible Xcode archive, IPA/TestFlight distribution,
+and keyboard behavior for a text input (Counter has no editable field). See
+the [Milestone 11 verification](DEVELOPMENT.md#milestone-11-verification-in-progress)
 and [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
 
 ## 12. Shared adaptive QML and mobile platform services — planned
