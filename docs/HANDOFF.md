@@ -1,50 +1,46 @@
-# Handoff: Milestone 4 complete
+# Handoff: Milestone 5 implementation checkpoint
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, branch `main`.
-- **Milestone checkpoint:** `6fe068f1a594500a06e35c46f641f5e2a8931b3b`
-  (`Add the standalone app generator and installable skill`). The following
-  commit records this handoff. Milestone 4 started at `01ac288`.
-- **Generator:** `python3 tools/scaffold/native-app-kit new <slug> --display-name "Name"`
-  creates a standalone project with compiled QML, typed backend, tests,
-  CMake staging and starter Linux CI. Use `--parent`, `--app-id` and
-  `--qml-uri` to set the destination and stable identifiers. Publication uses
-  a native no-overwrite rename. `install-skill --skills-dir <existing-dir>`
-  installs `make-native-app` with its own generator payload.
-- **Snapshot:** `tools/scaffold/snapshot/` pins `0.1.0-git.7530b84`. The ZIP
-  contains 18 exact Git blobs from `kit/` and `LICENSE`; generated repositories
-  contain the unpacked sources, version, commit and digests. See [ADR 0002](decisions/0002-source-distribution.md)
-  and the [refresh workflow](DEVELOPMENT.md#generator-and-snapshot-workflow).
-- **Verified:** Counter `dev-make` baseline 3/3 before editing; scaffold tests
-  4/4 on Python 3.14 and 3.15. `lumen-board` and `atelier` built separately
-  without network or access to the repository, each passing 2/2 CTest, lint,
-  staged desktop validation and capture. The skill installed into temporary
-  `out/` and generated Atelier without the checkout. The Atelier no-tests
-  build had no Qt Test dependency. No compiler or QML warnings on the final
-  generated runs; optional Vulkan headers were missing.
-- **Limits:** Linux x86-64 on Qt 6.12.1 and GNU Make was verified. Ninja,
-  minimum SDKs, the Debian/GitHub Actions workflow, macOS and Windows,
-  generated-app native desktop launch and packaging remain unverified.
-  [Milestone 4 verification](DEVELOPMENT.md#milestone-4-verification) records
-  commands, warnings and ignored artifact paths.
-- **Next:** Milestone 5 — Cross-platform CI and packaging, when requested.
+- **Milestone checkpoint:** `575d87fc3fd840cc598e7c4e473c437943682c63`
+  (`Add native CI and packaging for generated apps`). The following commit
+  records this handoff. Milestone 5 started at `20a92c1`.
+- **Implementation:** The generator and installed skill ship the same native
+  CI workflow for Linux x86-64, macOS arm64 and Windows x86-64. Generated apps
+  include the `package` preset, package startup checks, source-pinned Arch
+  PKGBUILD, macOS bundle and unsigned DMG, and Windows deployed ZIP and
+  unsigned per-user NSIS installer. The toolkit remains pinned at
+  `0.1.0-git.7530b84`; the Counter and toolkit sources are unchanged.
+- **Verified:** Pre-edit Counter `dev-make` baseline 3/3, scaffold tests 4/4
+  on Python 3.14 and 3.15, generated Linux Release tests 2/2 on Make and
+  Ninja, lint, clean-environment staging and package startup, Arch
+  `makepkg check()` 2/2, and isolated `gtk-launch` by desktop ID from the
+  extracted package on native Wayland. Inspected staged and native captures.
+  `actionlint` passed; NSIS cross-compiled a fixture installer on Linux.
+- **Pending:** This checkout has no Git remote and no authorized macOS or
+  Windows runner. The hosted Linux job, macOS arm64 bundle and DMG
+  start, and Windows x86-64 deploy/install/start/uninstall remain unverified.
+  macOS Intel is outside the current matrix. See [exact verification and
+  logs](DEVELOPMENT.md#milestone-5-verification), [platform support](PLATFORM_SUPPORT.md)
+  and [ADR 0004](decisions/0004-native-development-packaging.md).
+- **Scope:** Artifacts and optional tool extracts are under ignored `out/`.
+  No system packages or desktop configuration were changed. No push, signing
+  or publication. Reference apps are untouched.
 
 ## Paste into a fresh session
 
 ```text
-Continue Native App Kit from /home/vindao/Work/native-app-kit on main. Work on
-Milestone 5 — Cross-platform CI and packaging only. Milestone 4 is complete
-at 6fe068f, followed by its final handoff commit. Read AGENTS.md, README.md,
+Continue Native App Kit from /home/vindao/Work/native-app-kit on main at the
+Milestone 5 handoff following 575d87f. Resume Milestone 5 hosted verification
+only when authorized runners are available. Read AGENTS.md, README.md,
 docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/DEVELOPMENT.md,
-docs/PLATFORM_SUPPORT.md and ADR 0002. Check Git status and recent commits,
-and rerun the documented Counter dev-make baseline before editing.
+docs/PLATFORM_SUPPORT.md and ADRs 0002 and 0004. Check Git status and recent
+commits, then rerun the documented Counter baseline before editing.
 
-Use the generator to exercise native CI and the staged distribution paths
-in the Milestone 5 roadmap. Keep the vendored toolkit pinned. Verify what
-is available, record blocked or unverified platforms and tests explicitly,
-review the staged diff and artifact exclusions, and commit the milestone
-and final handoff separately. Leave the reference apps for later milestones.
-
-Keep Omarchy integration read-only. Do not install system packages, change
-desktop configuration, push, sign or publish without approval. Use ignored
-out/ or isolated temporary directories for builds, stages and captures.
+Run the existing workflow for a generated probe on Linux x86-64, macOS
+arm64 and Windows x86-64. Verify the packaged startups without SDK paths
+and Windows uninstall, resolve any runner issues, and record exact results.
+Keep the toolkit snapshot pinned and Omarchy integration read-only. Keep
+verification in out/ or isolated scratch. Do not install system packages,
+change desktop settings, push, sign, publish or start reference apps without
+approval. Commit verification and handoff separately.
 ```
