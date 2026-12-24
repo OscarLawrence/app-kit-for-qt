@@ -1,36 +1,40 @@
 # Handoff: Milestone 5.1 — Scope Alignment and Cross-Platform Verification
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, branch `main`.
-- **Milestone checkpoint:** `1aa1b4a670826d94ba699b64a2aaf2a6c62d56af`.
-  This handoff is committed separately. The scope-alignment implementation
-  was committed at `2532c41111615760d2dce6fd3c16b86164460d30`.
-- **Verified:** On clean `main` at `3e2a14f`, Counter built and passed 3/3
-  CTest, QML lint, stage and desktop validation. Inspected mouse, keyboard
-  and RTL captures. Scaffold passed 4/4 each on Python 3.14 and 3.15;
-  verified the 18 files in the `0.1.0-git.7530b84` snapshot.
-  See the [verification record](DEVELOPMENT.md#hosted-verification-follow-up-at-3e2a14f)
-  for exact commands, warnings and ignored log paths. Prior local Linux
-  packaging and native Wayland verification still apply.
-- **Hosted results:** Linux passed through extracted Arch package startup
-  on both approved runs on private
-  [`OscarLawrence/app-kit`](https://github.com/OscarLawrence/app-kit).
-  The [Qt 6.12.1 run](https://github.com/OscarLawrence/app-kit/actions/runs/51602091291)
-  at `4dee9be` compiled on macOS arm64, then stopped at CTest 1/2 due to
-  an offscreen font diagnostic. Windows x86-64 stopped before compiling
-  because the installer used the old Qt repository path. DMG, ZIP and
-  Windows install/launch/removal were not reached. See the
-  [verification record](DEVELOPMENT.md#qt-6121-hosted-rerun).
-- **Prepared locally:** Pinned the aqtinstall fix for the split Windows SDK
-  path, added Qt TaskTree to provisioning, and allowed the one observed
-  macOS offscreen font diagnostic in the window test. Both SDK dry runs,
-  workflow lint, scaffold, snapshot and the local generated-app probe
-  passed. The changes are unpushed; another matrix run needs approval.
+- **Milestone checkpoint:** `d5b460ff5bbe715fbe674cf863a2eb146fff631f`.
+  This handoff is committed separately. The prepared Windows offscreen font
+  fix is in that checkpoint; the prior hosted run was at `5db7275`.
+- **Verified locally:** On clean `main` at `5db7275`, Counter built and passed
+  3/3 CTest (16 Qt Test passes, zero skips), QML lint, stage install and
+  desktop validation. Inspected mouse, keyboard and RTL captures. Scaffold
+  passed 4/4 each on Python 3.14 and 3.15; the 18-file `0.1.0-git.7530b84`
+  snapshot verified. `actionlint` passed with no diagnostics. Log:
+  `out/logs/handoff-5db7275-baseline.log`.
+- **Hosted results:** The approved
+  [third run](https://github.com/OscarLawrence/app-kit/actions/runs/51603798551)
+  on private `OscarLawrence/app-kit` at `5db7275` passed Linux x86-64 and
+  macOS arm64. Linux passed build, CTest 2/2, lint, stage startup, Arch
+  checksum, `makepkg check()` 2/2 and extracted startup. macOS passed
+  provisioning with pinned aqt and Qt TaskTree, build, CTest 2/2, lint,
+  stage bundle startup, CPack DMG, read-only mount, launch from the mount and
+  detach after moving the SDK path. Inspected all four captures. Windows
+  provisioned Qt 6.12.1, built, and passed scaffold tests and
+  `starter.state` (3 passes); `starter.window` failed only on the offscreen
+  Qt font-directory warning. Windows lint, stage, ZIP startup and
+  installer/per-user install/launch/removal were not reached. See the
+  [third run evidence](DEVELOPMENT.md#third-hosted-run-and-windows-offscreen-font-fix).
+- **Prepared locally:** The generated app's `starter.window` CTest now sets
+  `QT_QPA_FONTDIR` to `$ENV{WINDIR}/Fonts` on Windows. Local verification
+  passed scaffold 4/4 on both Pythons, snapshot verification, and a fresh
+  probe's configure, build, CTest 2/2, lint, stage check and unchanged Linux
+  test environment. The Windows branch is unverified. The fix is unpushed;
+  another hosted run needs approval.
 
 ## Paste into a fresh session
 
 ```text
 Continue App Kit in /home/vindao/Work/native-app-kit on main at the handoff
-following Milestone 5.1 checkpoint 1aa1b4a670826d94ba699b64a2aaf2a6c62d56af.
+following Milestone 5.1 checkpoint d5b460ff5bbe715fbe674cf863a2eb146fff631f.
 Read AGENTS.md, README.md, docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md,
 docs/ARCHITECTURE.md, docs/DESIGN_SYSTEM.md, docs/DEVELOPMENT.md,
 docs/PLATFORM_SUPPORT.md, docs/MOBILE_COMPATIBILITY.md,
@@ -38,23 +42,25 @@ docs/UPSTREAM_SOURCES.md and relevant ADRs (especially 0002, 0004 and 0005).
 Check Git status and history and run the documented Counter baseline and
 scaffold tests before editing.
 
-Stay on Milestone 5.1. Both runs verified Linux; the Qt 6.12.1 run compiled
-on macOS but failed its window test, and Windows did not provision its SDK.
-The fixes are committed locally. After I approve the next run, push the
-reviewed revision only to private OscarLawrence/app-kit and run the workflow
-for Linux x86-64, macOS arm64 and
-Windows x86-64. Verify compilation, CTest, lint and startup from stage and
-packages without development SDK paths. Verify Arch check/extracted startup,
-macOS bundle and mounted DMG launch/detach, and Windows ZIP, installer startup
-and full per-user uninstall. Inspect captures, record exact run/SDK/test
-results and warnings, and fix and rerun confirmed portability issues.
-Keep support claims limited to observed results. After a successful
-verification closeout, hand off Milestone 6 — Focus to a fresh session.
+Stay on Milestone 5.1. Hosted run 51603798551 passed Linux and macOS through
+package startup and macOS DMG launch/detach. Windows provisioned Qt 6.12.1
+and built, but starter.window failed on a missing offscreen font directory;
+Windows lint, stage, ZIP and installer checks did not run. A QT_QPA_FONTDIR
+fix is committed locally. After I approve the next run, push the reviewed
+revision only to private OscarLawrence/app-kit and run the workflow for Linux
+x86-64, macOS arm64 and Windows x86-64. Verify compilation, CTest, lint and
+startup from stage and packages without development SDK paths. Retain Linux
+Arch checksum/check/extracted startup checks, macOS bundle and mounted DMG
+launch/detach, and verify Windows ZIP startup, per-user installer launch and
+complete uninstall. Inspect captures, record exact run/SDK/test results and
+warnings, and fix confirmed issues. Keep support claims limited to observed
+results. After all checks pass, hand off Milestone 6 — Focus to a fresh
+session.
 
-Preserve the pinned kit, technical identifiers, licensing, read-only
-optional Omarchy integration and the milestone protocol. Use ignored out/
-or isolated scratch for tests, logs, captures and staging. Do not change
-system packages or user configuration, sign or publish. Record exact
-verification in docs, update status and roadmap, commit the checkpoint and
-a separate handoff, and provide a fresh-session prompt.
+Preserve the pinned kit, technical identifiers, licensing, read-only optional
+Omarchy integration and the milestone protocol. Use ignored out/ or isolated
+scratch for tests, logs, captures and staging. Do not change system packages
+or user configuration, sign or publish, or start Focus. Record exact
+verification in docs, update status and roadmap, commit the checkpoint and a
+separate handoff, and provide a fresh-session prompt.
 ```
