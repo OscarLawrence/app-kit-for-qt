@@ -129,7 +129,7 @@ jobs:
           curl -fsSL -o out/tools/xcodegen.zip \
             "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
           echo "$XCODEGEN_SHA256  out/tools/xcodegen.zip" | shasum -a 256 -c -
-          unzip -q -o out/tools/xcodegen.zip -d out/tools/xcodegen
+          unzip -q -o out/tools/xcodegen.zip -d out/tools
           out/tools/xcodegen/bin/xcodegen --version
           out/tools/xcodegen/bin/xcodegen generate \
             --spec "$PWD/examples/counter/tests/ios/project.yml" \
