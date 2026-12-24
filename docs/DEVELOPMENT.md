@@ -100,6 +100,24 @@ on-screen keys. Neither change has run on iOS. Keyboard reveal, draft restore,
 export and import are still unverified there. After the change, dev-make CTest
 passed 4/4 and `all_qmllint` passed.
 
+### Hosted iOS run 51682507757
+
+Approved Simulator-only run
+[51682507757](https://github.com/OscarLawrence/app-kit/actions/runs/51682507757)
+at `6ccefee`. Counter passed. Probe: keyboard entry and draft restore, the
+allowed background reminder and RTL/rotation passed; status labels are now
+accessible. Denial worked and export reported success, but two tests failed in
+the system picker: the save view has no Cancel button and the open view starts
+on an empty Recents list. Inspected screenshots also showed two defects. The
+window stayed panned up under the keyboard, hiding the tabs, because the page
+measured the keyboard from a rectangle that Qt shifts by its own pan. The
+export was named `Untitled`, since only Android set a default name. Afterwards
+`AdaptivePage` measures from the keyboard height on iOS and keeps 24 points
+below the cursor, iOS sets the same default name, and the tests navigate the
+picker and check that import restores the exported text. None of this has run
+on iOS. Desktop dev-make CTest passed 4/4 and `all_qmllint` passed; the phone
+was not rechecked.
+
 ### ARM64 phone
 
 Fire 6, API 34, German, dark mode, font scale 1.0, three-button navigation;

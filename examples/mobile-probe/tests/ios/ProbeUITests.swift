@@ -57,6 +57,20 @@ final class ProbeUITests: XCTestCase {
         }
     }
 
+    // The system picker opens in a folder, in Recents or at the Browse root,
+    // and offers different controls in each.
+    private func reveal(_ wanted: XCUIElement, byTapping steps: [String]) {
+        for label in steps where !wanted.waitForExistence(timeout: 5) {
+            let step = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier == %@ OR label == %@", label, label))
+                .firstMatch
+            if step.exists {
+                step.tap()
+            }
+        }
+        XCTAssertTrue(wanted.waitForExistence(timeout: 15), "missing \(wanted)")
+    }
+
     private func attachScreenshot(named name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -91,7 +105,7 @@ final class ProbeUITests: XCTestCase {
 
         tap("Export…")
         let cancel = app.buttons["Cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 20))
+        reveal(cancel, byTapping: ["BackButton"])
         attachScreenshot(named: "export-picker")
         cancel.tap()
         expect("Cancelled")
@@ -128,12 +142,22 @@ final class ProbeUITests: XCTestCase {
         }
         expect("Exported", timeout: 20)
 
+        // Change the note so that only the file can bring the old text back.
+        tap("Note")
+        tap("Note text")
+        type(" extra")
+        tap("Services")
         tap("Import…")
+        tap("Replace")
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "note")).firstMatch
-        XCTAssertTrue(file.waitForExistence(timeout: 20))
+        reveal(file, byTapping: ["Browse", "On My iPhone"])
         attachScreenshot(named: "import-picker")
         file.tap()
         expect("Imported", timeout: 20)
+        tap("Note")
+        let text = (element("Note text").value as? String ?? "").lowercased()
+        XCTAssertTrue(text.contains("round trip"), text)
+        XCTAssertFalse(text.contains("extra"), text)
     }
 
     func testRightToLeftAndRotation() {

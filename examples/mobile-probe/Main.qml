@@ -70,8 +70,8 @@ ThemedWindow {
     }
 
     function exportNote() {
-        // Android pre-fills the document name from the selected file's name.
-        if (Qt.platform.os === "android")
+        // Android and iOS pre-fill the document name from the selected file.
+        if (window.mobile)
             exportDialog.selectedFile = "file:///note.txt"
         exportDialog.open()
     }

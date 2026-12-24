@@ -1,7 +1,7 @@
 # Handoff: Milestone 12 — iOS Simulator run remains
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, `main`. The repository is
-  private. `origin/main` is at `efaa4eb`; the iOS test fixes are local.
+  private. `origin/main` is at `6ccefee`; the latest fixes are local.
 - **Done:** shared mobile QML and services, `examples/mobile-probe/`, desktop
   and Android emulator checks. See
   [verification](DEVELOPMENT.md#milestone-12-verification-in-progress) and
@@ -9,8 +9,9 @@
 - **Remaining, same milestone:**
   1. With approval, push and dispatch `ios.yml` with `-f device=false` to
      check the fixes from
-     [run 51679430892](DEVELOPMENT.md#hosted-ios-run-51679430892). Keyboard
-     reveal, draft restore, export and import have not yet passed on iOS.
+     [run 51682507757](DEVELOPMENT.md#hosted-ios-run-51682507757): the
+     keyboard pan (inspect `ios-keyboard-cursor.png`; accessibility frames do
+     not show it), the export name, picker cancel and the import round trip.
   2. [Phone checks](DEVELOPMENT.md#arm64-phone) are done. The debug probe is
      still installed on the phone.
 - **Milestone 12.1 is done** (local commit, not pushed):

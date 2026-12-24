@@ -31,8 +31,13 @@ Flickable {
         // Qt 6.12 reports this rectangle in physical pixels on Android.
         const scale = Qt.platform.os === "android" ? Screen.devicePixelRatio : 1
         const bottom = page.mapToItem(null, 0, page.height).y
+        // Qt's iOS plugin pans the whole window while the cursor is hidden, and
+        // then reports the keyboard shifted by that pan. The docked keyboard's
+        // height does not shift, so measure from the bottom of the window.
+        const top = Qt.platform.os === "ios" ? page.Window.height - keyboard.height
+                                             : keyboard.y / scale
         keyboardOverlap = inputMethod.visible && keyboard.height > 0
-            ? Math.max(0, Math.min(page.height, bottom - keyboard.y / scale)) : 0
+            ? Math.max(0, Math.min(page.height, bottom - top)) : 0
 
         const item = focusItem
         if (!item || item.cursorRectangle === undefined)
@@ -44,10 +49,12 @@ Flickable {
             return
         const cursor = item.mapToItem(page.contentItem, item.cursorRectangle)
         const visibleHeight = page.height - keyboardOverlap
+        // Qt iOS pans unless the cursor is at least 20 points above the keyboard.
+        const clearance = Math.max(margin, 24)
         if (cursor.y < page.contentY + margin)
             page.contentY = Math.max(0, cursor.y - margin)
-        else if (cursor.y + cursor.height > page.contentY + visibleHeight - margin)
-            page.contentY = Math.max(0, cursor.y + cursor.height + margin - visibleHeight)
+        else if (cursor.y + cursor.height > page.contentY + visibleHeight - clearance)
+            page.contentY = Math.max(0, cursor.y + cursor.height + clearance - visibleHeight)
     }
 
     onHeightChanged: Qt.callLater(reveal)
