@@ -14,7 +14,7 @@ env:
 jobs:
   ios-simulator:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -40,9 +40,12 @@ jobs:
           cmake --version
           cmake --preset ios-simulator
           cmake --build --preset ios-simulator
-          app=$(find out/build/ios-simulator -maxdepth 6 -name '*.app' -type d | head -n 1)
+          app=$(find out/build/ios-simulator -maxdepth 6 -name 'Counter.app' -type d | head -n 1)
           test -n "$app"
           echo "APP_PATH=$PWD/$app" >> "$GITHUB_ENV"
+          probe=$(find out/build/ios-simulator -maxdepth 6 -name 'Probe.app' -type d | head -n 1)
+          test -n "$probe"
+          echo "PROBE_PATH=$PWD/$probe" >> "$GITHUB_ENV"
           plutil -lint "$app/Info.plist"
           plutil -p "$app/Info.plist" | tee out/ios-info.plist.txt
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
@@ -191,6 +194,41 @@ jobs:
           cat "$config" | tee out/ios-counter-ini-rotation.txt
           grep -qx 'count=8' out/ios-counter-ini-rotation.txt
           xcrun simctl terminate "$udid" dev.nativeappkit.Counter || true
+      - name: Run mobile probe UI tests
+        if: ${{ !cancelled() && env.PROBE_PATH != '' && env.SIMULATOR_UDID != '' }}
+        run: |
+          set -o pipefail
+          udid="$SIMULATOR_UDID"
+          out/tools/xcodegen/bin/xcodegen generate \
+            --spec "$PWD/examples/mobile-probe/tests/ios/project.yml" \
+            --project "$PWD/out/build/ios-probe-ui"
+          failed=0
+          run_probe_test() {
+            local test="$1"
+            xcrun simctl uninstall "$udid" dev.nativeappkit.Probe || true
+            xcrun simctl install "$udid" "$PROBE_PATH"
+            xcodebuild test \
+              -project "$PWD/out/build/ios-probe-ui/ProbeUITests.xcodeproj" \
+              -scheme ProbeUITests \
+              -destination "platform=iOS Simulator,id=$udid" \
+              -derivedDataPath "$PWD/out/build/ios-probe-ui-derived" \
+              -resultBundlePath "$PWD/out/uitest-probe-$test.xcresult" \
+              -only-testing:"ProbeUITests/ProbeUITests/$test" \
+              CODE_SIGNING_ALLOWED=NO \
+              | tee "out/ios-uitest-probe-$test.log" || failed=1
+          }
+          # Run every test even after a failure: hosted minutes are limited.
+          run_probe_test testKeyboardAndDraftSurviveTermination
+          run_probe_test testDeniedRemindersAndCancelledExport
+          run_probe_test testAllowedReminderArrivesInBackground
+          run_probe_test testExportAndImport
+          run_probe_test testRightToLeftAndRotation
+          xcrun simctl ui "$udid" content_size accessibility-large
+          xcrun simctl launch "$udid" dev.nativeappkit.Probe
+          sleep 4
+          xcrun simctl io "$udid" screenshot out/ios-probe-large-text.png
+          xcrun simctl ui "$udid" content_size large
+          exit "$failed"
       - name: Export simulator UI test attachments
         if: always()
         run: |
@@ -268,7 +306,7 @@ jobs:
         run: |
           cmake --preset ios-device -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
           cmake --build --preset ios-device
-          app=$(find out/build/ios-device -maxdepth 6 -name '*.app' -type d | head -n 1)
+          app=$(find out/build/ios-device -maxdepth 6 -name 'Counter.app' -type d | head -n 1)
           test -n "$app"
           binary="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
           lipo -archs "$binary" | tee out/ios-device-arch.txt
@@ -288,6 +326,7 @@ jobs:
           PY
           test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
           test -s "$app/Assets.car"
+          test -d "$(find out/build/ios-device -maxdepth 6 -name 'Probe.app' -type d | head -n 1)"
           ls -la "$app" | tee out/ios-device-app-contents.txt
           if xcrun --find assetutil >/dev/null 2>&1; then
             xcrun assetutil --info "$app/Assets.car" | tee out/ios-device-icon-assets.txt

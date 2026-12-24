@@ -3,8 +3,8 @@ qt_add_qml_module(nak_controls
     URI NativeAppKit.Controls
     CLASS_NAME NakControlsPlugin
     OUTPUT_DIRECTORY "${QT_QML_OUTPUT_DIRECTORY}/NativeAppKit/Controls"
-    SOURCES theme.h theme.cpp ui_language.h ui_language.cpp
-    QML_FILES ThemedWindow.qml
+    SOURCES theme.h theme.cpp ui_language.h ui_language.cpp mobile_appearance.h mobile_appearance.cpp
+    QML_FILES ThemedWindow.qml AdaptivePage.qml AdaptivePanes.qml
 )
 target_include_directories(nak_controls PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(nak_controls PUBLIC nak_platform PRIVATE Qt6::Quick Qt6::QuickControls2)

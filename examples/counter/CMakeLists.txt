@@ -11,7 +11,7 @@ target_link_libraries(counter_module PRIVATE Qt6::Quick Qt6::QuickControls2 nak_
 nak_cxx(counter_module)
 
 if(ANDROID)
-    qt_add_executable(counter android_main.cpp)
+    qt_add_executable(counter mobile_main.cpp)
     set_target_properties(counter PROPERTIES
         QT_ANDROID_PACKAGE_NAME "dev.nativeappkit.Counter"
         QT_ANDROID_APP_NAME "Counter"
@@ -25,7 +25,7 @@ if(ANDROID)
     target_link_libraries(counter PRIVATE Qt6::Qml Qt6::Svg)
     qt_import_plugins(counter INCLUDE Qt6::QSvgPlugin)
 elseif(IOS)
-    qt_add_executable(counter ios_main.cpp)
+    qt_add_executable(counter mobile_main.cpp)
     set(ios_assets "${CMAKE_CURRENT_SOURCE_DIR}/ios/Assets.xcassets")
     target_sources(counter PRIVATE "${ios_assets}")
     set_source_files_properties("${ios_assets}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)

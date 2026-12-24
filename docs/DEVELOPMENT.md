@@ -20,6 +20,63 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 12 verification (in progress)
+
+2026-12-24, Omarchy x86-64, GCC 16.2.1, CMake 4.5.1, Qt 6.12.1, on `main`
+from `af6be41`. Local evidence is in ignored `out/m12/`. The baseline before
+editing passed: `dev-make` CTest 3/3, lint, stage, scaffold 4/4 on Python
+3.15.3 and 3.14.10, and 18 snapshot files.
+
+### Desktop
+
+For `dev-make` and `dev` (Ninja from `out/m5/ninja`):
+
+```sh
+cmake --preset <preset> --fresh
+cmake --build --preset <preset> --clean-first --parallel 4
+env -u DISPLAY -u WAYLAND_DISPLAY QT_FORCE_STDERR_LOGGING=1 \
+  COUNTER_CAPTURE_DIR=out/m12/final/<preset> \
+  ctest --preset <preset> -V --output-on-failure --no-tests=error
+cmake --build --preset <preset> --target all_qmllint
+cmake --install out/build/<preset> --prefix out/m12/final/stage/<preset>
+```
+
+Both passed CTest 4/4 (`counter.state` 5, `counter.window` 5, `probe` 8,
+`kit.toolkit` 8; zero skips) and lint; the Counter desktop entry validated.
+The three Counter captures are byte-identical to the baseline. The two
+offscreen `propagateSizeHints()` warnings recurred. Probe captures at 720×480
+and 360×640 were inspected. Scaffold 4/4 on both Pythons, `verify-snapshot`,
+a `NAK_WITH_OMARCHY=OFF`/no-tests build and a forced-`IOS` host build of
+`counter` passed. The host has no LinguistTools, so desktop probe catalogs
+were not built. `ios.yml` run blocks passed `bash -n`; `actionlint` is not
+installed.
+
+### Android emulator
+
+API 36 x86-64, `swangle`, the isolated `counter-m10` AVD, debug APK signed
+with the disposable local key. Release APK and AAB for both apps built for
+`arm64-v8a` and `x86_64`; APKs passed 16 KiB `zipalign`; Android
+`all_qmllint` passed.
+
+| Check (probe) | Result |
+|---|---|
+| Keyboard | Cursor stays above it; first Back closes it. Needed the physical-pixel conversion. `show_ime_with_hard_keyboard` was set on the AVD. |
+| Resume/kill | Draft restored after `am kill` in a new process. A word still being composed was saved on Home after the input-method commit fix. |
+| Permission | Both answers from a fresh install: deny leaves the note usable; allow schedules. |
+| Reminder | Delivered about ten seconds later with the process killed. |
+| Export/import | SAF export (229 bytes), then overwrite of the same document with 9 bytes, exact content; import read it back. Picker cancel reported. |
+| Layout | Compact tabs, two panes in landscape, font scale 2.0 (capped 1.75), dark, German, Arabic/RTL mirroring. |
+| Back | Returns from the second pane, closes from the first (host test; on device from the first). |
+| Counter | Two taps, `count=2` saved, relaunch. |
+
+Light-theme navigation-button icons render white on this emulator image even
+with `LIGHT_NAVIGATION_BARS` set; its system Settings app does the same.
+
+Not verified: any iOS behaviour of this milestone (the new `.mm` files have
+not been compiled), the ARM64 phone, API 28–29, third-party or cloud document
+providers, grant revocation and failed export on a device (host fakes only),
+and reminders across reboot.
+
 ## Milestone 11 verification (in progress)
 
 Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,

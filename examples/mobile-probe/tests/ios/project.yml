@@ -1,0 +1,27 @@
+name: ProbeUITests
+options:
+  bundleIdPrefix: dev.nativeappkit
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+targets:
+  ProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - ProbeUITests.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.nativeappkit.ProbeUITests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  ProbeUITests:
+    build:
+      targets:
+        ProbeUITests: [test]
+    test:
+      targets:
+        - ProbeUITests

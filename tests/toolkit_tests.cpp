@@ -1,4 +1,5 @@
 #include "application.h"
+#include "document.h"
 #include "preferences.h"
 #include "theme.h"
 #include "ui_language.h"
@@ -47,6 +48,7 @@ class ToolkitTests : public QObject
 private slots:
     void preferences();
     void atomicFile();
+    void documents();
     void palettePrecedence();
     void languages();
 #ifdef NAK_HAS_OMARCHY
@@ -242,6 +244,31 @@ void ToolkitTests::omarchyChanges()
     QVERIFY(disabled.language().isEmpty());
 }
 #endif
+
+void ToolkitTests::documents()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath("grün note.txt");
+    const auto url = QUrl::fromLocalFile(path);
+
+    QCOMPARE(nak::exportDocument(url, "a longer first version"), QString{});
+    QCOMPARE(nak::exportDocument(url, "short"), QString{});
+    QCOMPARE(contents(path), QByteArray("short"));
+    QCOMPARE(nak::readDocument(url, 5).bytes, QByteArray("short"));
+    QVERIFY(!nak::readDocument(url, 4).error.isEmpty());
+    QVERIFY(!nak::readDocument(QUrl::fromLocalFile(directory.filePath("absent")), 5).error.isEmpty());
+    QVERIFY(!nak::readDocument(QUrl("https://example.invalid/a.txt"), 5).error.isEmpty());
+    QVERIFY(!nak::exportDocument(QUrl("https://example.invalid/a.txt"), "x").isEmpty());
+    QVERIFY(!nak::exportDocument(QUrl::fromLocalFile(directory.path()), "x").isEmpty());
+
+    // A provider may open without truncating; the tail must not survive.
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadWrite));
+    QCOMPARE(nak::overwriteDevice(file, "ab"), QString{});
+    file.close();
+    QCOMPARE(contents(path), QByteArray("ab"));
+}
 
 QTEST_GUILESS_MAIN(ToolkitTests)
 #include "toolkit_tests.moc"

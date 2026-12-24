@@ -1,31 +1,36 @@
-# Handoff: Milestone 11 closed for now — next is Milestone 12
+# Handoff: Milestone 12 — iOS Simulator run and phone check remain
 
-- **Repository:** `/home/vindao/Work/native-app-kit`, `main`, with `m11` merged
-  in and pushed to `origin/main`. The repository is private.
-- **Milestone 11:** simulator-verified; device install, signing, archive and
-  IPA/TestFlight are deferred until after Milestone 16. Hosted simulator tests
-  stay in use. See [ADR 0013](decisions/0013-ios-device-work-last.md).
-- **Evidence:** hosted run
-  [51660520343](https://github.com/OscarLawrence/app-kit/actions/runs/51660520343)
-  and the Linux and Android emulator checks in
-  [re-verification](DEVELOPMENT.md#re-verification-after-merging-milestone-10-2026-12-24).
-  Hosted evidence files are under `out/m11/worktree/out/hosted/`.
-- **Hosted iOS runs:** `ios.yml` is manual-dispatch only and GitHub offers
-  dispatch only once the file is on the default branch, which needs `main`
-  pushed. Get approval before any push or run.
-- **Local Android tools:** `out/m10/android-env.sh` still points
-  `NAK_ANDROID_QT` at `qt/`; override it with `out/m10/qt-sdk/6.12.1`.
+- **Repository:** `/home/vindao/Work/native-app-kit`, `main`. The repository is
+  private. The Milestone 12 commits are not pushed.
+- **Done:** shared mobile QML and services, `examples/mobile-probe/`, desktop
+  and Android emulator checks. See
+  [verification](DEVELOPMENT.md#milestone-12-verification-in-progress) and
+  [ADR 0014](decisions/0014-mobile-platform-services.md).
+- **Remaining, same milestone:**
+  1. With approval, push `main` and dispatch `ios.yml`. The kit's `.mm` files
+     and the probe's XCUITests have never been compiled; expect fixes. Check
+     in particular keyboard scrolling (Qt iOS also pans), the document picker
+     element names and RTL.
+  2. With the ARM64 phone connected: keyboard, export/import, permission,
+     reminder, text size and light-theme navigation icons.
+- **Uncommitted work by someone else:** `docs/QT_LICENSING_AUDIT.md` and its
+  links in `README.md` and `docs/UPSTREAM_SOURCES.md` appeared during the
+  Milestone 12 session. They were left untouched.
+- **Later:** Milestone 13 refreshes the vendored kit snapshot so the reference
+  apps get these changes. iOS device work stays deferred
+  ([ADR 0013](decisions/0013-ios-device-work-last.md)).
+- **Local Android tools:** `source out/m12/android/env.sh` sets the SDK path
+  override and defines `deploy`, `ui`, `tap` and `shot` helpers for the
+  emulator on private adb port 5038.
 
 ## Paste into a fresh session
 
 ```text
 Continue App Kit on main in /home/vindao/Work/native-app-kit. Read AGENTS.md,
 docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/DEVELOPMENT.md,
-docs/ANDROID.md, docs/PLATFORM_SUPPORT.md and
-docs/decisions/0013-ios-device-work-last.md. Check Git status and history and
-run the documented desktop and scaffold baseline. Start Milestone 12: shared
-adaptive QML and mobile platform services, verified on Android and in the
-hosted iOS Simulator. iOS device and distribution work is deferred. Ask for
-approval before pushes, hosted runs, system or user configuration changes,
-signing or publishing.
+docs/ANDROID.md and docs/decisions/0014-mobile-platform-services.md. Check Git
+status and history and run the documented desktop and scaffold baseline.
+Finish Milestone 12: hosted iOS Simulator verification and the ARM64 phone
+check. Ask for approval before pushes, hosted runs, system or user
+configuration changes, signing or publishing.
 ```

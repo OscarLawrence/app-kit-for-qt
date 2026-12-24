@@ -112,6 +112,14 @@ Confirm package ID, version, API bounds, both ABI directories and Qt's
 platform, QML and SVG deployment for both ABIs. Save the command output and
 hashes under `out/`.
 
+The `apk` and `aab` targets build both Counter and the
+[mobile probe](../examples/mobile-probe/) (`dev.nativeappkit.Probe`, under
+`out/build/android/examples/mobile-probe/android-build/`). Use
+`probe_make_apk` or `counter_make_apk` to build one. The probe adds
+`POST_NOTIFICATIONS`, a notification receiver and the kit's Java sources via
+`nak_android_package`. When reusing `out/m10/android-env.sh`, set
+`NAK_ANDROID_QT="$work/qt-sdk/6.12.1"` after sourcing it.
+
 ## Local install and lifecycle checks
 
 Android requires signed APKs for installation. For an approved local test,

@@ -1,6 +1,13 @@
 # Status
 
-**Current checkpoint:** Milestone 10 complete — Counter APK and AAB built
+**Current checkpoint:** Milestone 12 implemented and verified on the desktop
+and Android emulator; the hosted iOS Simulator run and the ARM64 phone check
+remain, so it is not complete. Shared mobile QML and services, a
+[mobile probe](../examples/mobile-probe/) and
+[ADR 0014](decisions/0014-mobile-platform-services.md) were added. See
+[verification](DEVELOPMENT.md#milestone-12-verification-in-progress).
+
+Milestone 10 complete — Counter APK and AAB built
 for ARM64 and x86-64. APK install, QML/SVG, touch, private settings, resume
 and restart passed on the API 36 x86-64 emulator using ANGLE and on the
 physical API 34 ARM64 phone. AAB splits installed and launched on the

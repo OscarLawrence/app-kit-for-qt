@@ -29,6 +29,13 @@ compact layouts to check reflow during reference-app development; use real
 devices later to verify safe areas, font scaling, touch and keyboard behavior.
 See the [mobile assessment](MOBILE_COMPATIBILITY.md).
 
+`ThemedWindow` sizes and draws mobile windows edge to edge. `AdaptivePage`
+scrolls content that does not fit and keeps the text cursor above the
+keyboard; `AdaptivePanes` shows two views side by side or behind tabs.
+`Theme.metrics.touchTarget` is 48 on mobile and 36 on desktop. On mobile the
+system text size multiplies the app's text factor, up to 1.75. Give popups
+translated button labels: Qt's standard buttons have no app catalog.
+
 ## Token contract (Milestone 3)
 
 | Group | Initial roles |

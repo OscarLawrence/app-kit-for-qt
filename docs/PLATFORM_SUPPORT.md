@@ -144,7 +144,7 @@ found in native runs and record the rerun before updating support claims.
   Qt activity and runtime as an APK or AAB. APK installation and bundle
   split installation use a separately approved local test key. See the
   [pinned workflow and production gates](ANDROID.md).
-- **iOS:** Counter has an explicit `IOS` branch with `ios_main.cpp` and its
+- **iOS:** Counter has an explicit `IOS` branch with `mobile_main.cpp` and its
   own `Counter.app` bundle (`OUTPUT_NAME "Counter"`, display name, reverse-DNS
   identifier and versions) separate from desktop install and macOS DMG rules.
   Presets use the macOS host Qt at `$NAK_IOS_QT/macos` with the split
