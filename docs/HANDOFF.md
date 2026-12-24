@@ -1,4 +1,4 @@
-# Handoff: Milestone 12 — iOS Simulator run and phone check remain
+# Handoff: Milestone 12 — iOS Simulator run remains
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, `main`. The repository is
   private. `origin/main` is at `efaa4eb`; the iOS test fixes are local.
@@ -34,8 +34,8 @@ docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/DEVELOPMENT.md,
 docs/ANDROID.md, docs/decisions/0014-mobile-platform-services.md and
 docs/decisions/0015-framework-licensing.md. Check Git
 status and history and run the documented desktop and scaffold baseline.
-Finish Milestone 12: hosted iOS Simulator verification and the ARM64 phone
-check. Do not start a framework migration. Ask for approval before pushes,
+Finish Milestone 12: hosted iOS Simulator verification (the ARM64 phone
+checks are done). Do not start a framework migration. Ask for approval before pushes,
 hosted runs, system or user configuration changes, signing or publishing.
 ```
 
@@ -47,8 +47,8 @@ Flutter Focus comparison. Read AGENTS.md, docs/HANDOFF.md, docs/STATUS.md,
 docs/decisions/0015-framework-licensing.md, docs/FOCUS_COMPARISON.md,
 docs/decisions/0007-focus-timer-clock-and-notifications.md, examples/focus/
 and docs/DEVELOPMENT.md. Check git status and history and run the desktop and
-scaffold baseline. Milestone 12 is still in progress (hosted iOS run and
-phone check remain); leave it as it is. Ask me before downloading the Flutter
+scaffold baseline. Milestone 12 is still in progress (hosted iOS
+probe tests remain); leave it as it is. Ask me before downloading the Flutter
 SDK or packages; keep everything under out/m12.2/ with analytics disabled.
 Build only in experiments/focus-flutter/. Do stages 1 and 2 (Linux, Android),
 report against the gates and measures, and stop. No migration, purchases,
