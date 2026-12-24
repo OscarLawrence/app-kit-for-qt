@@ -21,16 +21,15 @@ final class CounterUITests: XCTestCase {
         add(attachment)
     }
 
-    private func screenshotPixelSize() -> CGSize {
-        let header = [UInt8](XCUIScreen.main.screenshot().pngRepresentation.prefix(24))
-        guard header.count == 24, header.starts(with: [0x89, 0x50, 0x4E, 0x47]) else {
-            return .zero
+    private func waitUntil(timeout: TimeInterval = 15, _ condition: @escaping () -> Bool) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() {
+                return
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
-        func bigEndian(_ index: Int) -> Int {
-            return Int(header[index]) << 24 | Int(header[index + 1]) << 16
-                | Int(header[index + 2]) << 8 | Int(header[index + 3])
-        }
-        return CGSize(width: bigEndian(16), height: bigEndian(20))
+        XCTFail("Timed out after \(timeout) seconds")
     }
 
     func testTapIncrementAndBackgroundSave() {
@@ -86,21 +85,20 @@ final class CounterUITests: XCTestCase {
         attachScreenshot(named: "portrait-safe-area")
 
         XCUIDevice.shared.orientation = .landscapeLeft
-        RunLoop.current.run(until: Date().addingTimeInterval(2))
-        let landscapePixels = screenshotPixelSize()
-        let appFrame = app.frame
-        let buttonFrame = button.frame
+        waitUntil(timeout: 10) {
+            let frame = self.app.windows.firstMatch.frame
+            return frame.width > frame.height
+        }
         let windowFrame = app.windows.firstMatch.frame
-        print("Landscape pixels=\(landscapePixels) app=\(appFrame) window=\(windowFrame) button=\(buttonFrame)")
-        attachScreenshot(named: "landscape-safe-area")
-        XCTAssertGreaterThan(landscapePixels.width, landscapePixels.height,
-                             "The app stayed in portrait: pixels \(landscapePixels), app \(appFrame), window \(windowFrame), button \(buttonFrame)")
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         XCTAssertTrue(button.isHittable)
-        if appFrame.width > appFrame.height {
-            XCTAssertTrue(appFrame.contains(buttonFrame))
-            XCTAssertLessThan(buttonFrame.maxY, appFrame.maxY - 8)
-        }
+        XCTAssertTrue(windowFrame.contains(button.frame))
+        XCTAssertLessThan(button.frame.maxY, windowFrame.maxY - 8)
+        XCTAssertGreaterThan(button.frame.minX, windowFrame.minX + 8)
+        XCTAssertLessThan(button.frame.maxX, windowFrame.maxX - 8)
+        XCTAssertEqual(app.keyboards.count, 0)
+        XCTAssertEqual(app.textFields.count, 0)
+        attachScreenshot(named: "landscape-safe-area")
 
         button.tap()
         XCTAssertTrue(app.staticTexts["Total count: 8"].waitForExistence(timeout: 5))

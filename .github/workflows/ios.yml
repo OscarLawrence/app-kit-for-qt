@@ -214,6 +214,7 @@ jobs:
                   for attachment in test.get("attachments", []):
                       name = (attachment.get("suggestedHumanReadableName")
                               or attachment.get("name") or "attachment")
+                      name = name.split("_0_")[0]
                       safe = "".join(ch if ch.isalnum() or ch in "-_." else "-" for ch in name)
                       source = directory / attachment["exportedFileName"]
                       if source.exists() and source.suffix.lower() in (".png", ".jpg", ".jpeg"):
