@@ -1,12 +1,17 @@
 # Status
 
-**Current checkpoint:** Milestone 9 — local `0.1.0-dev.1` desktop development
-source candidate (2026-12-24). Linux x86-64 passed the Counter baseline,
-fresh offline generation and build, stage and Arch checks for the probe and
-three reference apps, and a Wayland probe launch by desktop ID. Image
-Converter gained keyboard batch browsing and more legible option controls.
-The candidate's macOS arm64 and Windows x86-64 artifact retests await
-approved native runners. See [release notes](RELEASE_NOTES.md) and
+**Current checkpoint:** Milestone 9 — complete `0.1.0-dev.1` desktop
+development source candidate (2026-12-24). Linux x86-64 passed the Counter
+baseline, fresh offline generation and build, stage and Arch checks for the
+probe and three reference apps, and a Wayland probe launch by desktop ID.
+Image Converter gained keyboard batch browsing and more legible option
+controls. The approved private hosted run
+[51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+at `21c9a6f` passed all three jobs for a fresh generated probe, including
+native macOS arm64 bundle/DMG checks and Windows x86-64 stage/ZIP/NSIS
+checks. Only `docs/HANDOFF.md` differs between `21c9a6f` and the candidate
+source checkpoint `5314d0b`; the source archive is unchanged. See
+[release notes](RELEASE_NOTES.md) and
 [Milestone 9 verification](DEVELOPMENT.md#milestone-9-verification).
 
 Milestone 8's `examples/image-converter/` uses the Milestone 4
@@ -16,8 +21,10 @@ plugins, bounded background batches with progress, cancellation and retry,
 atomic non-overwriting outputs, and display-free `formats`/`convert --json`
 commands. Milestone 5.1's
 [fourth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
-at `0e8fa42` remains the hosted verification for the generated packaging probe;
-there has been no hosted run for Focus, Markdown or Image Converter.
+at `0e8fa42` remains the historical hosted verification; Milestone 9's
+[fifth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+at `21c9a6f` passed the same matrix for the current candidate. There has
+been no hosted run for Focus, Markdown or Image Converter.
 
 The [standalone Go CLI](decisions/0006-standalone-go-cli.md) is the agreed
 direction for Milestone 15. Focus and Markdown used the existing Python generator.
@@ -87,6 +94,18 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
   build, per-user install with shortcut/registration checks, installed-payload
   capture and complete silent uninstall. Inspected all seven captures. See the
   [fourth run evidence](DEVELOPMENT.md#fourth-hosted-run-and-windows-verification).
+- Milestone 9: local `0.1.0-dev.1` source candidate verified on Linux x86-64,
+  then the approved [fifth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+  at `21c9a6f` passed Linux x86-64, macOS arm64 and Windows x86-64 for a fresh
+  generated probe with the same toolkit, generator and workflow as candidate
+  `5314d0b` (only `docs/HANDOFF.md` differs). Re-ran the local Counter
+  baseline (3/3, 16 Qt Test passes, zero skips), scaffold 4/4 on Python 3.15.3
+  and 3.14.10, and snapshot verification (18 files). The hosted jobs passed
+  scaffold 4/4, Release build, CTest 2/2 (6 Qt Test passes each, zero skips),
+  QML lint, Linux stage/Arch checks, macOS bundle/DMG checks with the SDK
+  hidden, and Windows stage/ZIP/NSIS install/launch/uninstall checks. Inspected
+  all seven 520×360 captures. See
+  [Milestone 9 verification](DEVELOPMENT.md#milestone-9-verification).
 
 ## Verification limits and follow-up
 
@@ -97,7 +116,8 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
   need verification. The long-text/RTL test used a Qt translator fixture.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
 - Hosted verification is complete on Linux x86-64, macOS arm64 and Windows
-  x86-64 with the pinned `0.1.0-git.7530b84` snapshot. The Windows launch
+  x86-64 with the pinned `0.1.0-git.7530b84` snapshot, including run
+  `51631512068` for the `0.1.0-dev.1` candidate source. The Windows launch
   environment clears SDK variables and uses deployed app-local DLLs, but the
   provisioned SDK directory remained on the runner; macOS also moves the SDK
   directory. The package smoke checks use capture mode and clean process

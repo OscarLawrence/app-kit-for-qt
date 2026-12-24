@@ -1,7 +1,11 @@
 # ADR 0010: Versioned desktop development source candidate
 
-**Status:** Accepted for local verification in Milestone 9. Native hosted
-retests and publishing require separate approval.
+**Status:** Accepted and verified in Milestone 9. Linux checks passed locally
+and the approved private hosted run `51631512068` passed the generated probe
+matrix on Linux, macOS arm64 and Windows x86-64 at `21c9a6f` (only
+`docs/HANDOFF.md` differs from source checkpoint `5314d0b`). Publishing and
+signing still require separate approval; the `0.1.0-dev.1` archive remains
+immutable.
 
 **Decision:** Use an immutable Git source archive named `0.1.0-dev.1`, with
 its full commit and SHA-256 recorded separately. Keep the existing generator

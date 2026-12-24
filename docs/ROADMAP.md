@@ -122,17 +122,25 @@ compact and stage captures. See
 [verification](DEVELOPMENT.md#milestone-8-verification) and
 [ADR 0009](decisions/0009-image-converter-batch-conversion.md).
 
-## 9. Desktop stabilization and development release — local checkpoint; native retest pending
+## 9. Desktop stabilization and development release — complete
 
 - Review generated and reference applications for accessibility, clean entry points, performance, data and settings compatibility, and duplication/API complexity. Verify a fresh independent project from the release payload and retest all claimed platforms/artifact types.
 - Audit attribution, bundled SDK/plugins and redistribution terms; verify docs and artifact provenance. Record known limitations, define compatibility boundaries and prepare release notes/versioned sources. Publish or sign only with user authorization and verified credentials/processes.
 
 The [0.1.0-dev.1 source candidate](RELEASE_NOTES.md) has Linux verification
 for stages and Arch packages, a fresh offline-generated project and a
-native Wayland launch. The [M9 audit](UPSTREAM_SOURCES.md#development-artifact-audit)
-records attribution and gaps for binary redistribution. The current native
-macOS and Windows artifact retest needs approval for a private hosted run
-or access to local native runners. See [M9 verification](DEVELOPMENT.md#milestone-9-verification).
+native Wayland launch. The approved private hosted run
+[51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+at `21c9a6f` passed Linux x86-64, macOS arm64 and Windows x86-64 for a fresh
+generated probe with the candidate's toolkit, generator and workflow (only
+`docs/HANDOFF.md` differs from source checkpoint `5314d0b`); this covered
+native macOS bundle/DMG and Windows stage/ZIP/NSIS checks. The
+[M9 audit](UPSTREAM_SOURCES.md#development-artifact-audit) records attribution
+and outstanding gaps for public binary redistribution. Focus, Markdown and
+Image Converter remain verified on Linux x86-64 only. No signing or
+publication took place. See
+[M9 verification](DEVELOPMENT.md#milestone-9-verification). Milestone 10 may
+start in a fresh session.
 
 ## 10. Android builds and packaging — planned
 

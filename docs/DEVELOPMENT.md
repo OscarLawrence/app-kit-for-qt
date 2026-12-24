@@ -106,6 +106,64 @@ The final builds and lint had no compiler or QML diagnostics. See
 `out/m9/{baseline.log,scaffold.log,probe/isolated.log,probe/arch.log}`,
 the app `retest*.log` and `arch*.log`, and `entry-points/`.
 
+### Final hosted native retest (run 51631512068)
+
+Resumed on clean `main` at `21c9a6f` after the user approved the remaining
+Milestone 9 actions. Compared with source candidate `5314d0b`, only
+`docs/HANDOFF.md` differs; the generator, toolkit snapshot, workflow and
+reference app sources are identical. The source archive remains unchanged
+at `5314d0b90ae04f63a37b197b7a2500afb9b7b821`; `sha256sum -c` still passed
+(`817476e0fe1aee6e59afca256153992dfa1e5f0d2713fffa5df42db762d6789a`).
+
+Before editing, reran the Counter baseline into
+`out/m9/final-baseline/{captures,stage}`: fresh `dev-make`, build, CTest
+3/3 (`counter.state` 4, `counter.window` 5, `kit.toolkit` 7 Qt Test passes;
+16 total, zero skips), `all_qmllint`, install and `desktop-file-validate`
+passed. Scaffold passed 4/4 on Python 3.15.3 and 3.14.10, and
+`verify-snapshot` verified all 18 files at `0.1.0-git.7530b84`. Logs:
+`out/m9/final-baseline/{baseline,scaffold}.log`.
+
+Rechecked `origin` (`https://github.com/OscarLawrence/app-kit.git`),
+`gh repo view OscarLawrence/app-kit` (`PRIVATE`, `ADMIN`) and
+`gh api repos/OscarLawrence/app-kit/actions/permissions` (`enabled: true`,
+`allowed_actions: all`) before pushing `21c9a6f` (`0e8fa42..21c9a6f`) to the
+private repository. GitHub Actions
+[run 51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+completed with three successes. The workflow generated a `packaging-probe`
+from the same pinned snapshot on each runner. Logs, the run JSON, per-job
+logs and downloaded artifacts are under `out/hosted/51631512068/`
+(`run.log`, `run.json`, `jobs.txt`, per-job `*.log` and `*.clean.log`,
+`artifacts/`); downloaded artifact hashes and the Windows ZIP listing are in
+`out/m9/final-hosted/evidence.txt`.
+
+| Job and runner image | Toolchain | Result |
+|---|---|---|
+| Linux x86-64, `ubuntu-24.04` image `20261129.29.1`, Arch `base-devel` container | GCC 16.2.1, CMake 4.5.2, Ninja 1.13.2, Qt 6.12.1 (`qt6-base 6.12.1-2`, `qt6-declarative 6.12.1-1`, `qt6-svg 6.12.1-1`) | Scaffold 4/4. Release build, CTest 2/2 (`starter.state` and `starter.window`, 3 Qt Test passes each, zero skips), QML lint, stage desktop validation and 520×360 stage capture passed. Arch source SHA-256 validation passed, `makepkg check()` passed 2/2 with no skips, archive extraction and extracted-package startup/capture passed. |
+| macOS arm64, `macos-15` image `20261215.0602.1`, macOS 15.8.3 (24H241) | Apple Clang 17.0.0, CMake 4.5.1, Ninja 1.13.2, Qt 6.12.1 from pinned aqt `3.3.1.dev79` with `qttasktree` | Scaffold 4/4. Configure found Qt TaskTree and built. CTest 2/2 (3 passes each, zero skips). QML lint, install, `plutil -lint` and `otool -L` (only `@loader_path`, `/usr/lib/` and `/System/Library/` dependencies) and clean Cocoa stage-bundle capture passed. CPack made `packaging-probe-0.1.0-macOS-arm64.dmg` (37,096,747 bytes). After moving `out/qt` to `out/qt-hidden`, stage capture was repeated; the DMG mounted read-only (`disk5`), plist and dependency checks passed, the mounted app rendered a capture, and `hdiutil detach` reported `disk5 ejected`. |
+| Windows x86-64, `windows-2022` image `20261213.394.1`, Windows Server 2022 `10.0.20348` | MSVC 19.44.35230.0 (toolset 14.44.35207), CMake 3.31.6, Ninja 1.13.2, Qt 6.12.1 `win64_msvc2022_64` from pinned aqt `3.3.1.dev79` with `qttasktree`, NSIS v3.10 | Scaffold 4/4. Qt provisioning, configure and all 91 build steps passed. CTest 2/2: `starter.state` passed (3 passes) and `starter.window` passed (3 passes, zero skips) with `QT_QPA_FONTDIR` and no font warning. QML lint, install and stage capture passed; the stage check verified app-local `Qt6Core.dll`, `Qt6Qml.dll`, `Qt6Svg.dll` and `vcruntime140.dll` and app/vendor notices. CPack made `packaging-probe-0.1.0-win64.zip` (38,167,731 bytes); the extracted ZIP rendered a capture. NSIS built `packaging-probe-0.1.0-win64-setup.exe` (26,309,183 bytes). The per-user check installed silently under `%LOCALAPPDATA%\Programs\org.example.Packaging_Probe`, verified the Start Menu shortcut and uninstall registry entry, rendered a capture from the installed payload, then ran the silent uninstaller and confirmed removal of the payload directory, shortcut and uninstall key. Smoke runs cleared the launch `PATH` to `System32`, kept only `SYSTEMROOT`, `WINDIR`, `LOCALAPPDATA`, `APPDATA` and `USERPROFILE`, and used the deployed app-local Qt and MSVC DLLs; the provisioned SDK directory still existed at `D:/a/app-kit/app-kit/out/qt` on the runner. |
+
+Warnings and diagnostics: Linux logged the optional Vulkan header misses
+(twice per configure), the container `journal-nocow.conf` `/etc/` tmpfiles
+notice and Node 20/24 action annotations; it reported no compiler or QML
+diagnostics. macOS logged the allowed one-time offscreen font-alias warning
+(`Populating font family aliases took 88 ms. Replace uses of missing font
+family "Sans Serif"...`), the Node action deprecation annotations and a
+macOS arm64 capacity queue notice; configure reported no TaskTree or
+CMP0156 warnings. Windows logged the optional Vulkan header misses,
+windeployqt's skipped `qopensslbackend.dll` and system `icuuc.dll` notices,
+Git LF-to-CRLF notices from staging the generated repo, and Node
+deprecations. No Linux, macOS or Windows compiler/QML/package failures
+appeared.
+
+Downloaded artifacts: `linux-x86_64` (`stage.png`, `arch.png`,
+`packaging-probe-0.1.0-1-x86_64.pkg.tar.zst`, 129,005 bytes),
+`macos-arm64` (`stage.png`, `dmg.png`, DMG 37,096,747 bytes) and
+`windows-x86_64` (`stage.png`, `zip.png`, `installer.png`, ZIP 38,167,731
+bytes, setup EXE 26,309,183 bytes). Inspected all seven 520×360 captures
+(Linux stage/arch, macOS stage/DMG, Windows stage/ZIP/installer); each showed
+the mark, `Packaging Probe`, `Inactive` and the Toggle control. The Linux,
+macOS and Windows captures within each job had identical SHA-256 digests.
+
 ### Stabilization review and limits
 
 The starter and Counter rely on stock controls with visible keyboard focus.
@@ -119,14 +177,16 @@ does the final render on the GUI thread. The two file-oriented tools keep
 headless commands separate from GUI initialization and run file saves or
 conversions in workers. No extra shared launcher or controls API was needed.
 
-The [historical matrix](#fourth-hosted-run-and-windows-verification) covered
-macOS arm64 and Windows x86-64. The generator, workflow and pinned snapshot
-matched those inputs. The candidate's native macOS bundle/DMG and Windows
-stage/ZIP/NSIS checks were not rerun here. Application-specific native
-limits from the earlier milestones remain. Reviewed [runtime inventory and
-redistribution gaps](UPSTREAM_SOURCES.md#development-artifact-audit).
-No system packages or user configuration changed, and no push, signing or
-publication took place.
+The [historical matrix](#fourth-hosted-run-and-windows-verification) and
+the [final hosted retest](#final-hosted-native-retest-run-51631512068)
+covered macOS arm64 and Windows x86-64 for the generated probe. They used
+the generator, workflow and pinned snapshot of the candidate. Focus,
+Markdown and Image Converter remain verified on Linux x86-64 only; their
+application-specific native limits from the earlier milestones remain.
+Reviewed [runtime inventory and redistribution gaps](UPSTREAM_SOURCES.md#development-artifact-audit).
+No signing or publication took place. The private repository push of
+`21c9a6f` was the only remote action, for the approved hosted run; no system
+packages or user configuration changed.
 
 ## Milestone 8 verification
 

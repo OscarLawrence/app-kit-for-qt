@@ -24,13 +24,19 @@ compiler and CMake versions have not been retested.
 
 | Target | Evidence for this candidate |
 |---|---|
-| Linux x86-64 / Arch-family, system Qt 6.12.1 | Counter stage; fresh generated probe and all three standalone references through build, tests, QML lint, stage and Arch package extraction/startup. Probe also launched by desktop ID on isolated Wayland. |
-| macOS arm64 | Bundle and DMG recipe. A previous generated probe passed on a native runner with the same toolkit, generator and workflow; this candidate has no fresh native run. |
-| Windows x86-64 | Stage, ZIP and per-user NSIS recipe. A previous generated probe passed install/launch/uninstall on a native runner with the same toolkit, generator and workflow; this candidate has no fresh native run. |
+| Linux x86-64 / Arch-family, system Qt 6.12.1 | Counter stage; fresh generated probe and all three standalone references through build, tests, QML lint, stage and Arch package extraction/startup. Probe also launched by desktop ID on isolated Wayland. Fresh candidate probe also passed hosted run `51631512068`. |
+| macOS arm64 | Fresh generated-probe hosted run [51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068) at `21c9a6f` (only `docs/HANDOFF.md` differs from source checkpoint `5314d0b`) passed build, CTest 2/2, QML lint, bundle plist/dependency checks, Cocoa capture with the SDK path hidden, unsigned DMG creation, read-only mount, launch from the mount and detach. |
+| Windows x86-64 | Fresh generated-probe hosted run [51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068) at `21c9a6f` passed build, CTest 2/2, QML lint, stage capture with app-local DLL checks, ZIP extraction/capture, NSIS installer build, per-user install with shortcut/registration checks, installed-payload capture and silent uninstall. |
 
-No candidate claim for other architectures, mobile, XCB, clean-machine upgrade,
-or screen-reader interoperability. The references' platform-specific limits
-are in [Platform support](PLATFORM_SUPPORT.md) and [verification](DEVELOPMENT.md#milestone-9-verification).
+The source archive command below records `5314d0b` for this candidate; the
+hosted run at `21c9a6f` differs only in `docs/HANDOFF.md`. The immutability
+rule in [ADR 0010](decisions/0010-desktop-development-candidate.md) keeps the
+existing archive unchanged. No candidate claim is made for other
+architectures, mobile, XCB, clean-machine upgrade, or screen-reader
+interoperability. Focus, Markdown and Image Converter were not run on macOS
+or Windows. The references' platform-specific limits are in
+[Platform support](PLATFORM_SUPPORT.md) and
+[verification](DEVELOPMENT.md#milestone-9-verification).
 
 ## Produce the local source archive
 

@@ -44,13 +44,15 @@ assets byte-for-byte; see `templates/application/THIRD_PARTY.md`.
 | Artifact inspected | Runtime and notice findings |
 |---|---|
 | Local Arch and CMake stage | The Arch archive contained the app executable, desktop and icon data, package metadata and app/vendor notices and manifest. `ldd` resolved system Qt 6.12.1 rather than bundled libraries. The host's Qt Base, Declarative, SVG and Image Formats packages were all `6.12.1-1`; package-level license labels do not establish terms for every compiled component. |
-| Archived macOS DMG, hosted run `51607477567` | DMG identified on Linux; the earlier native `otool -L` output names Qt Core, Gui, Network, OpenGL, Qml, Quick, QuickControls2 and Svg 6.12.1 in app-local frameworks plus system libraries. Deployment logs identify QML plugin dylibs for Quick, Models, WorkerScript, Basic, Templates, Layouts and Shapes, among others. This is a partial inventory from native logs; a full mounted bundle/plugin inventory and nested notices were not verified in M9. |
-| Archived Windows ZIP and NSIS setup, same run | ZIP contains Qt Core/Gui/Network/OpenGL/QML/Quick/Controls/Layouts/Svg and supporting DLLs, QML imports, `qwindows.dll`, GIF/ICO/JPEG/SVG image plugins, network/TLS and QML tooling plugins. Also present: `msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`, `d3dcompiler_47.dll`, `dxcompiler.dll`, `dxil.dll`, and `opengl32sw.dll`. App/vendor notices were present; no complete runtime notice set was identified. The recipe feeds the same stage to CPack and NSIS, but the installer payload was not independently enumerated or run in M9. |
+| Archived macOS DMG, hosted runs `51607477567` and `51631512068` | DMGs identified on Linux; native `otool -L` output from both runs names Qt Core, Gui, Network, OpenGL, Qml, Quick, QuickControls2 and Svg 6.12.1 in app-local frameworks plus system libraries. Deployment logs identify QML plugin dylibs for Quick, Models, WorkerScript, Basic, Templates, Layouts and Shapes, among others. This is a partial inventory from native logs; a full mounted bundle/plugin inventory and nested notices were not verified in M9. The candidate run `51631512068` produced a 37,096,747-byte DMG; its mounted app passed the same plist, dependency and capture checks. |
+| Archived Windows ZIP and NSIS setup, both runs | The candidate run `51631512068` ZIP contains the same runtime family: Qt Core/Gui/Network/OpenGL/QML/Quick/Controls/Layouts/Svg and supporting DLLs, QML imports, `qwindows.dll`, GIF/ICO/JPEG/SVG image plugins, network/TLS and QML tooling plugins. Also present: `msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`, `d3dcompiler_47.dll`, `dxcompiler.dll`, `dxil.dll`, and `opengl32sw.dll`. App/vendor notices were present; no complete runtime notice set was identified. The recipe feeds the same stage to CPack and NSIS, and the per-user install/launch/uninstall check passed in both runs, but the installer payload was not independently enumerated in M9. |
 
 The Windows ZIP listing and historical artifact digests are recorded in
-`out/m9/historical-inventory.log`. These digests identify the retained local
-copies from the private hosted run; they are not signatures or candidate
-package digests.
+`out/m9/historical-inventory.log`; the candidate run `51631512068` artifact hashes
+and ZIP listing are recorded in `out/m9/final-hosted/evidence.txt`. These
+digests identify retained local copies from the private hosted runs; they are
+not signatures or source-candidate package digests (the source candidate
+carries no binaries).
 
 For any public binaries, inventory and hash the exact final payload and map
 shipped modules, plugins and indirect/static inclusions to the chosen SDK

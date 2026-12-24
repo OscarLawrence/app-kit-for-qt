@@ -6,14 +6,17 @@ repository CI generates a probe from the pinned toolkit snapshot. In a
 generated repository the same workflow builds that app directly.
 
 For the [0.1.0-dev.1 source candidate](RELEASE_NOTES.md), current verification
-is Linux x86-64 with Qt 6.12.1. The macOS and Windows rows below describe the
-earlier hosted probe, not a candidate or reference-app retest.
+is Linux x86-64 with Qt 6.12.1 locally, plus the fresh generated-probe hosted
+run [51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+at `21c9a6f` on Linux x86-64, macOS arm64 and Windows x86-64. The reference
+apps remain unverified on macOS and Windows; the historical fourth run
+remains additional probe evidence.
 
 | Target | CI image and distribution | Verification |
 |---|---|---|
-| Linux x86-64 | Arch Linux `base-devel` container on `ubuntu-24.04`, rolling system Qt, GNU toolchain; staged desktop entry and Arch package | Hosted build, CTest, lint, stage and extracted package capture passed with Qt 6.12.1. Native Wayland launch by desktop ID passed locally on Omarchy. |
-| macOS arm64 | `macos-15`, Apple Clang and Qt 6.12.1 `clang_64`; deployed `.app` and unsigned DMG | Hosted build, CTest 2/2, lint, stage bundle startup and mounted-DMG launch/detach passed with the SDK path hidden. Native desktop interaction remains unverified. |
-| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | Hosted build, CTest 2/2 including `starter.window` with `QT_QPA_FONTDIR`, QML lint, stage and ZIP startup, and per-user install/launch/uninstall passed without developer SDK paths in the launch environment. |
+| Linux x86-64 | Arch Linux `base-devel` container on `ubuntu-24.04`, rolling system Qt, GNU toolchain; staged desktop entry and Arch package | Hosted build, CTest, lint, stage and extracted package capture passed with Qt 6.12.1 in runs `51607477567` and `51631512068`. Native Wayland launch by desktop ID passed locally on Omarchy. |
+| macOS arm64 | `macos-15`, Apple Clang and Qt 6.12.1 `clang_64`; deployed `.app` and unsigned DMG | Fresh candidate probe run `51631512068` passed build, CTest 2/2, lint, stage bundle startup and mounted-DMG launch/detach with the SDK path hidden. Native desktop interaction remains unverified. |
+| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | Fresh candidate probe run `51631512068` passed build, CTest 2/2 including `starter.window` with `QT_QPA_FONTDIR`, QML lint, stage and ZIP startup, and per-user install/launch/uninstall with app-local DLLs and a cleared launch environment. |
 | macOS x86-64 | `macos-15-intel` is advertised; needs a dedicated native build and compatible SDK | Unverified and outside the current matrix. |
 | Linux arm64, Windows arm64 | Native toolchain and compatible Qt/runtime when infrastructure is available | Secondary, unverified. |
 | Android | Qt Android kit, APK and AAB planned | Architecture assessment only. No build, install or device run. |
@@ -45,8 +48,8 @@ The repository is private; `gh repo view` reports `ADMIN`, and
 `enabled: true` and `allowed_actions: all`. GitHub lists `ubuntu-24.04`,
 `macos-15` (arm64) and `windows-2022` as
 [standard runners for private repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories).
-The owner confirmed expected included compute and approved four private
-matrix runs. `origin` tracks `OscarLawrence/app-kit`. The
+The owner confirmed expected included compute and approved private matrix
+runs. `origin` tracks `OscarLawrence/app-kit`. The
 [fourth run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
 at `0e8fa42` passed every job: Linux build/tests/lint/stage/Arch checks and
 startup, macOS build/tests/lint/bundle startup and mounted-DMG launch/detach
@@ -54,6 +57,10 @@ with the SDK path hidden, and Windows build/tests/lint/stage/ZIP startup plus
 per-user install/launch/uninstall with app-local DLLs and a cleared launch
 environment. See the
 [fourth run evidence](DEVELOPMENT.md#fourth-hosted-run-and-windows-verification).
+After approval, the [fifth run](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+at `21c9a6f` passed the same matrix for the current candidate probe (only
+`docs/HANDOFF.md` differs from source checkpoint `5314d0b`); see the
+[fifth run evidence](DEVELOPMENT.md#final-hosted-native-retest-run-51631512068).
 Additional runs need approval. An empty private `Vindao/app-kit` was created
 under the initial authorization before the destination changed; it received
 no push and is outside this verification run.
