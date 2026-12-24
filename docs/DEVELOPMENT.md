@@ -1937,3 +1937,31 @@ cmake --install build --prefix "$probe/staged"
 ```
 
 Results: upstream scaffold generated 20 files, built successfully using Make, and CTest passed twice (1/1; verbose run reported 14 Qt Test passes including setup and cleanup, zero failures or skips). Verbose output included a `qtengine.configwatcher` missing-config warning from the isolated home. Upstream `qmllint` returned success with its documented `QQmlApplication.layoutDirection` warning. Capture produced a 960×680 PNG, inspected directly: the label showed `1 press` and the Count control had black text with no discernible filled background in the offscreen software run. Install staged the binary, desktop entry, SVG icon and license under the temporary prefix. This probe exercised no real external portal or native desktop window and no other OS. The temporary snapshots, logs and image are not repository inputs.
+
+## Milestone 12.1 verification
+
+Documentation-only milestone, 2026-12-24, Omarchy x86-64, Qt 6.12.1, on
+`main` at `5b5c556` (Milestone 12, in progress). Another session committed
+that revision while this audit was running; the baseline below was repeated
+on it in a separate build directory.
+
+```sh
+cmake -S . -B out/m12.1/build -DCMAKE_BUILD_TYPE=Debug
+cmake --build out/m12.1/build -j"$(nproc)"
+ctest --test-dir out/m12.1/build --output-on-failure --no-tests=error
+cmake --build out/m12.1/build --target all_qmllint
+python3 tests/scaffold_tests.py
+python3 tools/scaffold/native-app-kit verify-snapshot
+```
+
+Build and CTest 4/4 passed, scaffold 4/4 on the default `python3`, and the
+snapshot verified 18 files. The build, test and lint log contained no
+"warning" line. No app code changed in this milestone, so no screenshots,
+staging or package checks were run.
+
+Payload findings came from `ldd`, existing APK and hosted-run listings and
+the Qt SBOMs; see the [audit](QT_LICENSING_AUDIT.md#evidence-used). No
+Android, iOS, macOS or Windows build was run for this milestone. Flutter,
+Avalonia and Slint were evaluated from documentation only. The gnu.org
+license page timed out; license text came from Qt's LGPL page and the locally
+installed GPLv3.

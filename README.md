@@ -84,6 +84,6 @@ or a source checkout. The Python workflow above is the current one.
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Mobile compatibility assessment](docs/MOBILE_COMPATIBILITY.md)
 - [Roadmap](docs/ROADMAP.md), [status](docs/STATUS.md) and [session handoff](docs/HANDOFF.md)
-- [Upstream research and attribution](docs/UPSTREAM_SOURCES.md)
+- [Upstream research and attribution](docs/UPSTREAM_SOURCES.md) and [Qt licensing audit](docs/QT_LICENSING_AUDIT.md)
 
 App Kit's own code is MIT-licensed. Qt and other dependencies have their own licensing terms.

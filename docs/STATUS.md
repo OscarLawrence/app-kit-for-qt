@@ -7,6 +7,13 @@ remain, so it is not complete. Shared mobile QML and services, a
 [ADR 0014](decisions/0014-mobile-platform-services.md) were added. See
 [verification](DEVELOPMENT.md#milestone-12-verification-in-progress).
 
+Milestone 12.1 (licensing and framework evaluation) is complete
+(2026-12-24): [ADR 0015](decisions/0015-framework-licensing.md) is proposed,
+Qt remains the implementation and no migration started. Qt has no
+demonstrated LGPL-compliant path for proprietary iOS distribution; Android
+needs legal review. See
+[verification](DEVELOPMENT.md#milestone-121-verification).
+
 Milestone 10 complete — Counter APK and AAB built
 for ARM64 and x86-64. APK install, QML/SVG, touch, private settings, resume
 and restart passed on the API 36 x86-64 emulator using ANGLE and on the
@@ -16,7 +23,7 @@ emulator. See the [Android workflow](ANDROID.md) and
 
 Milestone 11 is closed as simulator-verified, with device and distribution
 work deferred by [ADR 0013](decisions/0013-ios-device-work-last.md)
-(2026-12-24). Next is Milestone 12. Counter has
+(2026-12-24). Counter has
 an explicit iOS branch with `ios_main.cpp` checked private settings and
 background commit, `Counter` bundle metadata, Xcode presets for the split
 Qt 6.12.1 packages, an iOS icon asset catalog and a hosted macOS workflow.

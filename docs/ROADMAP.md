@@ -205,6 +205,20 @@ Implemented with a [mobile probe](../examples/mobile-probe/) and
 [verification](DEVELOPMENT.md#milestone-12-verification-in-progress).
 Remaining: the hosted iOS Simulator run and the ARM64 phone.
 
+## 12.1. Licensing and framework evaluation — complete
+
+- Audit Qt modules, plugins and dependencies, assess LGPL obligations per
+  target, evaluate release automation and alternative frameworks, and record
+  a recommendation. No migration, purchase or removal.
+
+See [ADR 0015](decisions/0015-framework-licensing.md) (proposed) and the
+[Qt licensing audit](QT_LICENSING_AUDIT.md). Legal questions remain open.
+
+## 12.2. Focus framework comparison — proposed
+
+- Build the isolated [Flutter Focus comparison](FOCUS_COMPARISON.md) and
+  report against its gates and measures. Starts only when the owner asks.
+
 ## 13. Mobile validation of reference apps — planned
 
 - After M12, run the packaged Focus, Markdown and Image Converter workflows
