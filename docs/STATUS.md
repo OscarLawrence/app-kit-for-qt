@@ -16,7 +16,7 @@ device work remains deferred. Shared mobile QML and services, a
 [verification](DEVELOPMENT.md#milestone-12-verification).
 
 Milestone 12.1 (licensing and framework evaluation) is complete
-(2026-12-24): [ADR 0015](decisions/0015-framework-licensing.md) is proposed,
+(2026-12-24): [ADR 0015](decisions/0015-framework-licensing.md) was proposed then,
 Qt remains the implementation and no migration started. Qt has no
 demonstrated LGPL-compliant path for proprietary iOS distribution; Android
 needs legal review. See
