@@ -1,5 +1,7 @@
 name: iOS simulator and device build check
 on:
+  push:
+    branches: [m11]
   workflow_dispatch:
 
 permissions:
@@ -8,6 +10,8 @@ permissions:
 env:
   PYTHONUTF8: '1'
   QT_SDK_VERSION: '6.12.1'
+  XCODEGEN_VERSION: '2.49.1'
+  XCODEGEN_SHA256: '85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b'
 
 jobs:
   ios-simulator:
@@ -45,6 +49,21 @@ jobs:
           plutil -p "$app/Info.plist" | tee out/ios-info.plist.txt
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = "Counter"
+          python3 - "$app/Info.plist" <<'PY'
+          import plistlib, sys
+          with open(sys.argv[1], "rb") as handle:
+              data = plistlib.load(handle)
+          locales = data.get("CFBundleLocalizations", [])
+          print("CFBundleLocalizations:", locales)
+          assert "de" in locales and "ar" in locales, locales
+          assert data.get("CFBundleDevelopmentRegion") == "en", data.get("CFBundleDevelopmentRegion")
+          PY
+          test "$(plutil -extract CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
+          test -s "$app/Assets.car"
+          ls -la "$app" | tee out/ios-app-contents.txt
+          if xcrun --find assetutil >/dev/null 2>&1; then
+            xcrun assetutil --info "$app/Assets.car" | tee out/ios-icon-assets.txt
+          fi
           binary="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
           lipo -archs "$binary" | tee out/ios-simulator-arch.txt
           test "$(cat out/ios-simulator-arch.txt)" = "arm64"
@@ -62,6 +81,7 @@ jobs:
           raise SystemExit("no available iPhone simulator")
           PY
           )
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
           wait_for_app() {
             for _ in $(seq 1 30); do
               if xcrun simctl spawn "$udid" launchctl list | grep -q 'dev.nativeappkit.Counter'; then
@@ -75,7 +95,9 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$APP_PATH"
           container=$(xcrun simctl get_app_container "$udid" dev.nativeappkit.Counter data)
+          echo "CONTAINER_PATH=$container" >> "$GITHUB_ENV"
           config="$container/Library/Preferences/Native App Kit/counter/counter.ini"
+          echo "CONFIG_PATH=$config" >> "$GITHUB_ENV"
           mkdir -p "$(dirname "$config")"
           printf '[General]\ncount=7\n' > "$config"
           xcrun simctl launch "$udid" dev.nativeappkit.Counter
@@ -101,6 +123,101 @@ jobs:
           sleep 2
           xcrun simctl io "$udid" screenshot out/ios-simulator-dark.png
           xcrun simctl ui "$udid" appearance light
+      - name: Generate the UI test project
+        run: |
+          mkdir -p out/tools out/build/ios-ui
+          curl -fsSL -o out/tools/xcodegen.zip \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  out/tools/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q -o out/tools/xcodegen.zip -d out/tools/xcodegen
+          out/tools/xcodegen/bin/xcodegen --version
+          out/tools/xcodegen/bin/xcodegen generate \
+            --spec "$PWD/examples/counter/tests/ios/project.yml" \
+            --project "$PWD/out/build/ios-ui"
+          ls -la "$PWD/out/build/ios-ui"
+      - name: Run simulator UI tests for tap, background save, RTL, rotation and safe areas
+        run: |
+          udid="$SIMULATOR_UDID"
+          config="$CONFIG_PATH"
+          preferences="$(dirname "$config")/preferences.ini"
+          project="$PWD/out/build/ios-ui/CounterUITests.xcodeproj"
+          derived="$PWD/out/build/ios-ui-derived"
+          wait_for_app() {
+            for _ in $(seq 1 30); do
+              if xcrun simctl spawn "$udid" launchctl list | grep -q 'dev.nativeappkit.Counter'; then
+                return 0
+              fi
+              sleep 1
+            done
+            return 1
+          }
+          run_ui_test() {
+            local name="$1" test="$2"
+            rm -rf "out/uitest-$name.xcresult" "out/uitest-$name-attachments"
+            xcodebuild test \
+              -project "$project" \
+              -scheme CounterUITests \
+              -destination "platform=iOS Simulator,id=$udid" \
+              -derivedDataPath "$derived" \
+              -resultBundlePath "$PWD/out/uitest-$name.xcresult" \
+              -only-testing:"CounterUITests/CounterUITests/$test" \
+              CODE_SIGNING_ALLOWED=NO \
+              | tee "out/ios-uitest-$name.log"
+          }
+
+          printf '[General]\ncount=7\n' > "$config"
+          rm -f "$preferences"
+          run_ui_test tap testTapIncrementAndBackgroundSave
+          cat "$config" | tee out/ios-counter-ini-after-tap.txt
+          grep -qx 'count=8' out/ios-counter-ini-after-tap.txt
+          xcrun simctl launch "$udid" dev.nativeappkit.Counter
+          wait_for_app
+          sleep 2
+          xcrun simctl io "$udid" screenshot out/ios-simulator-resumed-count-8.png
+          xcrun simctl terminate "$udid" dev.nativeappkit.Counter
+          xcrun simctl launch "$udid" dev.nativeappkit.Counter
+          wait_for_app
+          sleep 2
+          xcrun simctl io "$udid" screenshot out/ios-simulator-restart-count-8.png
+          cat "$config" | tee out/ios-counter-ini-restart.txt
+          grep -qx 'count=8' out/ios-counter-ini-restart.txt
+          xcrun simctl terminate "$udid" dev.nativeappkit.Counter
+
+          printf '[General]\ncount=7\n' > "$config"
+          rm -f "$preferences"
+          run_ui_test rtl testSystemLanguageRtl
+
+          printf '[General]\ncount=7\n' > "$config"
+          rm -f "$preferences"
+          run_ui_test rotation testRotationSafeAreaAndKeyboard
+          cat "$config" | tee out/ios-counter-ini-rotation.txt
+          grep -qx 'count=8' out/ios-counter-ini-rotation.txt
+          xcrun simctl terminate "$udid" dev.nativeappkit.Counter || true
+
+          for bundle in out/uitest-*.xcresult; do
+            test -d "$bundle" || continue
+            destination="${bundle%.xcresult}-attachments"
+            xcrun xcresulttool export attachments \
+              --path "$bundle" --output-path "$destination"
+          done
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          for directory in sorted(pathlib.Path("out").glob("uitest-*-attachments")):
+              manifest = directory / "manifest.json"
+              if not manifest.exists():
+                  continue
+              data = json.loads(manifest.read_text())
+              tests = data if isinstance(data, list) else data.get("tests", [])
+              for test in tests:
+                  for attachment in test.get("attachments", []):
+                      name = (attachment.get("suggestedHumanReadableName")
+                              or attachment.get("name") or "attachment")
+                      source = directory / attachment["exportedFileName"]
+                      if source.exists() and source.suffix.lower() in (".png", ".jpg", ".jpeg"):
+                          destination = pathlib.Path("out") / f"ios-{name}.png"
+                          shutil.copyfile(source, destination)
+                          print("Copied", source, "->", destination)
+          PY
           xcrun simctl shutdown "$udid"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -110,6 +227,16 @@ jobs:
           path: |
             out/*.png
             out/ios-*.txt
+            out/ios-*.log
+            out/uitest-*-attachments/**
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ios-uitest-results
+          if-no-files-found: warn
+          path: |
+            out/uitest-*.xcresult
+            out/ios-uitest-*.log
 
   ios-device-build:
     runs-on: macos-15
@@ -146,6 +273,21 @@ jobs:
           plutil -p "$app/Info.plist" | tee out/ios-device-info.plist.txt
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = "Counter"
+          python3 - "$app/Info.plist" <<'PY'
+          import plistlib, sys
+          with open(sys.argv[1], "rb") as handle:
+              data = plistlib.load(handle)
+          locales = data.get("CFBundleLocalizations", [])
+          print("CFBundleLocalizations:", locales)
+          assert "de" in locales and "ar" in locales, locales
+          assert data.get("CFBundleDevelopmentRegion") == "en", data.get("CFBundleDevelopmentRegion")
+          PY
+          test "$(plutil -extract CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
+          test -s "$app/Assets.car"
+          ls -la "$app" | tee out/ios-device-app-contents.txt
+          if xcrun --find assetutil >/dev/null 2>&1; then
+            xcrun assetutil --info "$app/Assets.car" | tee out/ios-device-icon-assets.txt
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

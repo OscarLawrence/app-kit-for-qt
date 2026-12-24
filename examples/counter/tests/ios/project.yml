@@ -1,0 +1,27 @@
+name: CounterUITests
+options:
+  bundleIdPrefix: dev.nativeappkit
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+targets:
+  CounterUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CounterUITests.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.nativeappkit.CounterUITests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  CounterUITests:
+    build:
+      targets:
+        CounterUITests: [test]
+    test:
+      targets:
+        - CounterUITests

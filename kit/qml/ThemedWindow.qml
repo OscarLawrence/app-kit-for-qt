@@ -23,6 +23,10 @@ ApplicationWindow {
     palette.highlightedText: theme.colors.selectionForeground
     palette.accent: theme.colors.accent
 
+    background: Rectangle {
+        color: window.theme.colors.background
+    }
+
     contentItem.LayoutMirroring.enabled: uiLanguage.rightToLeft
     contentItem.LayoutMirroring.childrenInherit: true
 }

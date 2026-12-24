@@ -26,6 +26,9 @@ if(ANDROID)
     qt_import_plugins(counter INCLUDE Qt6::QSvgPlugin)
 elseif(IOS)
     qt_add_executable(counter ios_main.cpp)
+    set(ios_assets "${CMAKE_CURRENT_SOURCE_DIR}/ios/Assets.xcassets")
+    target_sources(counter PRIVATE "${ios_assets}")
+    set_source_files_properties("${ios_assets}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     set_target_properties(counter PROPERTIES
         OUTPUT_NAME "Counter"
         MACOSX_BUNDLE TRUE
@@ -34,6 +37,7 @@ elseif(IOS)
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
+        XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
     )
     target_link_libraries(counter PRIVATE Qt6::Svg)
     qt_import_plugins(counter INCLUDE Qt6::QSvgPlugin)

@@ -12,7 +12,7 @@ else()
     find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
     set(testing_default ON)
 endif()
-qt_standard_project_setup(REQUIRES 6.8)
+qt_standard_project_setup(REQUIRES 6.8 I18N_TRANSLATED_LANGUAGES de ar)
 
 # No .ui files are used; AUTOUIC would treat ui_language.h as a uic header on Xcode.
 set(CMAKE_AUTOUIC OFF)

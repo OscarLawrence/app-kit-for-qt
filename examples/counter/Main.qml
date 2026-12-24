@@ -8,7 +8,17 @@ ThemedWindow {
 
     required property Counter counter
     readonly property bool mobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
+    readonly property bool ios: Qt.platform.os === "ios"
     readonly property bool captureReady: mark.status === Image.Ready
+
+    // iOS draws edge to edge under the status bar and home indicator; the
+    // window background fills the surface and contentItem keeps safe-area padding.
+    Binding {
+        target: window
+        property: "flags"
+        when: window.ios
+        value: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
+    }
 
     visibility: mobile ? Window.Maximized : Window.Windowed
     minimumWidth: mobile ? 0 : 320
@@ -103,6 +113,7 @@ ThemedWindow {
             Layout.minimumHeight: Math.max(window.mobile ? 48 : 0, window.theme.metrics.controlHeight, implicitHeight)
             focusPolicy: Qt.StrongFocus
             text: qsTr("Count")
+            Accessible.name: qsTr("Count")
             font.pixelSize: window.theme.bodySize
             font.weight: Font.DemiBold
             scale: down ? 0.99 : 1
