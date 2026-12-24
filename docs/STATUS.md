@@ -7,7 +7,9 @@ physical API 34 ARM64 phone. AAB splits installed and launched on the
 emulator. See the [Android workflow](ANDROID.md) and
 [verification](DEVELOPMENT.md#milestone-10-verification).
 
-Milestone 11 is in progress on branch `m11` (2026-12-24). Counter has
+Milestone 11 is closed as simulator-verified, with device and distribution
+work deferred by [ADR 0013](decisions/0013-ios-device-work-last.md)
+(2026-12-24). Next is Milestone 12. Counter has
 an explicit iOS branch with `ios_main.cpp` checked private settings and
 background commit, `Counter` bundle metadata, Xcode presets for the split
 Qt 6.12.1 packages, an iOS icon asset catalog and a hosted macOS workflow.
@@ -149,7 +151,7 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
 
 ## In progress
 
-- Milestone 11 (iOS): implemented on branch `m11`. Approved hosted run
+- Milestone 11 (iOS, device work deferred): implemented. Approved hosted run
   [51657020942](https://github.com/OscarLawrence/app-kit/actions/runs/51657020942)
   at `01baa6b` passed both jobs on `macos-15-arm64` (Xcode 16.4, SDK 18.5,
   iPhone 17 Pro simulator iOS 26.2). `ios-simulator` passed arm64

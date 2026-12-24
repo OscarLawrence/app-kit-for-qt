@@ -161,7 +161,7 @@ installed and launched on the emulator. Both Linux desktop presets and
 the scaffold baseline passed. See
 [commands, warnings and limits](DEVELOPMENT.md#milestone-10-verification).
 
-## 11. iOS builds and packaging — in progress
+## 11. iOS builds and packaging — simulator verified, device work deferred
 
 - After M9, pin compatible Xcode, SDK and Qt for iOS. Use the same probe
   backend and kit. Separate iOS bundle/target metadata from the macOS DMG
@@ -186,19 +186,25 @@ and keyboard behavior for a text input (Counter has no editable field). See
 the [Milestone 11 verification](DEVELOPMENT.md#milestone-11-verification-in-progress)
 and [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
 
+Device and distribution checks are deferred until after Milestone 16; see
+[ADR 0013](decisions/0013-ios-device-work-last.md).
+
 ## 12. Shared adaptive QML and mobile platform services — planned
 
-- After M10 and M11, use real workflows to extract only shared reflow,
+- After M10 and the M11 simulator checks, use real workflows to extract only shared reflow,
   navigation and touch behavior. Verify safe areas, font scaling, rotation,
-  keyboard and RTL on both mobile targets; keep desktop focus and shortcuts.
+  keyboard and RTL on Android and the iOS Simulator; keep desktop focus and
+  shortcuts.
 - Probe Qt first for lifecycle, picker and permissions. Add narrow adapters
   only for confirmed document access and notification gaps. Test resume/kill,
-  grant denial, cancellation and failed output with fakes and on device.
+  grant denial, cancellation and failed output with fakes, on an Android
+  device and in the iOS Simulator.
 
 ## 13. Mobile validation of reference apps — planned
 
 - After M12, run the packaged Focus, Markdown and Image Converter workflows
-  on both mobile targets. Verify Focus resume/restart and notification rules;
+  on Android and the iOS Simulator. Build and test the three apps on hosted
+  macOS and Windows early in this milestone. Verify Focus resume/restart and notification rules;
   Markdown drafts and document import/export; Image Converter source access,
   cancellation and export. Verify no data loss on interruption or permission
   failure, inspect compact/expanded layouts, and record device/OS evidence
@@ -233,6 +239,8 @@ and [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
 
 ## 17. Stable App Kit release — planned
 
+- Before claiming iOS device support, complete the deferred M11 device launch,
+  signed archive and IPA/TestFlight checks.
 - After M16, verify the release snapshot, generator and reference apps on
   every platform and artifact type claimed. Check fresh installation, upgrade,
   removal (where applicable), accessibility and failure behavior on clean
