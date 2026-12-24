@@ -20,65 +20,120 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
-## Milestone 11 checkpoint (in progress)
+## Milestone 11 verification (in progress)
 
 Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,
-GNU Make 4.4.1 and Qt 6.12.1 on local branch `m11`, rebased onto `084fc5b`
-(Milestone 10 handoff). The Android checkpoint is included and its guards
-are preserved. Evidence is under ignored `out/m11/worktree/out/` in the
-isolated worktree; `main` is unchanged by this checkpoint.
+GNU Make 4.4.1 and Qt 6.12.1 on local branch `m11`, based on `084fc5b`
+(Milestone 10 handoff), plus an approved hosted macOS run. The Android
+checkpoint is included and its guards are preserved. Local evidence is under
+ignored `out/m11/worktree/out/`; hosted evidence is under ignored
+`out/hosted/51642485106/` and `out/m11/final-hosted/evidence.txt`.
 
 - iOS source support: root CMake treats `ANDROID` and `IOS` together as
   mobile targets, requires Qt 6.12.1 exactly with Quick, Quick Controls and
   SVG there, defaults `BUILD_TESTING` to off and rejects host tests on
-  mobile targets. `nak_capture` is skipped on both mobile platforms.
-  Counter has an explicit `IOS` branch using `ios_main.cpp`, bundle
-  name/identifier/version and `XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"`
-  properties, and imports the SVG plugin. `ios_main.cpp` restores the count
-  from private INI storage, commits on each change and on leaving the
-  active state, and injects the shared theme and language. `Counter` has an
-  initial-count constructor (negative values clamp to zero); `Main.qml`
-  treats Android and iOS as mobile. Root presets keep `android` and add
-  `ios-simulator` and `ios-device` Xcode presets using `$NAK_IOS_QT/macos`
-  as `QT_HOST_PATH` and the split Qt 6.12.1 iOS packages at
-  `$NAK_IOS_QT/ios_simulator_arm64` and `$NAK_IOS_QT/ios_device`. See
+  mobile targets. `nak_capture` is skipped on both mobile platforms. Counter
+  has an explicit `IOS` branch using `ios_main.cpp`, `OUTPUT_NAME "Counter"`,
+  bundle name/identifier/version and `XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY
+  "1,2"` properties, and imports the SVG plugin. `CMAKE_AUTOUIC` is off
+  because the project has no `.ui` files and Xcode's AUTOUIC treated
+  `kit/qml/ui_language.h` as a generated UI header. `ios_main.cpp` restores
+  the count from private INI storage, commits on each change and on leaving
+  the active state, and injects the shared theme and language. `Counter`
+  has an initial-count constructor (negative values clamp to zero);
+  `Main.qml` treats Android and iOS as mobile. Root presets keep `android`
+  and add `ios-simulator` and `ios-device` Xcode presets using
+  `$NAK_IOS_QT/macos` as `QT_HOST_PATH` and the split Qt 6.12.1 iOS packages
+  at `$NAK_IOS_QT/ios_simulator_arm64` and `$NAK_IOS_QT/ios_device`. See
   [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
-- Host verification after edits and the Android rebase: fresh
-  `dev-make` build, CTest 3/3 (`counter.state` 5 passes including restored
-  count 7 and clamped negative, `counter.window` 5 and `kit.toolkit` 7;
-  17 total, zero skips), QML lint, install and `desktop-file-validate`
-  passed with no compiler or QML diagnostics. Configure reported only the
-  two optional `WrapVulkanHeaders` misses. Logs:
-  `out/logs/m11-final-{configure,build,test,lint,install,desktop}.log`.
-  Inspected `out/captures/m11-final/normal-mouse.png`,
+- Linux host verification on final code `b1a4a0b`: fresh `dev-make` build,
+  CTest 3/3 (`counter.state` 5 passes including restored count 7 and clamped
+  negative, `counter.window` 5 and `kit.toolkit` 7; 17 total, zero skips),
+  QML lint, install and `desktop-file-validate` passed with no compiler or
+  QML diagnostics. Configure reported only the two optional
+  `WrapVulkanHeaders` misses. Logs:
+  `out/logs/m11-final2-{configure,build,test,lint,install,desktop}.log`.
+  No desktop behavior changed (the AUTOUIC and product-name changes
+  affect Xcode/iOS); inspected `out/captures/m11-final2/normal-mouse.png`,
   `compact-keyboard.png` and `compact-rtl-long.png`: the mark, counts,
   focused control, hint and wrapped Arabic text render as before. Scaffold
   passed 4/4 on Python 3.15.3 and 3.14.10; `verify-snapshot` verified all
   18 files at `0.1.0-git.7530b84`. Logs:
-  `out/logs/m11-final-{scaffold,scaffold-314,snapshot}.log`.
-- A pre-rebase baseline on `d6598cc` also passed the same desktop, scaffold
-  and snapshot checks (logs `out/logs/m11-baseline-*.log`).
-- Non-iOS compile smoke for the iOS branch:
+  `out/logs/m11-final2-{scaffold,scaffold-314,snapshot}.log`.
+- Non-iOS compile smoke for the iOS branch on final code:
   `cmake -S . -B out/build/host-ios-smoke -G 'Unix Makefiles' -DIOS=ON -DBUILD_TESTING=OFF`
   and `cmake --build out/build/host-ios-smoke --target counter` compiled
-  `ios_main.cpp` and linked against host Qt. An earlier attempt failed
-  because the mobile target did not link `Qt6::Quick` directly for
+  `ios_main.cpp` and linked `Counter` against host Qt. An earlier attempt
+  failed because the mobile target did not link `Qt6::Quick` directly for
   `QQmlApplicationEngine`; adding the direct link fixed it. This is a
   syntax/compile check, not an iOS build. Logs:
-  `out/logs/m11-final-host-ios-{configure,build}.log`.
-- Qt repository metadata confirmed the Qt 6.12.1 layout: `aqt` macOS
-  desktop `clang_64` extracts to `6.12.1/macos`, iOS architectures are
-  `ios_simulator_arm64` and `ios_device` and extract to
-  `6.12.1/ios_simulator_arm64` and `6.12.1/ios_device`. Qt 6.12 supports
-  Xcode 16 or newer with the iOS 18 SDK or newer.
-  `.github/workflows/ios.yml` is a manual-dispatch macOS workflow for
-  simulator install/launch/background/relaunch captures and an unsigned
-  arm64 device compile check. It has not run; it needs approval.
+  `out/logs/m11-final2-host-ios-{configure,build}.log`.
+- A pre-rebase baseline on `d6598cc` also passed the same desktop, scaffold
+  and snapshot checks (logs `out/logs/m11-baseline-*.log`).
 
-Not verified: any real Xcode iOS configure or build, simulator install and
-launch, QML/SVG rendering, settings persistence, background/resume and cold
-restart, device build and launch, Xcode archive, or signing. The simulator
-and device jobs also have no iOS icon catalog or device provisioning.
+### Hosted iOS verification (run 51642485106)
+
+Approved private run [51642485106](https://github.com/OscarLawrence/app-kit/actions/runs/51642485106)
+at `b1a4a0b2c0c7a3d511e5af7cb22de0fecd779379` (branch `m11`) completed with
+two successes on runner `macos-15-arm64` image `20261215.0602.1`: macOS
+15.8.3 (24H241), Xcode 16.4 (build 16F6) and the iPhoneOS/iPhoneSimulator
+18.5 SDK (22F76). The workflow pinned aqt
+`4c759852b1108cc801d8e24979136b895b5155d4` and installed Qt 6.12.1 macOS
+desktop `clang_64`, `ios_simulator_arm64` and `ios_device` under `out/qt`.
+Logs, run JSON and downloaded artifacts are under `out/hosted/51642485106/`;
+artifact hashes and metadata are in `out/m11/final-hosted/evidence.txt`.
+
+| Job | Result |
+|---|---|
+| `ios-simulator` | Configured with the `ios-simulator` Xcode preset and built `Counter.app` for arm64. Plist checks passed: `dev.nativeappkit.Counter`, display/executable/name `Counter`, short and bundle version `0.1.0`, iPhone and iPad family, minimum iOS 18. Installed on the available iPhone 17 Pro simulator (`364BE462-64FB-4DF8-8207-68405537E436`), seeded `Library/Preferences/Native App Kit/counter/counter.ini` with `count=7`, launched, sent to background by opening Preferences, resumed, terminated and cold-restarted, then captured in dark appearance. Logs and artifacts: `ios-info.plist.txt`, `ios-simulator-arch.txt` (`arm64`), `ios-container-files.txt`, `ios-counter-ini.txt` (`count=7`), and four 1206×2622 PNG captures. |
+| `ios-device-build` | Configured with the `ios-device` preset and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO`, built unsigned `Counter.app`; binary architecture `arm64`; plist platform `iPhoneOS`, bundle id and display name `Counter`, version `0.1.0`, iPhone/iPad family, minimum iOS 18. Artifacts: `ios-device-arch.txt`, `ios-device-info.plist.txt`. No install, signing, archiving or launch. |
+
+Inspected all four captures (`ios-simulator-launch.png`, `resume.png`,
+`restart.png`, `dark.png`): each shows the SVG mark, `Counter` heading,
+`Total count`, count `7`, the `Count` button and no desktop keyboard hint.
+The first three use the light palette; `dark.png` uses the dark tokens.
+Launch and cold-restart captures show count 7 restored from the seeded
+private file; after backgrounding the file still contained `count=7` (the
+seed value, so the readback alone does not prove a new write). Simulator
+tap increment and background commit of a changed count were not exercised.
+Warnings and notes were only libtool
+empty-archive warnings for Qt QML resource libraries, Node 20 action
+annotations and a macOS arm64 capacity notice. No compiler or linker error.
+
+Earlier iOS runs found and fixed three issues:
+
+- [51639596315](https://github.com/OscarLawrence/app-kit/actions/runs/51639596315)
+  at `6bdfb43`: both jobs failed during Qt provisioning. The pinned aqt
+  revision `7e5a5c3d95cf962cfc2f36c86ffa0d2c07f1a0d4` did not know Qt 6.12's
+  split iOS archives and requested
+  `ios/qt6_6121/qt6_6121/Updates.xml`. Pinned the newer aqt revision that
+  supports `ios_simulator_arm64` and `ios_device`.
+- [51640442456](https://github.com/OscarLawrence/app-kit/actions/runs/51640442456)
+  at `10243c9`: both Xcode builds failed in AutoUic because
+  `kit/qml/ui_language.h` looked like a generated UI header; disabled
+  AUTOUIC and widened the nested `.app` search.
+- [51641222756](https://github.com/OscarLawrence/app-kit/actions/runs/51641222756)
+  at `fee9c37`: both jobs passed, but the plist showed display name
+  `counter` and only count 0 persistence. Set the iOS product name to
+  `Counter`, seeded count 7, added background-save, restart and dark checks,
+  and verified the result in run 51642485106.
+
+The `Build, test and package` workflow was also triggered by the pushes to
+`m11` and passed for the generated desktop probe at `6bdfb43` (run
+51639596101), `10243c9` (51640442372), `fee9c37` (51641222647) and
+`b1a4a0b` (51642485146). It covers the generated desktop probe, not the iOS
+Counter. Because GitHub exposes `workflow_dispatch` only for workflows on the
+default branch, verification temporarily added a push trigger for branch
+`m11`; it was removed after the passing run. The workflow is now
+manual-dispatch only and can be dispatched after merge to `main` (or with a
+temporary branch trigger or a local macOS host).
+
+Not verified: simulator touch/tap increment, background commit of a changed
+count, language/RTL switching on iOS, safe areas, rotation, on-screen
+keyboard, real device install and launch,
+approved provisioning, signing, reproducible Xcode archive, IPA/TestFlight
+distribution and an iOS icon asset catalog. The iOS language switch was
+not exercised.
 
 ## Milestone 10 verification
 

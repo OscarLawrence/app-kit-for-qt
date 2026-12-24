@@ -110,7 +110,12 @@ The Android and iOS checkpoints added explicit mobile target handling,
 minimal Counter entry points and private settings persistence; see
 [ADR 0011](decisions/0011-android-counter-build.md) and
 [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md). Android
-runtime checks are in progress and all iOS runs remain unverified.
+runtime checks are in progress. iOS simulator build/install/launch,
+QML/SVG, seeded private settings restore, count 7 readback after
+backgrounding, resume/restart, dark appearance and an unsigned arm64 device
+build passed in hosted run 51642485106; touch increment, background save of
+a changed count, language/RTL, safe areas, device launch, signing and archive
+remain unverified.
 
 Current desktop presets, CPack generators and package smoke commands are
 desktop-specific. Add target-specific inputs to the same application only

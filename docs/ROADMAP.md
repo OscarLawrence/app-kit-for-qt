@@ -167,15 +167,18 @@ build and runtime evidence.
   and confirm a reproducible Xcode archive with the chosen IDs/entitlements.
   Record simulator versus device evidence and any signing/distribution blocker.
 
-The Milestone 11 checkpoint on branch `m11`, rebased onto the Milestone 10
-checkpoint, adds explicit `IOS` handling alongside Android, `ios_main.cpp`
-with checked private settings and background commit, iOS bundle properties,
-Xcode presets for the split Qt 6.12.1 simulator/device packages and a manual
-hosted workflow. Host verification and a desktop regression passed. No
-Xcode build, simulator install/launch, persistence or resume check, device
-build/launch/archive or signing ran; these remain blocked on a macOS/Xcode
-host or an approved hosted run. See the
-[Milestone 11 checkpoint](DEVELOPMENT.md#milestone-11-checkpoint-in-progress)
+The Milestone 11 work on branch `m11` adds explicit `IOS` handling alongside
+Android, `ios_main.cpp` with checked private settings and background commit,
+iOS bundle properties, Xcode presets for the split Qt 6.12.1 packages and a
+hosted macOS workflow. Approved hosted run 51642485106 at `b1a4a0b` passed
+the simulator job (arm64 build, install, QML/SVG, seeded count 7 settings
+restore, INI still `count=7` after backgrounding, resume/restart, dark
+appearance) and the unsigned arm64 device build with plist checks; Linux
+desktop, scaffold and snapshot checks also passed. Not done: simulator tap
+increment and a background save of a changed count, iOS language/RTL, safe
+areas/rotation/keyboard, device launch with approved provisioning, signed
+reproducible archive, IPA/TestFlight and an icon catalog. See the
+[Milestone 11 verification](DEVELOPMENT.md#milestone-11-verification-in-progress)
 and [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md).
 
 ## 12. Shared adaptive QML and mobile platform services — planned

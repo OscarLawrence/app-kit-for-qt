@@ -2,14 +2,20 @@
 
 **Current checkpoint:** Milestone 10 — Android Counter implementation and
 toolchain provisioning on `main` at `084fc5b` — plus Milestone 11 in
-progress on local branch `m11` based on `084fc5b`: iOS source support and
-host verification only (2026-12-24). Counter has an explicit iOS branch, a
-minimal `ios_main.cpp` with checked private settings and background commit,
-iOS bundle metadata, Xcode presets for the split Qt 6.12.1 simulator/device
-packages and a manual hosted workflow. Desktop build/tests/lint and a
-forced-`IOS` host compile smoke passed. No Xcode build, simulator
-install/launch, settings/resume, device build or signing ran. See the
-[iOS checkpoint](DEVELOPMENT.md#milestone-11-checkpoint-in-progress) and
+progress on local branch `m11` based on `084fc5b` (2026-12-24). Counter has
+an explicit iOS branch with `ios_main.cpp` checked private settings and
+background commit, `Counter` bundle metadata, Xcode presets for the split
+Qt 6.12.1 packages and a hosted macOS workflow. Approved run
+[51642485106](https://github.com/OscarLawrence/app-kit/actions/runs/51642485106)
+at `b1a4a0b` passed: iOS Simulator arm64 build, install, cold launch,
+QML/SVG, seeded count 7 private settings restore, count 7 still present after
+backgrounding, resume, restart and dark appearance, plus an unsigned arm64
+device build with plist checks. Linux
+desktop build/tests/lint/install, scaffold and snapshot also passed on the
+final code. Device install/launch with provisioning, a signed reproducible
+Xcode archive and IPA/TestFlight distribution remain unverified and blocked
+on an approved Apple developer setup. See the
+[iOS verification](DEVELOPMENT.md#milestone-11-verification-in-progress) and
 [ADR 0012](decisions/0012-ios-target-and-bundle-metadata.md). See the
 [Android workflow](ANDROID.md) and
 [verification](DEVELOPMENT.md#milestone-10-verification) for the Android
@@ -127,25 +133,40 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
 - Milestone 10 (Android): checkpoint on `main` at `084fc5b`; SDK
   provisioning, cross-build, APK/AAB and emulator/device checks remain. See
   the [Android workflow](ANDROID.md).
-- Milestone 11 (iOS): source support, presets and a manual hosted workflow
-  are prepared on branch `m11`. Host checks passed: desktop CTest 3/3
-  (17 Qt Test passes, zero skips), QML lint, install and desktop-file
-  validation; `verify-snapshot` verified 18 files; scaffold passed 4/4 on
-  Python 3.15.3 and 3.14.10; and a forced-`IOS` host compile built
-  `ios_main.cpp`. Simulator build/install/launch, QML/SVG, private settings
-  persistence, resume/restart, device build/launch, Xcode archive and
-  signing remain unverified and blocked on a macOS/Xcode host or an
-  approved hosted run.
+- Milestone 11 (iOS): implemented on branch `m11`. Approved hosted run
+  51642485106 at `b1a4a0b` passed the iOS Simulator job (iPhone 17 Pro,
+  arm64: install, launch, SVG mark, light/dark appearance, seeded count 7
+  private settings restore, count 7 readback after backgrounding and
+  resume/restart) and the unsigned `iphoneos`
+  arm64 device build with plist checks (`Counter`,
+  `dev.nativeappkit.Counter`, iOS 18 minimum, iPhone/iPad). Linux host
+  checks on final code passed: desktop CTest 3/3 (17 Qt Test passes, zero
+  skips), QML lint, install, desktop-file validation, scaffold 4/4 on
+  Python 3.15.3 and 3.14.10, snapshot 18 files and forced-`IOS` compile.
+  Remaining: simulator touch/tap increment and a changed-count save on
+  background, iOS language/RTL switch, safe areas/rotation/keyboard, device
+  install and launch with approved
+  provisioning, signed reproducible Xcode archive, IPA/TestFlight,
+  icon asset catalog; see
+  [hosted iOS verification](DEVELOPMENT.md#hosted-ios-verification-run-51642485106).
 
 ## Verification limits and follow-up
 
-- iOS has no build, simulator or device evidence. The Linux host has no
-  Xcode, iOS SDK or Qt for iOS packages; Qt repository metadata and aqt
-  architecture names were checked only. The prepared
-  `.github/workflows/ios.yml` needs approval to push and dispatch. Device
-  provisioning, signing and distribution need an approved Apple developer
-  setup. Counter still uses a placeholder iOS icon and has no iOS coverage
-  for translation catalogs, safe areas or shared adaptive navigation.
+- iOS was verified only on an approved hosted macOS simulator and with an
+  unsigned device build (run 51642485106 at `b1a4a0b`). The Linux host has
+  no Xcode, iOS SDK or Qt for iOS packages. Simulator input injection was
+  not used: seeded count 7 proves restore, but the INI still containing
+  `count=7` after backgrounding cannot prove a written change; increment and
+  background commit are covered only by host state/host compile checks
+  (background commit is not directly observed). Tapping Count on the
+  simulator, language/RTL switching, on-screen keyboard, safe areas and
+  rotation were not exercised. Device
+  install and launch, provisioning, signing, reproducible archive,
+  IPA/TestFlight distribution and an iOS icon asset catalog remain
+  unverified; they need an approved Apple developer setup. The temporary
+  `m11` push trigger used to run the hosted workflow was removed; the
+  committed workflow is manual-dispatch only and can be dispatched after
+  merge to `main` (or with a temporary branch trigger).
 
 - Ninja and Qt LinguistTools were absent from the default host toolchain.
   Markdown's package preset used the Ninja binary already extracted under
