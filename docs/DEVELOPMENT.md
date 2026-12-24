@@ -94,6 +94,66 @@ and `gh api users/OscarLawrence/settings/billing/actions` returned HTTP 404
 with a `user` scope diagnostic. No native jobs or artifact checks ran;
 the account's runner allowance is the outstanding pre-push check.
 
+### First private hosted run
+
+The owner confirmed expected included compute and approved one run. After
+rechecking private visibility and Actions policy, pushed local `main` at
+`a6abf34c5a066ed9a102f98628efe680e7388eb6` to the approved private repo.
+GitHub Actions [run 51600536560](https://github.com/OscarLawrence/app-kit/actions/runs/51600536560)
+completed with one success and two failures. The workflow generated a
+Packaging Probe with the same `0.1.0-git.7530b84` snapshot on all runners.
+
+| Job and runner image | Toolchain | Result |
+|---|---|---|
+| Linux x86-64, `ubuntu-24.04` image `20261129.29.1`, Arch `base-devel` container | GCC 16.2.1, CMake 4.5.2, Ninja 1.13.2, Qt 6.12.1 | Release build, CTest 2/2 (six Qt Test passes, no skips), QML lint, stage and clean capture passed. Arch source SHA-256, `makepkg check()` (2/2), archive extraction, desktop entry checks and clean startup with system Qt passed. |
+| macOS arm64, `macos-15` image `20261215.0602.1`, macOS 15.8.3 | Apple Clang 17.0.0, CMake 4.5.1, Ninja 1.13.2, Qt 6.8.3 | Configure passed. Generated `nak_controls_qmltyperegistrations.cpp` failed: `base 'Theme' is marked 'final'`. CTest, lint, stage startup, DMG creation, mount, launch and detach were not reached. |
+| Windows x86-64, `windows-2022` image `20261213.394.1` | MSVC 19.44.35230.0, CMake 3.31.6, Ninja 1.13.2, Qt 6.8.3, NSIS 3.10 | Configure passed. Generated registration failed with MSVC C3246: `cannot inherit from 'nak::Theme' as it has been declared as 'final'`. CTest, lint, stage startup, ZIP startup, and per-user installer launch/removal were not reached. |
+
+Downloaded the log and artifacts:
+
+```sh
+repo=OscarLawrence/app-kit
+run=51600536560
+gh run watch "$run" -R "$repo" --exit-status
+gh run view "$run" -R "$repo" --log >"out/hosted/$run/run.log"
+gh run download "$run" -R "$repo" --dir "out/hosted/$run/artifacts"
+```
+
+`watch` exited 1 for the failed matrix; log and download succeeded. Both
+520×360 Linux captures (`stage.png`, `arch.png`) show the full mark, title,
+Inactive status and Toggle button. Only the Linux artifact was uploaded.
+Linux logged optional Vulkan header misses and container package-provisioning
+diagnostics (`python ... up to date`, uninitialized `/etc/` from tmpfiles).
+macOS logged CMake CMP0156 deprecation warnings. Windows logged optional
+Vulkan header misses and Git LF-to-CRLF notices. GitHub forced pinned Node 20
+actions to run with Node 24 and logged Node deprecations. No QML warnings
+were reported by the successful Linux smoke.
+
+### Prepared SDK change
+
+Qt 6.8.3 attempts to create a wrapper subclass for the default-constructible
+`Theme` despite `QML_UNCREATABLE`. Qt 6.12.1 checks the marker before selecting
+a default constructor. Pinned the non-Linux CI jobs to Qt 6.12.1, matching the
+successful Linux SDK, and checked Qt's repository metadata for the exact
+`clang_64` and `win64_msvc2022_64` package names. The macOS job now moves the
+SDK after CPack deployment and repeats stage startup before the mounted-DMG
+check. The kit source and snapshot are unchanged.
+
+`actionlint` 1.7.11 passed. `python3 tests/scaffold_tests.py -v` and
+`/usr/bin/python3 tests/scaffold_tests.py -v` passed 4/4 each, and
+`python3 tools/scaffold/native-app-kit verify-snapshot` passed all 18 files.
+Installed the skill into `out/hosted/51600536560/template.jow0Um`, generated
+a probe using `make-native-app/bundle/tools/scaffold/native-app-kit`,
+and `cmp` confirmed the emitted workflow matches the root workflow.
+In that probe, `cmake --preset dev-make --fresh`, `cmake --build --preset
+dev-make --parallel 3`, `ctest --preset dev-make -V --output-on-failure
+--no-tests=error`, `cmake --build --preset dev-make --target all_qmllint`,
+`cmake --install out/build/dev-make --prefix out/stage` and
+`python3 packaging/check.py stage out/stage out/stage.png` passed. CTest:
+2/2 (six Qt Test passes, no skips). Two optional Vulkan header misses;
+inspected the 520×360 stage capture. Log: probe `out/local-verify.log`.
+The updated native jobs have not run; approval is needed for another run.
+
 ## Milestone 5 verification
 
 Host: Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1, GNU Make 4.4.1,

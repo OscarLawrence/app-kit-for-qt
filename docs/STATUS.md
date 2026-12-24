@@ -2,9 +2,10 @@
 
 **Current checkpoint:** Milestone 5.1 — Scope Alignment and Cross-Platform
 Verification (2026-12-24). Scope and mobile assessment are complete.
-`OscarLawrence/app-kit` is approved, private and empty. Repository Actions
-is enabled; remaining included compute or an approved budget must be
-confirmed before pushing and triggering the hosted jobs.
+The [first private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51600536560)
+verified Linux x86-64. macOS arm64 and Windows x86-64 stopped at a Qt 6.8.3
+compilation error. A Qt 6.12.1 workflow update is prepared locally for the
+next approved run.
 
 ## Completed
 
@@ -27,18 +28,20 @@ confirmed before pushing and triggering the hosted jobs.
   both Python 3.14 and 3.15, snapshot verification passed, and the installed
   skill emitted a byte-identical workflow that passed `actionlint`. See
   [Milestone 5.1 verification](DEVELOPMENT.md#milestone-51-verification).
+- Hosted Arch Linux passed build, CTest 2/2, QML lint, staged startup,
+  source checksum, package `check()` 2/2 and extracted startup. Both
+  captures were inspected. See the [hosted evidence](DEVELOPMENT.md#first-private-hosted-run).
 
 ## Verification limits and follow-up
 
 - Ninja and Qt LinguistTools were absent. German and Arabic `.ts` files were checked against the QML strings and placeholders; `.qm` builds and actual catalog loading still need verification on a Linguist-enabled Qt kit. The long-text/RTL test used a Qt translator fixture.
 - Configure reported missing optional Vulkan headers. The offscreen RTL test emitted two platform size-hint warnings, and native Qt logged portal app-ID registration warnings. See [Development](DEVELOPMENT.md#milestone-3-verification) for exact commands, warning text and artifact paths.
-- The project has no configured Git remote. `gh` has repository and
-  workflow scopes, but could not read personal Actions billing usage.
-  Hosted Linux x86-64, macOS arm64 and Windows x86-64 remain unverified:
-  no hosted build, CTest, lint, stage/package startup, DMG mount/launch/detach
-  or Windows install/launch/removal ran. The
+- `origin` points to the approved private `OscarLawrence/app-kit`. The first
+  macOS and Windows jobs configured but failed in the generated QML type
+  registration. Neither reached CTest, lint, stage/package startup, DMG
+  mount/launch/detach or Windows install/launch/removal. The
   [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed)
-  covers the exact next steps and required evidence.
+  covers the next run and required evidence.
 - Minimum SDKs, native generator publication on macOS and Windows, other
   architectures, XCB, native pointer input and portal behavior remain
   unverified. Finish hosted verification under Milestone 5.1. Focus and the

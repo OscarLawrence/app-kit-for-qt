@@ -42,20 +42,19 @@ two isolated builds, installed skill check and platform limits.
 - Build/test generated applications and stage distributions on native Linux x86-64, macOS arm64 and Windows x86-64 runners; add macOS Intel where a viable SDK and runner are available. See [platform plan](PLATFORM_SUPPORT.md).
 - Exercise Linux staged desktop registration and Arch PKGBUILD, macOS bundle/unsigned DMG, and Windows deployment/unsigned installer. Test application startup from staged artifacts with no developer Qt paths. Capture toolchain information, warnings and exact results; label infrastructure-blocked or unrun targets as unverified. Document signing/notarization and license prerequisites before release.
 
-Linux x86-64 stage, package and native desktop launch passed locally. The
-three native CI jobs are defined and linted; macOS/Windows execution and
-hosted Linux remain unverified. The private verification destination is now
-approved; account runner allowance remains to be confirmed.
+Linux x86-64 stage and package startup passed locally and in hosted CI;
+native desktop launch passed locally. macOS and Windows ran on their native
+runners but did not complete compilation.
 See [verification](DEVELOPMENT.md#milestone-5-verification).
 
-## 5.1. Scope alignment and cross-platform verification — hosted verification blocked
+## 5.1. Scope alignment and cross-platform verification — Linux passed; macOS and Windows pending
 
 - Adopt App Kit as the project name and record the native desktop/mobile
   scope, compatibility constraints and [pre-release naming plan](decisions/0005-app-kit-scope-and-naming.md).
 - Verify the Counter and generator baseline, review the workflow and package
-  checks, and record actual results. The private `OscarLawrence/app-kit`
-  repository is approved and Actions is enabled. Run all three hosted jobs
-  after confirming its runner allowance. Close the verification
+  checks, and record actual results. The first run on private
+  `OscarLawrence/app-kit` passed the Linux job. Verify the Qt SDK change for
+  the two failed jobs in the next approved run. Close the verification
   gate with evidence for builds, registered tests and clean stage/package
   startup, including DMG mount/launch and Windows install/launch/removal.
 - Record [mobile compatibility risks](MOBILE_COMPATIBILITY.md) without

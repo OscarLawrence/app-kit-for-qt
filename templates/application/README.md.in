@@ -10,7 +10,7 @@ and view with the application's actual behavior.
 
 ## Build and run
 
-Use CMake 3.25+, a C++20 compiler, Qt 6.8+ (Quick, Quick Controls, SVG including
+Use CMake 3.25+, a C++20 compiler, Qt 6.12.1 (Quick, Quick Controls, SVG including
 its image plugin, and Qt Test for tests), and Ninja or GNU Make. Point
 `CMAKE_PREFIX_PATH` at your SDK in an ignored `CMakeUserPresets.json` if Qt is
 not on CMake's default search path. With the SDK installed, configure and build
@@ -51,7 +51,8 @@ macOS or `-platform windows` on Windows when capturing.
 
 The [CI workflow](.github/workflows/build.yml) uses Arch Linux x86-64 on
 `ubuntu-24.04`, macOS arm64 on `macos-15`, and Windows x64 on `windows-2022`.
-The macOS and Windows jobs use Qt 6.8.3. CI outputs are development artifacts.
+The macOS and Windows jobs use Qt 6.12.1. The pinned kit does not compile
+with Qt 6.8.3 on those jobs. CI outputs are development artifacts.
 
 ### Linux x86-64
 

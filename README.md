@@ -6,13 +6,13 @@ The intended targets are **Linux, macOS, Windows, Android and iOS**. The existin
 
 Local-first is the default. Apps can use online APIs, cloud services, authentication, synchronization and collaboration when their workflows need them. Browser targets, React and other web frontend frameworks, WebAssembly deployment, QML-to-HTML or QML-to-React transpilers, custom universal UI languages, game engines and game development toolkits, and marketing websites and landing-page generation are outside App Kit's scope.
 
-The current generator targets desktop. Linux x86-64 packaging has passed locally; hosted Linux, macOS arm64 and Windows x86-64 verification is pending. Android and iOS are planned. See [platform support](docs/PLATFORM_SUPPORT.md) and the [App Kit scope and naming decision](docs/decisions/0005-app-kit-scope-and-naming.md).
+The current generator targets desktop. Linux x86-64 packaging has passed locally and in hosted CI. The first macOS arm64 and Windows x86-64 jobs stopped at a Qt 6.8.3 build error; packaging is unverified on both. Android and iOS are planned. See [platform support](docs/PLATFORM_SUPPORT.md) and the [App Kit scope and naming decision](docs/decisions/0005-app-kit-scope-and-naming.md).
 
 The [Counter](examples/counter/) is the first consumer of the shared toolkit and design system. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The tally resets on launch. Counter follows the system appearance or a supported Omarchy palette in Auto mode; see [configuration](docs/DESIGN_SYSTEM.md#counter-preferences) for overrides.
 
 ## Try Counter
 
-With CMake 3.25+, a C++20 compiler and Qt 6.8+ (Quick, Quick Controls, SVG image support and Qt Test):
+With CMake 3.25+, a C++20 compiler and Qt 6.12.1 (Quick, Quick Controls, SVG image support and Qt Test):
 
 ```sh
 cmake --preset dev

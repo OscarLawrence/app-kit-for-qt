@@ -1,9 +1,9 @@
 # ADR 0004: Native development packaging for generated apps
 
-**Status:** Implemented in Milestone 5; verified locally on Linux x86-64.
-Hosted matrix execution is pending confirmation of the account's runner
-allowance. The approved private repository has Actions enabled. See the
-[Milestone 5.1 run procedure](../PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed).
+**Status:** Implemented in Milestone 5; verified locally and in hosted CI on
+Linux x86-64. macOS and Windows failed to compile against Qt 6.8.3. The next
+matrix run will test Qt 6.12.1 with the same pinned kit. See the
+[Milestone 5.1 run evidence](../DEVELOPMENT.md#first-private-hosted-run).
 
 **Decision:** Ship a single native CI workflow from the kit and copy it into
 generated repositories and the installable skill. Build the generated app

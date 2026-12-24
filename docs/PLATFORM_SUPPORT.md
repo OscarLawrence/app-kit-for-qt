@@ -7,9 +7,9 @@ generated repository the same workflow builds that app directly.
 
 | Target | CI image and distribution | Verification |
 |---|---|---|
-| Linux x86-64 | Arch Linux `base-devel` container on `ubuntu-24.04`, rolling system Qt, GNU toolchain; staged desktop entry and Arch package | Release app (Make and Ninja), tests, CMake stage, `makepkg`, extracted artifact and native Wayland launch by desktop ID passed locally on Omarchy with Qt 6.12.1. Hosted container unverified. |
-| macOS arm64 | `macos-15`, Apple Clang and Qt 6.8.3 `clang_64`; deployed `.app` and unsigned DMG | Workflow and packaging implemented; native build, bundle, mount and launch unrun. |
-| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.8.3 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | NSIS template cross-compiled with a fixture on Linux. Native MSVC build, deployment, ZIP launch and installed launch/removal unrun. |
+| Linux x86-64 | Arch Linux `base-devel` container on `ubuntu-24.04`, rolling system Qt, GNU toolchain; staged desktop entry and Arch package | Hosted build, CTest, lint, stage and extracted package capture passed with Qt 6.12.1. Native Wayland launch by desktop ID passed locally on Omarchy. |
+| macOS arm64 | `macos-15`, Apple Clang and Qt 6.12.1 `clang_64` for the next run; deployed `.app` and unsigned DMG | Native configuration passed with Qt 6.8.3; QML type registration failed to compile. Qt 6.12.1 build, bundle/DMG, mount and launch unverified. |
+| Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64` for the next run; deployed ZIP and unsigned per-user NSIS installer | Native configuration passed with Qt 6.8.3; QML type registration failed to compile. NSIS template cross-compiled on Linux; native ZIP launch and installer launch/removal unverified. |
 | macOS x86-64 | `macos-15-intel` is advertised; needs a dedicated native build and compatible SDK | Unverified and outside the current matrix. |
 | Linux arm64, Windows arm64 | Native toolchain and compatible Qt/runtime when infrastructure is available | Secondary, unverified. |
 | Android | Qt Android kit, APK and AAB planned | Architecture assessment only. No build, install or device run. |
@@ -19,25 +19,25 @@ See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for
 commands, warnings and runner limitations. The workflow asserts the runner
 architecture, logs compiler/Qt versions, uses read-only repository permissions
 and pins actions by commit. The Arch image is rolling; its package build
-records installed versions in `.BUILDINFO`. Qt 6.8.3 on macOS and Windows is
-the current CI input, not a release SDK recommendation.
+records installed versions in `.BUILDINFO`. See the [first hosted run](DEVELOPMENT.md#first-private-hosted-run)
+for the exact compiler, SDK and artifact results.
 
 ## Hosted verification: approval and repository needed
 
 Milestone 5.1 initially found no Git remote or matching repository. The
 user subsequently authorized creating and pushing to `OscarLawrence/app-kit`.
-The repository is private and empty; `gh repo view` reports `ADMIN`, and
+The repository is private; `gh repo view` reports `ADMIN`, and
 `gh api repos/OscarLawrence/app-kit/actions/permissions` reports
 `enabled: true` and `allowed_actions: all`. GitHub lists `ubuntu-24.04`,
 `macos-15` (arm64) and `windows-2022` as
 [standard runners for private repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories).
-The authenticated `gh` credential has `repo` and `workflow` scopes. The
-personal billing usage endpoint returned HTTP 404 with a `user` scope
-diagnostic, so remaining included compute or an approved budget could not
-be confirmed. No remote is configured, no source was pushed, and no hosted
-jobs were submitted. An empty private `Vindao/app-kit` was created under
-the initial authorization before the destination changed; it received no
-push and is outside this verification run.
+The owner confirmed expected included compute and approved one private
+matrix run. `origin` now tracks `OscarLawrence/app-kit`; the
+[first hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51600536560)
+completed with Linux passing and macOS/Windows compilation failures. Obtain
+approval for the next run. An empty private `Vindao/app-kit` was created
+under the initial authorization before the destination changed; it received
+no push and is outside this verification run.
 
 1. Approve an existing private repository and provide its `OWNER/REPO`, or
    authorize creating a private repository such as `OscarLawrence/native-app-kit`
@@ -76,10 +76,9 @@ push and is outside this verification run.
    | macOS arm64 | Verify the stage bundle's plist and dependency paths, render via Cocoa without SDK paths, mount the DMG read-only, repeat the bundle/launch checks from the mount and detach successfully. |
    | Windows x86-64 | Check deployed app-local DLLs and render from stage, extracted ZIP and installed payload without SDK paths. Confirm the per-user shortcut and uninstall registration after install and removal of files, shortcut and registration after uninstall. |
 
-   The workflow clears SDK environment variables but leaves the SDK on disk.
-   For macOS, also inspect bundle load paths and `LC_RPATH` for references to
-   the SDK, or repeat the smoke after temporarily moving the provisioned SDK
-   away on the disposable runner. Record which check was performed.
+    The smoke checks clear SDK environment variables. The updated macOS job
+    also moves the provisioned SDK after CPack deployment and repeats the
+    stage capture and mounted-DMG check with the original SDK path absent.
 
 These are development artifact checks using capture mode and a clean process
 environment. Capture mode uses software rendering; this matrix does not replace
