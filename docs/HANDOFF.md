@@ -1,8 +1,8 @@
 # Handoff: Milestone 10 — Android Counter checkpoint
 
-- **Repository:** `/home/vindao/Work/native-app-kit`, `main`. Implementation
-  and evidence checkpoint `d510e12`; this handoff is the next commit.
-  Milestone 9 ended at `d6598cc`. No push.
+- **Repository:** `/home/vindao/Work/native-app-kit`, `main`. Initial
+  implementation checkpoint `d510e12`; see `git log` for the native-build
+  follow-up. Milestone 9 ended at `d6598cc`. No push.
 - **Android:** The `android` CMake preset pins Qt 6.12.1 host and targets,
   NDK r30 and the API 28 native floor. The [toolchain and workflow](ANDROID.md)
   add JDK 21, API 36 compile/target, Build Tools, Gradle, `adb`, emulator,
@@ -16,14 +16,13 @@
   versions and verified all 18 snapshot files. An isolated Linux build of
   the Android entry point rendered the SVG and restored count 2 after
   `SIGKILL` and relaunch. See [exact commands and warnings](DEVELOPMENT.md#milestone-10-verification).
-- **Android provisioning blocker:** Initial Qt archive downloads timed out;
-  the alternate mirror returned incomplete reads. `adb` 37.0.4 is verified
-  under `out/m10/sdk/`. See `out/m10/` for the resumable downloader scratch
-  scripts, partial archives and logs. Preflight configure stopped before
-  compilation because the Qt ARM64 toolchain file was missing. Do not treat
-  Linux evidence as Android verification.
-- **Remaining:** Finish provisioning and verify checksums, configure and
-  cross-build both ABIs, produce and inventory the APK/AAB, verify cold
+- **Android verification:** Both native payloads built and were staged;
+  Android QML lint passed. The pinned API 36 x86-64 emulator booted with KVM.
+  The Qt, NDK, SDK tools and Gradle transfers are verified. APK generation
+  reached Gradle while the JDK was still missing. See `out/m10/` for logs,
+  isolated SDKs and download scratch scripts.
+- **Remaining:** Finish JDK provisioning and produce and inventory the
+  APK/AAB, verify cold
   launch, SVG, touch, private settings, resume and process restart on the
   x86-64 emulator and ARM64 phone, then validate and locally install AAB
   splits. The user approved a disposable debug key in `out/m10/` for
@@ -43,11 +42,10 @@ docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/DEVELOPMENT.md,
 docs/ANDROID.md, docs/PLATFORM_SUPPORT.md and docs/UPSTREAM_SOURCES.md.
 Check Git status/history and rerun the documented desktop/scaffold baseline.
 
-Continue Milestone 10 only. Finish pinned SDK provisioning under out/m10/
-(initial Qt downloads hit mirror timeouts; partial data and logs are there).
-Cross-build Counter for ARM64 and x86-64, build the APK and AAB, and record
-toolchain, package contents, emulator and ARM64 phone lifecycle/settings
-checks, AAB split install and screenshots. Local debug-key use under out/m10/
+Continue Milestone 10 only. Both native payloads cross-compiled and the API 36
+x86-64 emulator boots. Finish the JDK download under out/m10/, build the APK
+and AAB, and record toolchain, package contents, emulator and ARM64 phone
+lifecycle/settings checks, AAB split install and screenshots. Local debug-key use under out/m10/
 is approved; no production signing, publishing, remote push, system packages
 or user configuration changes. A phone is available for ARM64 verification.
 Fix build/runtime issues, keep desktop presets working, and update status,

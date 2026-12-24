@@ -9,6 +9,8 @@ else()
     set(testing_default ON)
 endif()
 qt_standard_project_setup(REQUIRES 6.8)
+# The Qt Quick project has no .ui files; ui_language.h is a C++ header.
+set(CMAKE_AUTOUIC OFF)
 
 option(BUILD_TESTING "Build the host tests" ${testing_default})
 if(ANDROID AND BUILD_TESTING)

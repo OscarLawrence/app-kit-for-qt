@@ -19,7 +19,7 @@ remains additional probe evidence.
 | Windows x86-64 | `windows-2022`, VS 2022 and Qt 6.12.1 `win64_msvc2022_64`; deployed ZIP and unsigned per-user NSIS installer | Fresh candidate probe run `51631512068` passed build, CTest 2/2 including `starter.window` with `QT_QPA_FONTDIR`, QML lint, stage and ZIP startup, and per-user install/launch/uninstall with app-local DLLs and a cleared launch environment. |
 | macOS x86-64 | `macos-15-intel` is advertised; needs a dedicated native build and compatible SDK | Unverified and outside the current matrix. |
 | Linux arm64, Windows arm64 | Native toolchain and compatible Qt/runtime when infrastructure is available | Secondary, unverified. |
-| Android | [Qt 6.12.1 Android Counter](ANDROID.md), API 28 minimum, API 36 target, ARM64 and x86-64 | Milestone 10 in progress; see [verification](DEVELOPMENT.md#milestone-10-verification). |
+| Android | [Qt 6.12.1 Android Counter](ANDROID.md), API 28 minimum, API 36 target, ARM64 and x86-64 | Both native payloads cross-compiled and staged. API 36 x86-64 emulator boot passed; app packages and target app runs are unverified. |
 | iOS | Qt for iOS and Xcode bundles/archives planned | Architecture assessment only. No build, simulator or device run. |
 
 See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for

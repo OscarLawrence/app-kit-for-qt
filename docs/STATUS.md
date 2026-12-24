@@ -1,7 +1,8 @@
 # Status
 
-**Current checkpoint:** Milestone 10 — Android Counter implementation and
-toolchain provisioning. See the [Android workflow](ANDROID.md) and
+**Current checkpoint:** Milestone 10 — Counter cross-compiled for ARM64 and
+x86-64; the x86-64 API 36 emulator boots. APK/AAB packaging and real app
+verification remain open. See the [Android workflow](ANDROID.md) and
 [verification](DEVELOPMENT.md#milestone-10-verification).
 
 Milestone 9 completed the `0.1.0-dev.1` desktop development source candidate

@@ -82,7 +82,6 @@ and resolves AGP and dependencies from the SDK's Gradle repositories.
 
 ```sh
 cmake --preset android --fresh
-cmake --build --preset android --parallel 3
 cmake --build --preset android --target apk --parallel 3
 cp out/build/android/examples/counter/android-build/counter.apk "$work/packages/counter-unsigned.apk"
 cmake --build --preset android --target aab --parallel 3
@@ -93,6 +92,10 @@ Build the two targets sequentially because they share Qt's Gradle staging
 tree. Copy the AAB into `$work/packages` to keep it across rebuilds and use the
 retained artifacts as `apk` and `aab` below. The Release preset produces
 unsigned packages.
+
+To check the two native payloads without invoking Gradle, build
+`cmake --build --preset android --target counter_prepare_apk_dir --parallel 3`.
+Qt also includes APK generation in the default Android build.
 
 ```sh
 tools="$ANDROID_SDK_ROOT/build-tools/37.0.0"

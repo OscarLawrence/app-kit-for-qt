@@ -99,10 +99,55 @@ With `NAK_ANDROID_QT="$PWD/out/m10/qt/6.12.1"`,
 `cmake --preset android -B out/m10/configure-preflight --fresh` failed
 because `android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake` was still
 missing. CMake also printed the consequent Ninja/compiler diagnostics
-(`out/m10/configure-preflight.log`). No Android cross-build, package
-contents, install, QML/SVG, private settings, resume, restart or AAB splits
-have been verified yet. Keep both ABIs and all API levels unverified until
-the target checks pass.
+(`out/m10/configure-preflight.log`).
+
+### Android native build and emulator boot
+
+The resumable downloads verified the complete Qt archive set against Qt's
+SHA-256 files; `out/m10/extract-qt-verified.py` extracted the archives to
+`out/m10/qt-sdk/6.12.1/` and ran aqt's relocation for the three kits. NDK
+r30, the SDK platform/tools, the emulator, AOSP image and bundletool matched
+the catalog digests in [the toolchain lock](ANDROID.md). The NDK `clang++`
+reported Clang 21.0.0 (r574158c). Verified Gradle 9.5.1 against the SHA-256
+in Qt's wrapper and put the ZIP in the isolated wrapper cache.
+
+```sh
+source out/m10/android-env.sh
+export NAK_ANDROID_QT="$work/qt-sdk/6.12.1"
+cmake --preset android --fresh
+cmake --build --preset android --target counter_prepare_apk_dir --parallel 3
+cmake --build --preset android --target all_qmllint --parallel 3
+```
+
+The first build exposed Qt's AutoUIC interpreting the C++ `ui_language.h`
+as generated from `language.ui`; this Qt Quick project disables AutoUIC.
+The next build exposed the need for the Android entry point to link directly
+to `Qt6::Qml`. Both changes were applied and the desktop `dev` and `dev-make`
+configure/build/CTest 3/3/QML lint retest passed (`desktop-uic-retest.log`).
+Android linked `libcounter_arm64-v8a.so` and `libcounter_x86_64.so`;
+NDK `llvm-readelf -h` verified ELF64 AArch64 and x86-64 shared objects.
+`android-counter-deployment-settings.json` recorded both ABIs, API 28/36/36
+(minimum/target/compile) and Build Tools 37.0.0. The Qt Android platform
+and SVG image plugins were in the native stage for both ABIs. Android QML
+lint passed. Qt's secondary configure reported unused
+`QT_USE_ANDROID_TARGET_BUILD_DIR` on the fresh configure. Logs:
+`out/m10/cross-build{,-r2,-r3}.log`, `native-stage.log`, `android-lint.log`.
+
+The default Android build reached APK creation and failed with
+`JAVA_HOME is set to an invalid directory` while the pinned JDK was still
+downloading. The native stage target exited 0 independently of Gradle.
+APK/AAB outputs, app install, QML/SVG rendering, app-private settings,
+resume, restart and splits on Android are still unverified.
+
+`out/m10/sdk/emulator/emulator -accel-check` reported usable KVM v12.
+`bash out/m10/emulator-smoke.sh` created an isolated AVD against API 36
+revision 2, launched with `-port 5564 -no-window -no-snapshot -no-audio
+-gpu swiftshader -accel on`, and used a private `adb` server on port 5038.
+The guest reached `sys.boot_completed=1`, reported SDK `36` and ABI
+`x86_64`, and shut down cleanly. The emulator logged its metrics opt-out
+notice, non-ext4 Quickboot disablement, missing initial update timestamp,
+and protected range and shutdown Wi-Fi diagnostics (`emulator-boot.log`).
+No app was installed in this boot check.
 
 The user approved a disposable debug key under `out/m10/` for the
 emulator, phone and local AAB split installation. No production signing,
