@@ -49,6 +49,8 @@ ABI-specific platform and image plugins, and the Java activity. The AAB
 base, x86-64, English and density splits were installed and launched
 locally. No production key or public distribution was used.
 
+Current distribution guidance is in [licensing](LICENSING.md).
+
 ## Development artifact audit
 
 The source candidate includes the root MIT license and generated-project MIT

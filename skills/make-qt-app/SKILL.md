@@ -35,6 +35,11 @@ description: Scaffold and build a local-first, compiled C++20 and Qt Quick deskt
    DMG and unsigned Windows ZIP/installer commands and a native CI matrix.
    Record actual platforms and artifacts verified, and review the notices
    before redistribution.
+   New apps are proprietary by default. Ask who holds the copyright and which
+   license the app has (`--copyright-holder`, `--license mit|proprietary`); do
+   not choose for the user. Keep `licensing/licensing.json` and
+   `THIRD_PARTY.md` current, and run `packaging/licenses.py check <stage>
+   --release` before any distribution. A pass is not legal clearance.
    If the user asks for a real local install, confirm the destination and use
    the verified build with `cmake --install out/build/dev --prefix <approved-prefix>`.
    Ask before installing dependencies or changing desktop settings. Commit,

@@ -117,6 +117,10 @@ This temporarily writes to the user profile and registry.
 
 ## Before redistribution
 
+The app's own license is `@NAK_LICENSE_ID@` (see `LICENSE`). Run
+`python packaging/licenses.py check out/stage --release` on the package you
+intend to ship and follow [notices and checks](THIRD_PARTY.md).
+
 Replace the placeholder SVG, ICO and ICNS consistently. Verify the licenses
 and source/notice obligations for the exact Qt and third-party binaries in
 your build (including the redistributable MSVC DLLs). See

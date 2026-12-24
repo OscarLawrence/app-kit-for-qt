@@ -1,0 +1,10 @@
+Copyright (c) @NAK_YEAR@ @NAK_COPYRIGHT_HOLDER@. All rights reserved.
+
+No permission is granted to use, copy, modify or distribute the application's
+own code and assets except as the copyright holder agrees in writing.
+
+This does not apply to third-party components, including Qt and the vendored
+toolkit, which remain under their own licenses (see THIRD_PARTY.md). Nothing
+here restricts rights those licenses give you, including modifying Qt,
+relinking the application with a modified Qt, and reverse engineering to debug
+such modifications.

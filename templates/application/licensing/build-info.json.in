@@ -1,0 +1,8 @@
+{
+  "name": "@NAK_SLUG@",
+  "qml_path": "@NAK_QML_PATH@",
+  "version": "@PROJECT_VERSION@",
+  "qt_version": "@Qt6_VERSION@",
+  "system": "@CMAKE_SYSTEM_NAME@",
+  "processor": "@CMAKE_SYSTEM_PROCESSOR@"
+}

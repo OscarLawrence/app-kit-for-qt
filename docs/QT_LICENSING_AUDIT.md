@@ -11,6 +11,13 @@ source.
 The payload inventory reflects the Milestone 12 work (in progress, committed
 as `5b5c556`). Repeat it for each release.
 
+**Update 2026-12-25:** generated desktop apps now ship notices and license
+texts and include an inventory, SBOM and release check, which narrows gaps 1,
+2 and 5 below. Source hosting, payload trimming, relink material and mobile
+support remain open. [Licensing](LICENSING.md) has the current readiness and the
+framework decision is in [ADR 0016](decisions/0016-stay-with-qt.md). The text
+below records the audit as made.
+
 ## Evidence used
 
 | Evidence | Location |

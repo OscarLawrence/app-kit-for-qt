@@ -4,6 +4,7 @@
 import argparse
 from contextlib import contextmanager
 import ctypes
+import datetime
 import errno
 import hashlib
 import html
@@ -28,11 +29,15 @@ TEMPLATE_FILES = (
     ".gitattributes", ".gitignore", "AGENTS.md", "CMakeLists.txt.in",
     "CMakePresets.json", "README.md.in", "THIRD_PARTY.md", "app.desktop.in",
     "app/Backend.cpp", "app/Backend.h", "app/Main.qml.in", "app/icon.svg",
-    "app/main.cpp.in", "tests/state_tests.cpp", "tests/window_tests.cpp.in",
+    "app/main.cpp.in", "licensing/GPL-3.0-only.txt", "licensing/LGPL-3.0-only.txt",
+    "licensing/QT-NOTICE.md", "licensing/build-info.json.in", "licensing/licensing.json.in",
+    "packaging/licenses.py", "tests/state_tests.cpp", "tests/window_tests.cpp.in",
     "packaging/check.py.in", "packaging/arch/PKGBUILD.in",
     "packaging/macos/Info.plist.in", "packaging/macos/icon.icns",
     "packaging/windows/app.rc.in", "packaging/windows/icon.ico", "packaging/windows/installer.nsi.in",
 )
+LICENSES = {"proprietary": ("LicenseRef-Proprietary", "LICENSE.proprietary.in"),
+            "mit": ("MIT", "LICENSE.mit.in")}
 WORKFLOW = Path(".github/workflows/build.yml")
 WINDOWS_RESERVED = {
     "CON", "PRN", "AUX", "NUL",
@@ -67,7 +72,14 @@ def validated_identity(args):
     if (not name or name != name.strip() or len(name) > 120
             or any(unicodedata.category(char) in {"Cc", "Cs", "Zl", "Zp"} for char in name)):
         raise ValueError("display name must be 1–120 characters on one line without controls or surrounding whitespace")
+    holder = args.copyright_holder if args.copyright_holder is not None else "[COPYRIGHT HOLDER]"
+    if (not holder.strip() or holder != holder.strip() or len(holder) > 120
+            or any(unicodedata.category(char) in {"Cc", "Cs", "Zl", "Zp"} for char in holder)):
+        raise ValueError("copyright holder must be 1–120 characters on one line without surrounding whitespace")
     return {
+        "COPYRIGHT_HOLDER": holder,
+        "YEAR": str(datetime.date.today().year),
+        "LICENSE_ID": LICENSES[args.license][0],
         "SLUG": slug,
         "APP_ID": app_id,
         "DOMAIN": ".".join(reversed(app_id.split(".")[:-1])),
@@ -154,6 +166,10 @@ def snapshot_payload():
     return manifest_data, archive_data, contents
 
 
+def render(source, values):
+    return re.sub(r"@NAK_([A-Z_]+)@", lambda match: values[match[1]], source.read_text(encoding="utf-8"))
+
+
 def generate(args):
     values = validated_identity(args)
     manifest, _, contents = snapshot_payload()
@@ -162,10 +178,11 @@ def generate(args):
             source = ROOT / TEMPLATE / entry
             output = tree / entry.removesuffix(".in")
             output.parent.mkdir(parents=True, exist_ok=True)
-            if source.suffix == ".in":
-                rendered = re.sub(r"@NAK_([A-Z_]+)@", lambda match: values[match[1]],
-                                  source.read_text(encoding="utf-8"))
-                output.write_text(rendered, encoding="utf-8", newline="\n")
+            if entry == "licensing/build-info.json.in":
+                output = tree / entry
+                output.write_text(render(source, values), encoding="utf-8", newline="\n")
+            elif source.suffix == ".in":
+                output.write_text(render(source, values), encoding="utf-8", newline="\n")
             else:
                 shutil.copyfile(source, output)
 
@@ -178,7 +195,8 @@ def generate(args):
             output = vendor / entry
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes(data)
-        (tree / "LICENSE").write_bytes(contents["LICENSE"])
+        license_template = ROOT / TEMPLATE / LICENSES[args.license][1]
+        (tree / "LICENSE").write_text(render(license_template, values), encoding="utf-8", newline="\n")
     print(args.parent.resolve() / args.slug)
 
 
@@ -186,7 +204,8 @@ def install_skill(args):
     manifest, archive, _ = snapshot_payload()
     with staged_directory(args.skills_dir, "make-qt-app") as tree:
         shutil.copyfile(ROOT / SKILL, tree / "SKILL.md")
-        for path in (TOOL, WORKFLOW, *(TEMPLATE / entry for entry in TEMPLATE_FILES)):
+        for path in (TOOL, WORKFLOW, *(TEMPLATE / entry for entry in TEMPLATE_FILES),
+                     *(TEMPLATE / name for _, name in LICENSES.values())):
             destination = tree / "bundle" / path
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, destination)
@@ -212,6 +231,9 @@ def main():
     new.add_argument("--display-name", required=True)
     new.add_argument("--app-id", help="reverse-DNS identifier (default: dev.nativeappkit.<slug with underscores>)")
     new.add_argument("--qml-uri", help="application QML namespace (default: App.<slug with underscores>)")
+    new.add_argument("--license", choices=sorted(LICENSES), default="proprietary",
+                     help="license of the new application (default: all rights reserved)")
+    new.add_argument("--copyright-holder", help="name written into the application LICENSE")
     new.add_argument("--parent", type=Path, default=Path.cwd())
     new.set_defaults(run=generate)
     install = commands.add_parser("install-skill", help="install the skill into an existing skills directory")

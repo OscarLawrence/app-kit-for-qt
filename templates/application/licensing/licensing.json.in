@@ -1,0 +1,8 @@
+{
+  "app_license": "@NAK_LICENSE_ID@",
+  "qt_license": "LGPL-3.0-only",
+  "qt_modified": false,
+  "qt_source_url": "",
+  "reviewed_runtimes": [],
+  "third_party": []
+}

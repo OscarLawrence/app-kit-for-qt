@@ -9,7 +9,7 @@ same C++ state, typed QML boundary and design system. Application logic
 should be usable without relying on desktop windows, CLI entry points or a
 specific OS service. Keep platform-specific startup, packaging and capability
 selection at the edges. Local-first applications can opt into networking
-through Qt APIs as their requirements warrant. See the [scope decision](decisions/0005-app-kit-scope-and-naming.md)
+through Qt APIs as their requirements warrant. See the [scope decision](decisions/0005-app-kit-scope-and-naming.md), [ADR 0016](decisions/0016-stay-with-qt.md)
 and [mobile assessment](MOBILE_COMPATIBILITY.md).
 
 ## Boundaries

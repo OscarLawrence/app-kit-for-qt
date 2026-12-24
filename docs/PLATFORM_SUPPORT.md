@@ -164,10 +164,13 @@ claiming support.
 
 ## Before release
 
+[Licensing](LICENSING.md#readiness-by-platform) records distribution readiness
+per platform. None is currently approved for public distribution.
+
 Record source and toolkit revisions, exact SDK/runtime and package contents.
 Audit every shipped Qt module and plugin, their third-party notices and
 applicable source/relinking requirements, plus the MSVC redistributable terms.
-See [upstream sources and licensing](UPSTREAM_SOURCES.md). Supply the licenses
+See [licensing](LICENSING.md) and [upstream sources](UPSTREAM_SOURCES.md). Supply the licenses
 and any required source alongside the binaries before redistribution. Test on
 clean target systems. Public macOS releases need an approved Developer ID,
 notarization and stapling workflow; arm64 tooling can use ad hoc signatures for

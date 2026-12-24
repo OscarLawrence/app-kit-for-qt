@@ -220,7 +220,7 @@ See [ADR 0015](decisions/0015-framework-licensing.md) (proposed) and the
 The [comparison plan](FOCUS_COMPARISON.md) is kept as a record.
 [ADR 0016](decisions/0016-stay-with-qt.md) keeps Qt.
 
-## 13. Realignment and licensing compliance — in progress
+## 13. Realignment and licensing compliance — complete on Linux
 
 No public release happens before this closes.
 
@@ -236,6 +236,12 @@ No public release happens before this closes.
 - Acceptance: a freshly generated app builds, tests and packages; the check
   passes on its package and fails on seeded violations; unverified platforms
   and unresolved legal questions are listed.
+
+See [verification](DEVELOPMENT.md#milestone-13-verification). The changed
+package check has not run on Windows or macOS; that needs an approved hosted
+run. Carried forward: reference apps and mobile targets get the licensing
+tooling with the M14 snapshot work; source hosting, payload trimming, relink
+material and legal review belong to M17.
 
 ## 14. Mobile validation of reference apps — planned
 

@@ -2,6 +2,7 @@
 /out/
 /stage/
 /dist/
+__pycache__/
 CMakeUserPresets.json
 .env
 .env.*

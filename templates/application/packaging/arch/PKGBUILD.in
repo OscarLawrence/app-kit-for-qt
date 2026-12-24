@@ -3,10 +3,10 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc='Local-first Qt Quick application'
 arch=('x86_64')
-license=('MIT')
+license=('@NAK_LICENSE_ID@' 'MIT')
 depends=('gcc-libs' 'glibc' 'qt6-base' 'qt6-declarative' 'qt6-svg')
 optdepends=('qt6-wayland: native Wayland support')
-makedepends=('cmake')
+makedepends=('cmake' 'python')
 options=('!debug')
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=('REPLACE_WITH_SOURCE_SHA256')
@@ -24,4 +24,5 @@ check() {
 package() {
     DESTDIR="$pkgdir" cmake --install build
     install -Dm644 "$pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    python "$pkgname-$pkgver/packaging/licenses.py" check "$pkgdir/usr"
 }

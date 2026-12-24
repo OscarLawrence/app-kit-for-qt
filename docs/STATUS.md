@@ -1,6 +1,14 @@
 # Status
 
-**Current checkpoint:** Milestone 12 is complete (2026-12-25): verified on the
+**Current checkpoint:** Milestone 13 (realignment and licensing compliance) is
+complete on Linux (2026-12-25). The project is now Qt App Kit, stays with Qt
+([ADR 0016](decisions/0016-stay-with-qt.md)), and generated desktop apps carry
+their own license, Qt notices and a release check
+([licensing](LICENSING.md)). The changed package check has not run on Windows
+or macOS. No platform is approved for public distribution. See
+[verification](DEVELOPMENT.md#milestone-13-verification).
+
+Milestone 12 is complete (2026-12-25): verified on the
 desktop, the Android emulator, an ARM64 phone and the hosted iOS Simulator. iOS
 device work remains deferred. Shared mobile QML and services, a
 [mobile probe](../examples/mobile-probe/) and

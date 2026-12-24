@@ -96,6 +96,80 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(list(racing.iterdir()), [])
         self.assertEqual(list(self.parent.glob(".qt-app-kit-*")), [])
 
+    def test_application_license_choice(self):
+        result = self.cli("new", "closed", "--display-name", "App")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = (self.parent / "closed/LICENSE").read_text(encoding="utf-8")
+        self.assertIn("[COPYRIGHT HOLDER]. All rights reserved.", text)
+        self.assertNotIn("Vincent", text)
+        config = json.loads((self.parent / "closed/licensing/licensing.json").read_bytes())
+        self.assertEqual(config["app_license"], "LicenseRef-Proprietary")
+        result = self.cli("new", "open", "--display-name", "App", "--license", "mit",
+                          "--copyright-holder", "Example Org")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = (self.parent / "open/LICENSE").read_text(encoding="utf-8")
+        self.assertIn("MIT License", text)
+        self.assertIn("Example Org", text)
+        self.assertIn("license=('MIT' 'MIT')",
+                      (self.parent / "open/packaging/arch/PKGBUILD").read_text(encoding="utf-8"))
+
+    def test_license_check_on_a_staged_package(self):
+        result = self.cli("new", "sample", "--display-name", "App", "--copyright-holder", "Example Org")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        app = self.parent / "sample"
+        licenses = runpy.run_path(str(app / "packaging/licenses.py"))
+        stage = self.parent / "stage"
+        notices = stage / "share/licenses/dev.nativeappkit.sample"
+        notices.mkdir(parents=True)
+        for name in licenses["NOTICES"]:
+            (notices / name).write_text("text", encoding="utf-8")
+        config = json.loads((app / "licensing/licensing.json").read_bytes())
+        (notices / "licensing.json").write_text(json.dumps(config), encoding="utf-8")
+        (notices / "build-info.json").write_text(
+            json.dumps({"name": "sample", "version": "0.1.0", "qt_version": "6.12.1"}), encoding="utf-8")
+
+        def add(name):
+            (stage / name).parent.mkdir(parents=True, exist_ok=True)
+            (stage / name).write_bytes(b"data")
+            return stage / name
+
+        def fails(expected, release=False):
+            with self.assertRaisesRegex(ValueError, expected):
+                licenses["inspect"](stage, release)
+
+        add("bin/sample.exe")
+        add("qml/NativeAppKit/Controls/qmldir")
+        report = licenses["inspect"](stage, True)
+        self.assertEqual(report["components"], ["application"])
+        document = licenses["spdx"](report)
+        self.assertEqual(document["spdxVersion"], "SPDX-2.3")
+        self.assertEqual(len(document["files"]), len(report["files"]))
+
+        for name, expected in (("bin/mystery.dll", "unknown file"),
+                               ("bin/Qt6VirtualKeyboard.dll", "GPL-only"),
+                               ("bin/platforms/nested/../../extra.so", "unknown file")):
+            path = add(name)
+            fails(expected)
+            path.resolve().unlink()
+
+        qt = add("bin/Qt6Core.dll")
+        debug = add("bin/qmltooling/qmldbg_tcp.dll")
+        self.assertEqual(len(licenses["inspect"](stage)["warnings"]), 1)
+        fails("development file", release=True)
+        debug.unlink()
+        fails("qt_source_url", release=True)
+        config["qt_source_url"] = "https://example.org/qt-source"
+        (notices / "licensing.json").write_text(json.dumps(config), encoding="utf-8")
+        fails("qt-third-party", release=True)
+        add("share/licenses/dev.nativeappkit.sample/qt-third-party/FreeType.txt")
+        licenses["inspect"](stage, True)
+        qt.unlink()
+
+        (notices / "LICENSE").write_text("[COPYRIGHT HOLDER]", encoding="utf-8")
+        fails("copyright holder", release=True)
+        (notices / "QT-NOTICE.md").unlink()
+        fails("missing notice: QT-NOTICE.md")
+
     def test_legacy_tool_name_forwards(self):
         legacy = TOOL.with_name("native-app-kit")
         result = self.cli("new", "sample", "--display-name", "App", tool=legacy)

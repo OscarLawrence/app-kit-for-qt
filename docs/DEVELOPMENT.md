@@ -16,9 +16,41 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 
 ## Generator and snapshot workflow
 
-- `native-app-kit new <slug> --display-name ... [--parent PATH] [--app-id ID] [--qml-uri URI]` writes under an existing parent (default: current directory). Use lowercase ASCII letters/digits and single hyphens for the slug, starting with a letter. App IDs use at least three dot-separated identifiers and QML URIs at least two; use ASCII letters, digits and underscores and start each segment with a letter. Both default to a namespace plus the slug with hyphens replaced by underscores (`dev.nativeappkit` and `App`, respectively). Set explicit IDs and URIs when the defaults are unsuitable. Windows device names and Qt/kit module namespaces are rejected. The display name is single-line Unicode with no control characters or surrounding whitespace.
+- `qt-app-kit new <slug> --display-name ... [--parent PATH] [--app-id ID] [--qml-uri URI] [--license proprietary|mit] [--copyright-holder NAME]` (in `tools/scaffold/`; `native-app-kit` still forwards to it) writes under an existing parent (default: current directory). Use lowercase ASCII letters/digits and single hyphens for the slug, starting with a letter. App IDs use at least three dot-separated identifiers and QML URIs at least two; use ASCII letters, digits and underscores and start each segment with a letter. Both default to a namespace plus the slug with hyphens replaced by underscores (`dev.nativeappkit` and `App`, respectively). Set explicit IDs and URIs when the defaults are unsuitable. Windows device names and Qt/kit module namespaces are rejected. The display name is single-line Unicode with no control characters or surrounding whitespace.
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
-- Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
+- Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/qt-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
+
+## Milestone 13 verification
+
+2026-12-25, Omarchy x86-64, CMake 4.5.1, Qt 6.12.1, Ninja from
+`out/m5/ninja/usr/bin`. Evidence is in ignored `out/m13/`. The baseline before
+editing passed (`dev-make` CTest 4/4, scaffold 4/4, 18 snapshot files).
+
+Final source, `dev-make` and `dev`: fresh configure, clean build, CTest 4/4,
+`all_qmllint` and install passed with no compiler warnings. Scaffold 7/7 on
+Python 3.15.3 and 3.14.10; `native-app-kit verify-snapshot` (the legacy name)
+verified 18 files.
+
+Generated probes under `out/m13/`, using the generated README commands:
+
+| Check | Result |
+|---|---|
+| `package` preset, CTest, `all_qmllint` | CTest 2/2, no warnings |
+| Stage, `check.py stage`, `licenses.py check --sbom` | Passed; 12 files, SBOM written |
+| `--release` with the placeholder holder | Failed as intended |
+| `--release`, MIT with a named holder | Passed |
+| Arch `prepare-arch` and `makepkg` (runs CTest and the check) | Passed; extracted package: 13 files, notices present, capture rendered |
+| Seeded `Qt6VirtualKeyboard.dll` in an extracted package | Failed as intended |
+
+The classifier was also run over the 111-file Windows ZIP listing retained
+from hosted run 51631512068. It first left `qml/NativeAppKit/Controls/qmldir`
+unknown; after the fix all files are classified. That ZIP has 12 `qmltooling`
+plugins, which `--release` would reject. This used file names only.
+
+Not run: the changed `check.py` on Windows or macOS (stage, ZIP, installer,
+DMG), Android or iOS builds (no sources they use changed), and a third-party
+SPDX validator. The linked-library list comes from `ldd` and omits runtime QML
+plugins.
 
 ## Milestone 12 verification
 
