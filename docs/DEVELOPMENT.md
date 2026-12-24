@@ -20,6 +20,221 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 6 verification
+
+Verified 2026-12-24 on Omarchy 4.6.1 x86-64, GCC 16.2.1, CMake 4.5.1,
+GNU Make 4.4.1 and Qt 6.12.1, with Python 3.15.3 and 3.14.10. Ninja and Qt
+LinguistTools were absent. Started on clean `main` at `c127e47` (ahead of
+`origin/main` by two commits, local and unpushed). All test, log, capture,
+staging and package output stayed under ignored `out/` directories.
+
+Before editing, ran the documented Counter baseline with capture directory
+`out/captures/m6-baseline` and stage `out/stage/counter-m6-baseline`:
+
+```sh
+mkdir -p out/tmp out/logs out/captures/m6-baseline
+export TMPDIR="$PWD/out/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --clean-first --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 COUNTER_CAPTURE_DIR="$PWD/out/captures/m6-baseline" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --install out/build/dev-make --prefix out/stage/counter-m6-baseline
+desktop-file-validate out/stage/counter-m6-baseline/share/applications/dev.nativeappkit.Counter.desktop
+python3 tests/scaffold_tests.py -v
+/usr/bin/python3 tests/scaffold_tests.py -v
+python3 tools/scaffold/native-app-kit verify-snapshot
+```
+
+Counter passed the clean build, 3/3 CTest (`counter.state` 4,
+`counter.window` 5 and `kit.toolkit` 7 Qt Test passes; 16 total, zero skips),
+`all_qmllint`, staged install and desktop metadata validation. Configure
+reported the two optional `WrapVulkanHeaders` misses and missing
+LinguistTools; the RTL test logged the two expected
+`propagateSizeHints()` warnings. No compiler or QML diagnostics. Inspected
+`normal-mouse.png` (count 1), `compact-keyboard.png` (count 2 with amber
+focus) and `compact-rtl-long.png` (mirrored header and wrapped Arabic).
+Scaffold passed 4/4 on Python 3.15.3 and 3.14.10, and `verify-snapshot`
+verified all 18 files at `0.1.0-git.7530b84`. Logs: `out/logs/m6-baseline.log`,
+`out/logs/m6-scaffold.log`, `out/logs/m6-scaffold-314.log` and
+`out/logs/m6-snapshot.log`.
+
+### Focus generation and app implementation
+
+Generated the Focus reference project with the Milestone 4 generator:
+
+```sh
+python3 tools/scaffold/native-app-kit new focus --display-name "Focus" \
+  --app-id dev.nativeappkit.Focus --qml-uri Focus.App --parent examples
+```
+
+The generator wrote `examples/focus/` with the unchanged pinned snapshot
+`0.1.0-git.7530b84`. Its vendored manifest still matched all 18 files. The
+app-owned C++ contains `FocusClock` (injected monotonic/wall clock and boot
+identity), `FocusNotifier` (injected availability/delivery seam),
+`FocusStore` (checked INI validation and atomic saves) and `FocusTimer`
+(deadline-based state machine, transitions, duration validation and
+once-per-transition notifications). `SystemClock` uses `CLOCK_BOOTTIME` on
+Linux, `mach_continuous_time()` on macOS and `QueryInterruptTime()` on
+Windows; the Linux notification provider uses Qt DBus when
+`org.freedesktop.Notifications` is registered. The QML view uses the kit
+`ThemedWindow`, visible Start/Resume, Pause and Reset buttons, duration
+SpinBoxes, window shortcuts, focus rings, accessible names, explicit readable
+disabled palettes and in-app completion text. The timer, store, clock and
+notification logic do not depend on the window.
+
+### Focus tests and layout captures
+
+From `examples/focus/`:
+
+```sh
+export TMPDIR="$PWD/out/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --parallel 3
+mkdir -p out/captures
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 FOCUS_CAPTURE_DIR="$PWD/out/captures" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+```
+
+CTest passed 2/2: `starter.state` 16 passes and `starter.window` 7 passes
+(including setup/cleanup; zero skips). `all_qmllint` passed with no
+compiler/QML diagnostics. Configure reported only the optional
+`WrapVulkanHeaders` miss. Window tests logged the expected offscreen
+`This plugin does not support propagateSizeHints()` warning; their
+`failOnWarning` policy allows only that exact platform warning (and the
+documented macOS font-alias warning), and the QML engine warning spy reported
+zero QML warnings. The state fake-clock/fake-notifier tests cover:
+
+- default durations, 1–180 minute validation, idle-only editing, invalid
+  persisted fields and garbage files falling back safely, and checked saves
+  where a failed write leaves the original file intact and surfaces an error;
+- start/pause/reset, suspend-sized gaps, delayed callbacks and pause/resume
+  during a two-hour gap;
+- focus-to-break and break-to-idle transitions, overflow into the next phase,
+  and exactly one notification request per transition with no duplicates on
+  repeated reconciliation;
+- cold restart separately from pause/resume, including a completed deadline
+  during downtime, a paused state that does not elapse across a long gap, a
+  reboot boot-ID change reconciled by wall time clamped at zero, and
+  wall-clock jumps backward/forward that do not affect a running session;
+- an unavailable notifier that still emits the completion/in-app state and
+  sends no notification.
+
+The window tests load the compiled `Focus.App` module and verify visible
+controls, Tab focus and visual focus, Start/Pause/Reset mouse actions,
+shortcuts, duration SpinBox bounds/updates and error state, live light/dark
+theme color changes, in-app completion text, and one notification per
+transition. Inspected `normal-running.png`, `compact-focus.png`,
+`compact-running.png`, `compact-paused.png` and `completion.png` under
+`examples/focus/out/captures/` (and the final Release captures under
+`examples/focus/out/captures-release/`). During development, captures showed
+disabled accent-filled controls with weak contrast and a clipped 1.5× SpinBox
+value; explicit disabled palettes and scaled SpinBox widths fixed both, and
+the final captures were re-inspected. Reset uses `Ctrl+R` or `F5` because the
+offscreen `StandardKey.Refresh` binding only exposed `F5`. Logs:
+`examples/focus/out/logs/m6-focus-build*.log`,
+`m6-focus-tests*.log` and `m6-focus-tests-final.log`.
+
+### Release build, kit stage smoke and captures
+
+```sh
+cmake --preset dev-make --fresh -DCMAKE_BUILD_TYPE=Release
+cmake --build --preset dev-make --parallel 3
+mkdir -p out/captures-release out/captures-cli
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 FOCUS_CAPTURE_DIR="$PWD/out/captures-release" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --install out/build/dev-make --prefix out/stage
+python3 packaging/check.py stage out/stage out/captures-cli/stage.png
+c=out/stage/bin/focus
+for spec in "light:560x420:light" "dark:560x420:dark" "light-compact:320x420:light"; do
+  IFS=: read -r name size theme <<<"$spec"
+  env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+    QT_QPA_PLATFORM=invalid QT_FORCE_STDERR_LOGGING=1 "$c" \
+    --capture "out/captures-cli/$name.png" --size "$size" --theme "$theme"
+done
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_QPA_PLATFORM=invalid QT_FORCE_STDERR_LOGGING=1 "$c" \
+  --capture out/captures-cli/dark-scale.png --size 760x560 --theme dark --text-scale 1.5
+```
+
+Release passed 2/2 CTest (16 and 7 passes, zero skips), QML lint, install
+and `packaging/check.py stage` (desktop metadata, license notices and a
+520×360 capture). An initial stage smoke failed with exit 2 because the
+window minimum height was 389 px; margins, panel padding, type and control
+heights were tightened so 520×360 succeeds. All CLI captures exited 0 and
+logged one expected `propagateSizeHints()` warning each. Inspected
+`stage.png` (520×360), `light.png` and `dark.png` (560×420),
+`light-compact.png` (320×420 with wrapped footer) and `dark-scale.png`
+(760×560 at text scale 1.5 with full SpinBox values). The Release app also
+built with `-DNAK_WITH_OMARCHY=OFF -DBUILD_TESTING=OFF` (`out/build/no-omarchy`);
+its `ldd` listed system Qt including Qt6DBus and no Qt6Test. Logs:
+`examples/focus/out/logs/m6-focus-release*.log`,
+`m6-focus-no-omarchy.log` and `m6-capture-*.log`. Ninja was unavailable, so
+the generated `package` preset and hosted Focus CI were not run.
+
+### Focus Arch package and native Wayland smoke
+
+Because `examples/focus` is inside the kit repository, copied its source
+(without `out/`) to an isolated standalone Git checkout at
+`out/m6-focus-arch/focus` and ran the generated packaging helper:
+
+```sh
+python3 packaging/check.py prepare-arch out/arch
+mkdir -p out/arch/{home,tmp} out/arch-unpacked
+(cd out/arch && HOME="$PWD/home" TMPDIR="$PWD/tmp" MAKEFLAGS=-j3 makepkg --noconfirm)
+bsdtar -xf out/arch/focus-0.1.0-1-x86_64.pkg.tar.zst -C out/arch-unpacked
+python3 packaging/check.py stage out/arch-unpacked/usr out/arch.png
+ldd out/arch-unpacked/usr/bin/focus
+```
+
+`makepkg` validated the source checksum, built the Release app and passed
+`check()` CTest 2/2 (16 and 7 passes, zero skips). It produced
+`focus-0.1.0-1-x86_64.pkg.tar.zst` (254,044 bytes). Extracted package stage
+validation and capture passed; `ldd` resolved system Qt including Qt6DBus and
+listed no Qt6Test. Inspected `out/arch.png` (520×360 light idle). The package
+build reported the optional Vulkan header miss and the extracted-package
+smoke logged one expected `propagateSizeHints()` warning. Logs:
+`out/logs/m6-focus-arch-{makepkg,stage,ldd}.log`.
+
+Native Wayland smoke used isolated XDG directories under
+`examples/focus/out/native/` and a fixture `session.ini` with focus and break
+durations of 1 minute. Launched the staged binary (`QT_QPA_PLATFORM=wayland`,
+no SDK overrides), focused the compositor window class `dev.nativeappkit.Focus`
+(the compositor tiled it to 2048×1280), and used `wtype` for `Ctrl+Return`,
+`Ctrl+P` and `Ctrl+R`. A `dbus-monitor` watcher for
+`org.freedesktop.Notifications.Notify` recorded exactly one method call with
+app `Focus` (ID `dev.nativeappkit.Focus`), summary `Focus complete` and body
+`Time for a break.`. Inspected `native-idle.png` (Omarchy palette, `01:00`,
+`System notifications: on`), `native-running.png` (`Focus · Running`,
+`00:59`), `native-completion.png` (break running at `00:59`,
+`Focus complete. Break started.`), `native-paused.png` (`Break · Paused`,
+`00:58`, Resume) and `native-reset.png` (idle `01:00`). The persisted state
+after reset was idle with both durations 1 minute. Closing through the
+compositor returned exit 0. The app log had only Qt's `C` to `C.UTF-8`
+locale notice; the base capture smoke had no QML warnings. Evidence:
+`examples/focus/out/native/{app.log,notify-monitor.log,native-*.png}` and
+`config/nativeappkit.dev/focus/session.ini`.
+
+### Milestone 6 limits
+
+Focus was verified only on Linux x86-64 with Qt 6.12.1. Its macOS arm64 and
+Windows x86-64 clock/notification branches, generated packaging workflow and
+hosted CI were not run; those platform branches are unverified. Real visual
+notification presentation was not observed beyond the D-Bus `Notify` call to
+the registered session service, and the native break-completion transition
+was not waited for (fake-clock tests cover it). Android and iOS remain
+unstarted. Focus has no translation catalogs yet (it uses `qsTr()`/`tr()`),
+keeps the generated placeholder icon and preserves the pinned kit snapshot,
+IDs, MIT notices and optional read-only Omarchy integration. No system
+packages or user configuration were changed, and nothing was pushed.
+
 ## Milestone 5.1 verification
 
 Started on clean `main` at `d56fe67`, the handoff following implementation

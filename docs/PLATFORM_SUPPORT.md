@@ -16,7 +16,9 @@ generated repository the same workflow builds that app directly.
 | iOS | Qt for iOS and Xcode bundles/archives planned | Architecture assessment only. No build, simulator or device run. |
 
 See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for
-commands, warnings and runner limitations. The workflow asserts the runner
+commands, warnings and runner limitations. The [Focus reference app](DEVELOPMENT.md#milestone-6-verification)
+was additionally built, tested, staged, packaged and smoke-checked on Linux
+x86-64 locally; its macOS and Windows paths were not run. The workflow asserts the runner
 architecture, logs compiler/Qt versions, uses read-only repository permissions
 and pins actions by commit. The Arch image is rolling; its package build
 records installed versions in `.BUILDINFO`. See the [first hosted run](DEVELOPMENT.md#first-private-hosted-run)

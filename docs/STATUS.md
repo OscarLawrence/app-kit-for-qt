@@ -1,11 +1,19 @@
 # Status
 
-**Current checkpoint:** Milestone 5.1 — Scope Alignment and Cross-Platform
-Verification complete (2026-12-24). Scope and mobile assessment are complete.
-The [fourth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
-at `0e8fa42` passed Linux x86-64, macOS arm64 and Windows x86-64 through
-build, CTest, QML lint, staged/package startup, and Windows per-user
-install/launch/uninstall. Milestone 6 — Focus has not started.
+**Current checkpoint:** Milestone 6 — Focus reference application complete
+(2026-12-24). `examples/focus/` was generated with the Milestone 4 generator
+and the pinned `0.1.0-git.7530b84` kit snapshot. App-owned C++ implements
+validated durations and checked persistence, suspend-inclusive deadline
+reconciliation, focus/break transitions and once-per-transition notifications
+with injected clock and notifier seams. QML provides visible Start/Pause/Reset
+controls, duration SpinBoxes, shortcuts, focus rings, accessible names, theme
+behavior and in-app completion. Milestone 5.1's
+[fourth private hosted run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
+at `0e8fa42` remains the hosted verification for the generated packaging probe;
+no Focus hosted run has been performed.
+
+The [standalone Go CLI](decisions/0006-standalone-go-cli.md) is the agreed
+direction for Milestone 15. Focus used the existing Python generator.
 
 ## Completed
 
@@ -28,6 +36,18 @@ install/launch/uninstall. Milestone 6 — Focus has not started.
   both Python 3.14 and 3.15, snapshot verification passed, and the installed
   skill emitted a byte-identical workflow that passed `actionlint`. See
   [Milestone 5.1 verification](DEVELOPMENT.md#milestone-51-verification).
+- Milestone 6: generated `examples/focus/` from the Milestone 4 generator and
+  kept its kit packaging and pinned snapshot unchanged. Debug and Release
+  CTest passed 2/2 (`starter.state` 16 and `starter.window` 7 Qt Test passes;
+  zero skips), QML lint passed, and the staged Linux smoke validated desktop
+  metadata, notices and a 520×360 capture. Inspected compact, normal, light,
+  dark, scaled and completion captures and fixed disabled-control contrast and
+  scaled SpinBox width. An isolated standalone Arch package build passed
+  `makepkg check()` CTest 2/2 and extracted-package capture; an
+  Omarchy-disabled/`BUILD_TESTING=OFF` build also passed. A native Wayland
+  1-minute smoke exercised shortcuts, live countdown, focus completion and
+  in-app status, observed one real D-Bus `Notify` call for focus completion,
+  and exited 0. See [Milestone 6 verification](DEVELOPMENT.md#milestone-6-verification).
 - Four private hosted runs exercised the generated packaging probe on all
   three matrix targets. The [fourth run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
   at `0e8fa42` passed every job. Linux passed scaffold 4/4, Release build,
@@ -56,7 +76,13 @@ install/launch/uninstall. Milestone 6 — Focus has not started.
   environments, not interactive desktop sessions or clean-machine release
   checks. Additional hosted runs need approval; see the
   [private-repository procedure](PLATFORM_SUPPORT.md#hosted-verification-approval-and-repository-needed).
+- Focus was verified only on Linux x86-64 with Qt 6.12.1. Its macOS arm64 and
+  Windows x86-64 clock/notification branches, generated packaging workflow
+  and hosted CI were not run. Real notification presentation was not observed
+  beyond the D-Bus `Notify` call, and the native break-completion transition
+  was covered only by fake-clock tests. Focus has no translation catalogs yet
+  and keeps the generated placeholder icon.
 - Minimum SDKs, native generator publication on macOS and Windows, other
   architectures, XCB, native pointer input and portal behavior remain
-  unverified. Milestone 5.1 is complete. Milestone 6 — Focus and the other
+  unverified. Milestone 6 is complete. Milestone 7 — Markdown and the other
   reference apps have not started.

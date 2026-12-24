@@ -66,11 +66,23 @@ installer install/launch/uninstall with Qt 6.12.1. See
   implementing mobile infrastructure. The hosted verification gate is closed;
   Milestone 6 — Focus can start in a fresh session.
 
-## 6. Focus reference application — planned
+## 6. Focus reference application — complete
 
 - Generate the app from M4 and use kit packaging. Cover duration validation and persistence, focus/break transitions, start/pause/reset shortcuts and accessible controls, theme behavior, notifications where available and in-app completion otherwise.
 - A fake clock covers suspend-sized gaps, delayed ticks and pause/resume. Derive remaining time from a deadline/elapsed source rather than counting ticks; check real suspend on an available target and document behavior on clock changes. Use a suspend-inclusive clock or a reconciled deadline, not an assumption that all monotonic clocks advance during suspend. Test notification delivery once per transition using a fake, and smoke native behavior where possible.
 - Keep clock and state transitions independent of the window and notifications. Exercise cold restart and make timer actions reachable without keyboard shortcuts.
+
+Generated `examples/focus/` with the pinned `0.1.0-git.7530b84` snapshot and
+kit packaging. App-owned C++ implements validation, checked persistence,
+suspend-inclusive deadline reconciliation, transitions and injected
+clock/notifier seams; QML provides visible controls, shortcuts, focus,
+accessible names, theme/disabled states and in-app completion. Debug and
+Release CTest passed 2/2 (16 state and 7 window passes, zero skips), QML lint,
+staged capture, isolated Arch `makepkg check()` and package capture passed, and
+a native Wayland smoke observed a real D-Bus focus-completion notification and
+exited 0. macOS arm64, Windows x86-64 and mobile remain unverified for Focus.
+See [Milestone 6 verification](DEVELOPMENT.md#milestone-6-verification) and
+[ADR 0007](decisions/0007-focus-timer-clock-and-notifications.md).
 
 ## 7. Markdown reference application — planned
 
@@ -138,6 +150,7 @@ installer install/launch/uninstall with Qt 6.12.1. See
 
 ## 15. Unified App Kit tooling — planned
 
+- Deliver the [standalone Go CLI](decisions/0006-standalone-go-cli.md) for project generation and skill installation, with embedded templates and a pinned kit snapshot. Verify both operations from the distributed executable without Python or the source checkout.
 - After M14, make generator, build/test and package guidance consistent
   across platforms. Reuse CMake presets, CTest and native toolchains. Expose
   target requirements and actionable missing-SDK diagnostics; keep credentials

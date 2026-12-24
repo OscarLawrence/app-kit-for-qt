@@ -27,6 +27,8 @@ and [mobile assessment](MOBILE_COMPATIBILITY.md).
 
 Counter's app-owned `counter_module` embeds `Main.qml` and the SVG in `NativeAppKit.Counter`. `nak_controls` embeds the shared `NativeAppKit.Controls` module, which contains `ThemedWindow` and the types it consumes. The app and window test link the generated static plugins and inject `Counter`, `Theme` and `UiLanguage` as required properties before `QQmlApplicationEngine::loadFromModule`. The state test links the Counter backing target directly. `nak_core` supplies identity, paths, logging, preferences and atomic save; `nak_platform` exposes Qt system appearance and the optional Linux adapter. `nak_capture` uses public Qt Quick and the core atomic-save helper, and serves the app's capture CLI and the window tests.
 
+`examples/focus/` is a standalone project generated in Milestone 6 from the pinned `0.1.0-git.7530b84` kit snapshot and its own kit packaging. Its app-owned `FocusTimer`, `FocusStore`, `FocusClock` and `FocusNotifier` keep duration validation, deadline reconciliation, transition policy, persistence and notification requests in C++ independent of the window. `main` injects the system clock and desktop notifier; tests inject fakes. See [ADR 0007](decisions/0007-focus-timer-clock-and-notifications.md).
+
 ## Application services
 
 - **Persistence:** `QStandardPaths` supplies app-local data, config, cache and state; use `QSettings` for validated preferences and check `sync()` / status at persistence boundaries. Store user documents at user-selected locations. Use SQLite through Qt SQL only for an app that needs it. Introduce a revision or a migration when a persistent format evolves.
@@ -38,9 +40,9 @@ Counter's app-owned `counter_module` embeds `Main.qml` and the SVG in `NativeApp
 
 ## Integration seam
 
-Start with Qt's system appearance and layer app theme and Omarchy inputs as described in [Design system](DESIGN_SYSTEM.md). `SystemAppearance` relays Qt style-hint and application palette changes; Counter feeds the resulting scheme and optional desktop input into the theme resolver. On Linux, `OmarchyDesktop` accepts explicit file paths and a runtime off switch; the adapter can also be excluded with `-DNAK_WITH_OMARCHY=OFF`. It reads small state and preference files and re-arms file and directory watches after debounced changes. Missing and malformed input use generic defaults. The adapter needs only Qt APIs; compositor rounding is independent of app control radii.
+Start with Qt's system appearance and layer app theme and Omarchy inputs as described in [Design system](DESIGN_SYSTEM.md). `SystemAppearance` relays Qt style-hint and application palette changes; Counter and Focus feed the resulting scheme and optional desktop input into the theme resolver. On Linux, `OmarchyDesktop` accepts explicit file paths and a runtime off switch; the adapter can also be excluded with `-DNAK_WITH_OMARCHY=OFF`. It reads small state and preference files and re-arms file and directory watches after debounced changes. Missing and malformed input use generic defaults. The adapter needs only Qt APIs; compositor rounding is independent of app control radii.
 
-Use `QtQuick.Dialogs.FileDialog` first. Keep selection request and accepted/cancelled/failed results at an app UI/service seam; native dialogs are verified per platform, and Qt fallback is valid. Add an Omarchy-specific portal backend only if a real test proves the standard path insufficient. For other capabilities use `QClipboard`, `QDesktopServices` and window-scoped `Shortcut` / `StandardKey`; use optional notification/tray providers only when requested by an app. Expose unavailable capabilities explicitly, preserving core app behavior.
+Use `QtQuick.Dialogs.FileDialog` first. Keep selection request and accepted/cancelled/failed results at an app UI/service seam; native dialogs are verified per platform, and Qt fallback is valid. Add an Omarchy-specific portal backend only if a real test proves the standard path insufficient. For other capabilities use `QClipboard`, `QDesktopServices` and window-scoped `Shortcut` / `StandardKey`; use optional notification/tray providers only when requested by an app. Focus supplies its own app-owned Linux freedesktop notification adapter through an injected seam; the kit contains no notification service. Expose unavailable capabilities explicitly, preserving core app behavior.
 
 ## Repository growth
 
@@ -51,7 +53,8 @@ kit/core/, kit/platform/, kit/qml/ M3: reusable targets and adapters
 tests/                            M3+: shared tests and tooling validation; app tests stay with apps
 tools/scaffold/, templates/application/, skills/make-native-app/  M4
 templates/application/packaging/, .github/workflows/  M5: staged distributions and native CI
-examples/{focus,markdown,image-converter}/  M6–8: generator-produced projects
+examples/focus/                    M6: generated Focus reference app and kit packaging
+examples/{markdown,image-converter}/  M7–8: generator-produced projects
 ```
 
 Independent apps build the same versioned source dependency from their own checkout; see [ADR 0002](decisions/0002-source-distribution.md). The starter owns its backend, QML, metadata and entry point. Its CMake builds the vendored `kit/` subdirectory and uses the same toolkit targets as Counter. Python and Git are not needed to build a generated app. Avoid template-only copies of runtime code and example-only build paths. Counter serves as a kit development fixture. Do not expose a public framework for every platform capability; introduce interfaces at real app/test boundaries.

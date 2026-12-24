@@ -4,6 +4,8 @@ Start with Qt Quick Controls **Basic** as a predictable cross-platform base. Use
 
 Counter applies typed `Theme` colors and spacing through `NativeAppKit.Controls.ThemedWindow`. It keeps its tally layout and keyboard-focus outline at the app layer and uses a stock Basic button for interaction. See the [inspected layouts](DEVELOPMENT.md#milestone-3-verification).
 
+Focus applies the same tokens to a timer layout with visible enabled/disabled control palettes, focus rings for buttons and SpinBoxes, accessible names, live light/dark theme updates and in-app completion that remains visible regardless of notification availability. See [Milestone 6 verification](DEVELOPMENT.md#milestone-6-verification).
+
 Desktop and future mobile views share color, typography, spacing and
 interaction semantics. Use width available to the content to choose layouts;
 keep primary actions visible and reachable without hover, right click, drag

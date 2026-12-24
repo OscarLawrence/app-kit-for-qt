@@ -10,6 +10,8 @@ The current generator targets desktop. Linux x86-64 packaging has passed locally
 
 The [Counter](examples/counter/) is the first consumer of the shared toolkit and design system. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The tally resets on launch. Counter follows the system appearance or a supported Omarchy palette in Auto mode; see [configuration](docs/DESIGN_SYSTEM.md#counter-preferences) for overrides.
 
+The [Focus](examples/focus/) reference application is a generated standalone project with focus/break durations, visible start/pause/reset controls and shortcuts, checked persistence, an injected suspend-inclusive clock and notification seam, and in-app completion when system notifications are unavailable. It keeps the pinned `0.1.0-git.7530b84` kit snapshot and kit packaging. Linux x86-64 build, tests, staging, Arch packaging and native Wayland smoke passed; macOS, Windows and mobile Focus verification has not run. See [Milestone 6 verification](docs/DEVELOPMENT.md#milestone-6-verification).
+
 ## Try Counter
 
 With CMake 3.25+, a C++20 compiler and Qt 6.12.1 (Quick, Quick Controls, SVG image support and Qt Test):
@@ -49,6 +51,10 @@ python3 tools/scaffold/native-app-kit install-skill --skills-dir /path/to/skills
 The installer adds `make-native-app/` with the generator, templates and snapshot.
 See [Development](docs/DEVELOPMENT.md#generator-and-snapshot-workflow) for input
 rules, snapshot refresh and isolated verification.
+
+The [planned standalone Go CLI](docs/decisions/0006-standalone-go-cli.md) will
+let developers and agents create projects and install the skill without Python
+or a source checkout. The Python workflow above is the current one.
 
 ## Project documentation
 

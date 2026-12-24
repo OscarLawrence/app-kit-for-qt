@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Focus
+Exec=focus
+Icon=dev.nativeappkit.Focus
+Terminal=false
+Categories=Utility;
