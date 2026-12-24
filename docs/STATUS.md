@@ -1,8 +1,9 @@
 # Status
 
 **Current checkpoint:** Milestone 12 implemented and verified on the desktop
-and Android emulator; the hosted iOS Simulator run and the ARM64 phone check
-remain, so it is not complete. Shared mobile QML and services, a
+and Android emulator. Hosted run 51677068106 compiled the iOS code and passed
+Counter, but no probe UI test ran; that and the ARM64 phone check remain, so
+it is not complete. Shared mobile QML and services, a
 [mobile probe](../examples/mobile-probe/) and
 [ADR 0014](decisions/0014-mobile-platform-services.md) were added. See
 [verification](DEVELOPMENT.md#milestone-12-verification-in-progress).

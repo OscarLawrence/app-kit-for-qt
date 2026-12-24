@@ -1,6 +1,11 @@
 name: iOS simulator and device build check
 on:
   workflow_dispatch:
+    inputs:
+      device:
+        description: Also run the unsigned device build
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -199,6 +204,12 @@ jobs:
         run: |
           set -o pipefail
           udid="$SIMULATOR_UDID"
+          # Launch evidence that does not depend on the test project.
+          xcrun simctl install "$udid" "$PROBE_PATH"
+          xcrun simctl launch "$udid" dev.nativeappkit.Probe
+          sleep 4
+          xcrun simctl io "$udid" screenshot out/ios-probe-launch.png
+          mkdir -p out/build/ios-probe-ui
           out/tools/xcodegen/bin/xcodegen generate \
             --spec "$PWD/examples/mobile-probe/tests/ios/project.yml" \
             --project "$PWD/out/build/ios-probe-ui"
@@ -281,6 +292,7 @@ jobs:
             out/ios-uitest-*.log
 
   ios-device-build:
+    if: ${{ inputs.device }}
     runs-on: macos-15
     timeout-minutes: 45
     defaults:

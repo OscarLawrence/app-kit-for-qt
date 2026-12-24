@@ -1,16 +1,18 @@
 # Handoff: Milestone 12 — iOS Simulator run and phone check remain
 
 - **Repository:** `/home/vindao/Work/native-app-kit`, `main`. The repository is
-  private. The Milestone 12 commits are not pushed.
+  private. `origin/main` is at `d32dcbe`; the iOS workflow fix is local.
 - **Done:** shared mobile QML and services, `examples/mobile-probe/`, desktop
   and Android emulator checks. See
   [verification](DEVELOPMENT.md#milestone-12-verification-in-progress) and
   [ADR 0014](decisions/0014-mobile-platform-services.md).
 - **Remaining, same milestone:**
-  1. With approval, push `main` and dispatch `ios.yml`. The kit's `.mm` files
-     and the probe's XCUITests have never been compiled; expect fixes. Check
-     in particular keyboard scrolling (Qt iOS also pans), the document picker
-     element names and RTL.
+  1. Run 51677068106 compiled the kit's `.mm` files and both apps and passed
+     Counter, but no probe UI test ran (see
+     [the record](DEVELOPMENT.md#hosted-ios-run-51677068106)). With approval,
+     push and dispatch `ios.yml` with `-f device=false`. The probe's XCUITests
+     have never been compiled; expect fixes. Check keyboard scrolling (Qt iOS
+     also pans), document picker element names and RTL.
   2. With the ARM64 phone connected: keyboard, export/import, permission,
      reminder, text size and light-theme navigation icons.
 - **Milestone 12.1 is done** (local commit, not pushed):

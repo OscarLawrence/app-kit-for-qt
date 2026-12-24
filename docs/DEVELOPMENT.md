@@ -72,8 +72,20 @@ with the disposable local key. Release APK and AAB for both apps built for
 Light-theme navigation-button icons render white on this emulator image even
 with `LIGHT_NAVIGATION_BARS` set; its system Settings app does the same.
 
-Not verified: any iOS behaviour of this milestone (the new `.mm` files have
-not been compiled), the ARM64 phone, API 28–29, third-party or cloud document
+### Hosted iOS run 51677068106
+
+Approved manual run
+[51677068106](https://github.com/OscarLawrence/app-kit/actions/runs/51677068106)
+at `d32dcbe`. `ios-device-build` passed: the kit's `.mm` files and the probe
+compiled for `iphoneos`, unsigned. `ios-simulator` built both apps and passed
+Counter's install/launch checks and three XCUITests; inspected launch, dark,
+Arabic/RTL and landscape captures. The job then failed generating the probe
+test project, because the workflow did not create its output folder. **No
+probe UI test ran.** The folder and an earlier probe launch capture were added
+to `ios.yml` afterwards; that change has not run. Evidence is under
+`out/hosted/51677068106/`.
+
+Not verified: the mobile probe running on iOS, the ARM64 phone, API 28–29, third-party or cloud document
 providers, grant revocation and failed export on a device (host fakes only),
 and reminders across reboot.
 
