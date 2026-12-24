@@ -1,48 +1,55 @@
-# Handoff: Milestone 9 — desktop development source candidate
+# Handoff: Milestone 9 complete — desktop development source candidate
 
-- **Repository:** `/home/vindao/Work/native-app-kit`, `main`. The local
-  `0.1.0-dev.1` [source candidate](RELEASE_NOTES.md) uses the existing
-  `0.1.0-git.7530b84` toolkit snapshot, generator and packaging.
-- **Source checkpoint:** `5314d0b90ae04f63a37b197b7a2500afb9b7b821`.
-  Archive: `out/release/app-kit-0.1.0-dev.1.tar.gz`, with `.sha256` and
-  `.source-commit` sidecars. SHA-256:
-  `817476e0fe1aee6e59afca256153992dfa1e5f0d2713fffa5df42db762d6789a`.
-  `sha256sum -c` passed, `git get-tar-commit-id` matched the source revision,
-  and all 236 archived files matched their Git blobs. The final archive's
-  installed skill regenerated the same probe sources byte-for-byte; the
-  isolated offline build, CTest 2/2 (six Qt Test passes, no skips), QML lint,
-  stage install and capture passed again (`out/m9/final/isolated.log`).
-  The final stage PNG matched the inspected preflight PNG byte-for-byte.
-- **Linux:** Counter, a fresh generated probe and the three standalone
-  references passed their build/test/lint and stage checks. The probe and
-  references passed Arch package extraction/startup. The probe was generated
-  and built offline without the source checkout and launched on isolated
-  Wayland. Image Converter gained keyboard batch browsing and more readable
-  compact/disabled options. See [commands and results](DEVELOPMENT.md#milestone-9-verification).
-- **Pending:** Native macOS arm64 bundle and DMG checks, and Windows x86-64
-  stage, ZIP and NSIS checks for this candidate. `origin/main` remains at
-  `0e8fa42`, the source of the previous passing probe matrix. A fresh private
-  run or access to native runners needs user approval. The
-  [redistribution audit](UPSTREAM_SOURCES.md#development-artifact-audit)
-  records outstanding runtime notice, license and provenance evidence.
-  Milestone 10 is unstarted.
+- **Repository:** `/home/vindao/Work/native-app-kit`, `main`. The milestone
+  verification checkpoint is `9c96dfb`; this final handoff is the next
+  commit. `origin/main` is at `21c9a6f` (the hosted-run revision); the final
+  documentation commits are local.
+- **Source candidate:** `0.1.0-dev.1` uses the existing
+  `0.1.0-git.7530b84` toolkit snapshot, generator and packaging. The
+  [archive](RELEASE_NOTES.md) is unchanged at
+  `5314d0b90ae04f63a37b197b7a2500afb9b7b821`:
+  `out/release/app-kit-0.1.0-dev.1.tar.gz` (SHA-256
+  `817476e0fe1aee6e59afca256153992dfa1e5f0d2713fffa5df42db762d6789a`).
+  `sha256sum -c` still passed. The archive is immutable under
+  [ADR 0010](decisions/0010-desktop-development-candidate.md); the fresh
+  hosted run used `21c9a6f`, which differs from `5314d0b` only in
+  `docs/HANDOFF.md`.
+- **Linux:** Counter baseline, scaffold tests (4/4 on Python 3.15.3 and
+  3.14.10), snapshot verification (18 files), fresh offline generation and
+  build, stage and Arch checks for the probe and three reference apps, and a
+  native Wayland probe launch passed. Image Converter gained keyboard batch
+  browsing and more legible compact/disabled options. See
+  [commands and results](DEVELOPMENT.md#milestone-9-verification).
+- **Approved hosted retest:** private GitHub Actions
+  [run 51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
+  at `21c9a6f3e9c9a751106d55925f212425776adc0e` completed with three
+  successes. The generated probe passed scaffold 4/4, Release builds, CTest
+  2/2 (six Qt Test passes, zero skips), QML lint and native packaging checks:
+  Linux stage/Arch extraction/startup, macOS arm64 bundle and DMG with the
+  SDK path hidden, and Windows x86-64 stage/ZIP/NSIS install/launch/uninstall.
+  Inspected all seven 520×360 captures. Logs, artifacts and hashes are under
+  ignored `out/hosted/51631512068/` and `out/m9/final-hosted/evidence.txt`.
+- **Limits:** Focus, Markdown and Image Converter were not run on macOS or
+  Windows. The [redistribution audit](UPSTREAM_SOURCES.md#development-artifact-audit)
+  still records outstanding runtime notice, license and provenance evidence
+  for public binaries. No signing or publication took place. No system
+  packages or user configuration changed. Milestone 10 is unstarted.
 
 ## Paste into a fresh session
 
 ```text
-Continue App Kit Milestone 9 in /home/vindao/Work/native-app-kit on main.
-Read AGENTS.md, docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md,
-docs/RELEASE_NOTES.md, docs/DEVELOPMENT.md, docs/PLATFORM_SUPPORT.md,
-docs/UPSTREAM_SOURCES.md and ADR 0010. Check Git status and history and run
-the documented Counter and scaffold baseline before editing.
+Continue App Kit in /home/vindao/Work/native-app-kit on main at the Milestone 9
+final handoff. Read AGENTS.md, docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md,
+docs/DEVELOPMENT.md, docs/PLATFORM_SUPPORT.md and docs/UPSTREAM_SOURCES.md.
+Check Git status and history and run the documented Counter and scaffold
+baseline before editing.
 
-The Linux 0.1.0-dev.1 checks passed at source checkpoint 5314d0b. Continue the same
-milestone: obtain approval for the private OscarLawrence/app-kit matrix
-or use authorized native macOS arm64 and Windows x86-64 runners. Record
-the exact candidate source revision, app/platform/artifact checks,
-warnings, and actual runtime contents. Keep historical hosted probe
-results explicitly separate. Keep system packages and user configuration
-outside scope. Do not sign or publish without authorization.
-Commit the verification checkpoint and separate handoff. Do not start
-Milestone 10 in this session.
+Milestone 9 is complete. Start Milestone 10 — Android builds and packaging:
+pin a Qt Android/host SDK, NDK, JDK and Android tools; cross-build Counter from
+the shared kit with a minimal mobile entry point; build an APK for emulator
+and ARM64 device verification; keep desktop presets working. Follow the
+roadmap acceptance criteria, record exact commands, results, warnings and
+unverified targets, and update the docs and handoff. Keep system packages,
+user configuration, remote pushes, signing and publishing outside scope
+unless I approve them.
 ```
