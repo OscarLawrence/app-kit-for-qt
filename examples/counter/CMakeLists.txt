@@ -10,12 +10,31 @@ qt_add_qml_module(counter_module
 target_link_libraries(counter_module PRIVATE Qt6::Quick Qt6::QuickControls2 nak_controls)
 nak_cxx(counter_module)
 
-qt_add_executable(counter main.cpp)
-target_link_libraries(counter PRIVATE counter_moduleplugin nak_controlsplugin nak_controls nak_capture)
+if(ANDROID)
+    qt_add_executable(counter android_main.cpp)
+    set_target_properties(counter PROPERTIES
+        QT_ANDROID_PACKAGE_NAME "dev.nativeappkit.Counter"
+        QT_ANDROID_APP_NAME "Counter"
+        QT_ANDROID_MIN_SDK_VERSION 28
+        QT_ANDROID_TARGET_SDK_VERSION 36
+        QT_ANDROID_COMPILE_SDK_VERSION 36
+        QT_ANDROID_SDK_BUILD_TOOLS_REVISION "37.0.0"
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_VERSION_CODE 1
+    )
+    target_link_libraries(counter PRIVATE Qt6::Svg)
+    qt_import_plugins(counter INCLUDE Qt6::QSvgPlugin)
+else()
+    qt_add_executable(counter main.cpp)
+    target_link_libraries(counter PRIVATE nak_capture)
+    install(TARGETS counter RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    install(FILES "${PROJECT_SOURCE_DIR}/LICENSE"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/native-app-kit")
+endif()
+target_link_libraries(counter PRIVATE counter_moduleplugin nak_controlsplugin nak_controls)
 target_compile_definitions(counter PRIVATE COUNTER_VERSION="${PROJECT_VERSION}")
 nak_cxx(counter)
 
-install(TARGETS counter RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     install(FILES dev.nativeappkit.Counter.desktop
         DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
@@ -23,8 +42,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
         RENAME dev.nativeappkit.Counter.svg)
 endif()
-install(FILES "${PROJECT_SOURCE_DIR}/LICENSE"
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/native-app-kit")
 
 if(BUILD_TESTING)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Test)

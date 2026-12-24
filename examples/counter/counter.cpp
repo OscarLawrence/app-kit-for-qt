@@ -2,6 +2,10 @@
 
 #include <limits>
 
+Counter::Counter(int initialCount) : count_(qMax(0, initialCount))
+{
+}
+
 int Counter::count() const
 {
     return count_;

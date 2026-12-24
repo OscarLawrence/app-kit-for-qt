@@ -20,6 +20,94 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/native-app-kit verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 10 verification
+
+Started on clean `main` at `d6598cc` (ahead of `origin/main` by two)
+on Linux x86-64, GCC 16.2.1, system Qt 6.12.1, CMake 4.5.1 and GNU Make
+4.4.1. All local outputs are in ignored `out/m10/` and `out/build/`.
+
+### Desktop baseline and retest
+
+Before editing, ran:
+
+```sh
+mkdir -p out/m10/baseline/{captures,tmp}
+export TMPDIR="$PWD/out/m10/baseline/tmp"
+unset QML_IMPORT_PATH QML2_IMPORT_PATH
+cmake --preset dev-make --fresh
+cmake --build --preset dev-make --clean-first --parallel 3
+env -u DISPLAY -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+  QT_FORCE_STDERR_LOGGING=1 COUNTER_CAPTURE_DIR="$PWD/out/m10/baseline/captures" \
+  ctest --preset dev-make -V --output-on-failure --no-tests=error
+cmake --build --preset dev-make --target all_qmllint
+cmake --install out/build/dev-make --prefix out/m10/baseline/stage
+desktop-file-validate out/m10/baseline/stage/share/applications/dev.nativeappkit.Counter.desktop
+python3 tests/scaffold_tests.py -v
+/usr/bin/python3 tests/scaffold_tests.py -v
+python3 tools/scaffold/native-app-kit verify-snapshot
+```
+
+Configure, build, CTest 3/3 (16 Qt Test passes, zero skips), QML lint,
+staging and desktop metadata validation passed. Inspected
+`normal-mouse.png`, `compact-keyboard.png` and `compact-rtl-long.png`: the
+SVG, count, focus outline and RTL layout were visible. Scaffold passed 4/4
+on Python 3.15.3 and 3.14.10; all 18 files at `0.1.0-git.7530b84` verified.
+Logs: `out/m10/baseline/{counter,scaffold}.log`.
+
+After editing, repeated configure, build, CTest and lint with `dev-make`
+and `dev` (`PATH="$PWD/out/m5/ninja/usr/bin:$PATH"`, Ninja 1.13.2), using
+`out/m10/desktop` and `out/m10/ninja` as the evidence directories. Also ran
+staged install and desktop metadata validation in both directories.
+Both passed CTest 3/3 (16 Qt Test passes, zero skips); their three
+captures matched the pre-edit captures byte-for-byte. The existing two
+optional `WrapVulkanHeaders` misses, missing LinguistTools and two offscreen
+`propagateSizeHints()` warnings recurred. There were no compiler or QML
+diagnostics. Repeated the scaffold commands with the same results
+(`out/m10/scaffold-final.log`).
+
+`bash out/m10/host-entry-smoke.sh` also built `android_main.cpp` as a Linux
+native executable in an isolated source copy (Make, `BUILD_TESTING=OFF`,
+`NAK_WITH_OMARCHY=OFF`). It mapped on a private headless Sway compositor,
+received Tab and two Space inputs from `wtype`, wrote `[General]` / `count=2`
+to the isolated XDG config directory, and rendered count 2 again in a new
+process after `SIGKILL`. Inspected `out/m10/host-entry/{cold,restarted}.png`.
+The first attempt's window readiness check did not match Sway's JSON
+formatting; a `jq` predicate for the actual process ID fixed the check.
+Sway reported missing `swaybg`; the app logs were empty. This exercised the
+entry point and restart behavior on Linux.
+
+### Android provisioning
+
+The [pinned workflow](ANDROID.md) defines the toolchain, debug test path,
+API and ABI choices and release gates. This host has readable and writable
+`/dev/kvm`. Verified the downloaded Platform Tools archive against the
+Google repository catalog (`sha1sum -c`) and ran
+`out/m10/sdk/platform-tools/adb version`: 37.0.4-17106620.
+
+The Qt 6.12.1 Linux host, ARM64 and x86-64 archives were located with
+`aqtinstall` `3.3.1.dev79`. The three `aqt install-qt` commands from the
+workflow were run with `-k -d "$PWD"` in separate download directories.
+`ftp.fau.de` returned `Read timed out` for host ICU, ARM64 Qt Tools and
+x86-64 Qt Declarative. A retry with `-c "$PWD/out/m10/aqt.ini"` (15 s
+connection, 180 s response) and `--base
+https://mirror.accum.se/mirror/qt.io/qtproject/` returned `IncompleteRead`
+for target archives. Resumable archive acquisition is under `out/m10/`;
+the initial and retry logs are `qt-{host,arm64,x86}*.log`.
+
+With `NAK_ANDROID_QT="$PWD/out/m10/qt/6.12.1"`,
+`ANDROID_SDK_ROOT="$PWD/out/m10/sdk"` and the extracted Ninja on `PATH`,
+`cmake --preset android -B out/m10/configure-preflight --fresh` failed
+because `android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake` was still
+missing. CMake also printed the consequent Ninja/compiler diagnostics
+(`out/m10/configure-preflight.log`). No Android cross-build, package
+contents, install, QML/SVG, private settings, resume, restart or AAB splits
+have been verified yet. Keep both ABIs and all API levels unverified until
+the target checks pass.
+
+The user approved a disposable debug key under `out/m10/` for the
+emulator, phone and local AAB split installation. No production signing,
+publishing, push, system packages or user configuration changes.
+
 ## Milestone 9 verification
 
 Linux x86-64 on Omarchy 4.6.1, GCC 16.2.1, Qt 6.12.1, CMake 4.5.1,

@@ -1,8 +1,9 @@
 # Mobile compatibility assessment
 
 Milestone 5.1 reviewed the existing source and desktop generator. The
-recommendations below are candidates for Android and iOS, which have no build,
-runtime or device verification yet. Start each platform milestone with a small
+recommendations below are candidates for Android and iOS. See the
+[Milestone 10 Android Counter workflow](ANDROID.md) for the current
+implementation and verification. Start each platform milestone with a small
 native build of the existing Counter backend and Qt Quick UI.
 
 ## What can carry over
@@ -134,7 +135,7 @@ release claims. See [license policy](UPSTREAM_SOURCES.md#license-policy).
   cancellation and partial results usable at compact widths.
 
 Implement adapters or shared components only after a concrete app or
-device test proves the need. See [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--planned).
+device test proves the need. See [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--in-progress).
 
 References: [Qt for Android setup](https://doc.qt.io/qt-6/android-getting-started.html),
 [Qt for iOS](https://doc.qt.io/qt-6/ios.html),

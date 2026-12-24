@@ -7,14 +7,23 @@ ThemedWindow {
     id: window
 
     required property Counter counter
+    readonly property bool mobile: Qt.platform.os === "android"
     readonly property bool captureReady: mark.status === Image.Ready
 
-    visible: true
-    width: 520
-    height: 416
-    minimumWidth: 320
-    minimumHeight: Math.max(336, Math.ceil(column.implicitHeight + 2 * theme.metrics.spaceXl))
+    visibility: mobile ? Window.Maximized : Window.Windowed
+    minimumWidth: mobile ? 0 : 320
+    minimumHeight: mobile ? 0 : Math.max(336, Math.ceil(column.implicitHeight + 2 * theme.metrics.spaceXl))
     title: qsTr("Counter")
+
+    Binding on width {
+        when: !window.mobile
+        value: 520
+    }
+
+    Binding on height {
+        when: !window.mobile
+        value: 416
+    }
 
     ColumnLayout {
         id: column
@@ -91,7 +100,7 @@ ThemedWindow {
             id: countButton
             objectName: "countButton"
             Layout.fillWidth: true
-            Layout.minimumHeight: Math.max(window.theme.metrics.controlHeight, implicitHeight)
+            Layout.minimumHeight: Math.max(window.mobile ? 48 : 0, window.theme.metrics.controlHeight, implicitHeight)
             focusPolicy: Qt.StrongFocus
             text: qsTr("Count")
             font.pixelSize: window.theme.bodySize
@@ -112,6 +121,7 @@ ThemedWindow {
 
         Label {
             objectName: "keyboardHint"
+            visible: !window.mobile
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap

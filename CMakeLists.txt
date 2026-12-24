@@ -1,9 +1,19 @@
 cmake_minimum_required(VERSION 3.25)
 project(NativeAppKit VERSION 0.1.0 LANGUAGES CXX)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+if(ANDROID)
+    find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Quick QuickControls2 Svg)
+    set(testing_default OFF)
+else()
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+    set(testing_default ON)
+endif()
 qt_standard_project_setup(REQUIRES 6.8)
 
+option(BUILD_TESTING "Build the host tests" ${testing_default})
+if(ANDROID AND BUILD_TESTING)
+    message(FATAL_ERROR "Counter's CTest suite runs on the host. Configure Android with BUILD_TESTING=OFF.")
+endif()
 include(CTest)
 include(GNUInstallDirs)
 

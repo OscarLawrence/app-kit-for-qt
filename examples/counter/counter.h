@@ -12,6 +12,7 @@ class Counter final : public QObject
 
 public:
     using QObject::QObject;
+    explicit Counter(int initialCount);
 
     int count() const;
     Q_INVOKABLE void increment();

@@ -27,6 +27,11 @@ and [mobile assessment](MOBILE_COMPATIBILITY.md).
 
 Counter's app-owned `counter_module` embeds `Main.qml` and the SVG in `NativeAppKit.Counter`. `nak_controls` embeds the shared `NativeAppKit.Controls` module, which contains `ThemedWindow` and the types it consumes. The app and window test link the generated static plugins and inject `Counter`, `Theme` and `UiLanguage` as required properties before `QQmlApplicationEngine::loadFromModule`. The state test links the Counter backing target directly. `nak_core` supplies identity, paths, logging, preferences and atomic save; `nak_platform` exposes Qt system appearance and the optional Linux adapter. `nak_capture` uses public Qt Quick and the core atomic-save helper, and serves the app's capture CLI and the window tests.
 
+Android Counter uses those same backing targets and QML modules with
+`examples/counter/android_main.cpp`. The entry point owns checked private
+settings for the tally and uses Qt's activity and packaging tooling. See
+[ADR 0011](decisions/0011-android-counter-build.md).
+
 `examples/focus/` is a standalone project generated in Milestone 6 from the pinned `0.1.0-git.7530b84` kit snapshot and its own kit packaging. Its app-owned `FocusTimer`, `FocusStore`, `FocusClock` and `FocusNotifier` keep duration validation, deadline reconciliation, transition policy, persistence and notification requests in C++ independent of the window. `main` injects the system clock and desktop notifier; tests inject fakes. See [ADR 0007](decisions/0007-focus-timer-clock-and-notifications.md).
 
 `examples/markdown/` is a standalone project using the same snapshot and

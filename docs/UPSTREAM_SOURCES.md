@@ -33,6 +33,15 @@ Milestone 7 imported no upstream source or assets; Markdown uses public Qt
 APIs and retains the generator's pinned kit and notices.
 Milestones 8 and 9 imported no upstream source or assets.
 
+Milestone 10 uses the [Qt 6.12.1 Android SDK](ANDROID.md) and the standard
+Qt activity and Gradle wrapper supplied by that SDK. The Counter entry point
+and package configuration are App Kit source; Qt templates are consumed
+from the SDK at build time. An Android release needs the exact APK/AAB and
+split runtime inventory, including Qt and QML plugins, the NDK C++ runtime,
+Java dependencies and applicable notices, source and replacement or
+relinking requirements. These conditions still need to be verified before
+redistribution.
+
 ## Development artifact audit
 
 The source candidate includes the root MIT license and generated-project MIT

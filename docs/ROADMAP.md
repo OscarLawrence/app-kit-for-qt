@@ -142,7 +142,7 @@ publication took place. See
 [M9 verification](DEVELOPMENT.md#milestone-9-verification). Milestone 10 may
 start in a fresh session.
 
-## 10. Android builds and packaging — planned
+## 10. Android builds and packaging — in progress
 
 - After M9, pin a Qt Android/host SDK, NDK, JDK and Android tools. Cross-build
   Counter from the shared kit with a minimal mobile entry point; build an APK
@@ -152,6 +152,11 @@ start in a fresh session.
 - Produce an AAB, record toolchain, API/ABI coverage and package contents,
   and verify split installation through an approved path. Document the
   production signing and update gates separately.
+
+The [Android Counter workflow](ANDROID.md) defines the toolchain pins and
+two-ABI package path. See
+[verification](DEVELOPMENT.md#milestone-10-verification) for the current
+build and runtime evidence.
 
 ## 11. iOS builds and packaging — planned
 

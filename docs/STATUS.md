@@ -1,7 +1,11 @@
 # Status
 
-**Current checkpoint:** Milestone 9 — complete `0.1.0-dev.1` desktop
-development source candidate (2026-12-24). Linux x86-64 passed the Counter
+**Current checkpoint:** Milestone 10 — Android Counter implementation and
+toolchain provisioning. See the [Android workflow](ANDROID.md) and
+[verification](DEVELOPMENT.md#milestone-10-verification).
+
+Milestone 9 completed the `0.1.0-dev.1` desktop development source candidate
+(2026-12-24). Linux x86-64 passed the Counter
 baseline, fresh offline generation and build, stage and Arch checks for the
 probe and three reference apps, and a Wayland probe launch by desktop ID.
 Image Converter gained keyboard batch browsing and more legible option
@@ -41,7 +45,7 @@ direction for Milestone 15. Focus and Markdown used the existing Python generato
 - The generated Packaging Probe passed Release builds with Make and Ninja, tests, QML lint, staged startup, Arch checksum/build/check/package, extracted package startup and isolated native Wayland launch by desktop ID. The workflow passed `actionlint`; NSIS compiled a fixture installer on Linux. See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification).
 - Milestone 5.1: adopted App Kit for the native desktop/mobile product,
   kept technical identifiers stable, documented a pre-release naming plan
-  and added evidence-based [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--planned).
+  and added evidence-based [mobile milestones](ROADMAP.md#10-android-builds-and-packaging--in-progress).
   The [mobile compatibility assessment](MOBILE_COMPATIBILITY.md) identifies
   reusable code and the likely lifecycle, interaction, data, toolchain and
   distribution gaps. No mobile implementation or target verification.

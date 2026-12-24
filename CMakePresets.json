@@ -17,11 +17,29 @@
       "displayName": "Development (Unix Makefiles)",
       "inherits": "dev",
       "generator": "Unix Makefiles"
+    },
+    {
+      "name": "android",
+      "displayName": "Android Counter (ARM64 and x86-64)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "toolchainFile": "$env{NAK_ANDROID_QT}/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "OFF",
+        "QT_HOST_PATH": "$env{NAK_ANDROID_QT}/gcc_64",
+        "ANDROID_SDK_ROOT": "$env{ANDROID_SDK_ROOT}",
+        "ANDROID_NDK_ROOT": "$env{ANDROID_SDK_ROOT}/ndk/30.0.16248370",
+        "ANDROID_PLATFORM": "android-28",
+        "QT_ANDROID_ABIS": "arm64-v8a;x86_64",
+        "QT_ANDROID_MULTI_ABI_FORWARD_VARS": "ANDROID_PLATFORM"
+      }
     }
   ],
   "buildPresets": [
     { "name": "dev", "configurePreset": "dev" },
-    { "name": "dev-make", "configurePreset": "dev-make" }
+    { "name": "dev-make", "configurePreset": "dev-make" },
+    { "name": "android", "configurePreset": "android" }
   ],
   "testPresets": [
     { "name": "dev", "configurePreset": "dev" },
