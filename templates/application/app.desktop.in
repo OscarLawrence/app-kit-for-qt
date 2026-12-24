@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=@NAK_DESKTOP_NAME@
+Exec=@NAK_SLUG@
+Icon=@NAK_APP_ID@
+Terminal=false
+Categories=Utility;

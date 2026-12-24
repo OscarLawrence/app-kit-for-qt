@@ -1,0 +1,55 @@
+# @NAK_SLUG@
+
+A compiled, local-first Qt Quick starter. **Toggle** changes the sample state;
+use **Tab** to focus it and **Space** to activate it. Replace the sample backend
+and view with the application's actual behavior.
+
+- Executable: `@NAK_SLUG@`
+- Application ID: `@NAK_APP_ID@`
+- QML module: `@NAK_QML_URI@`
+
+## Build and run
+
+Use CMake 3.25+, a C++20 compiler, Qt 6.8+ (Quick, Quick Controls, Qt Test for
+tests, and the SVG image plugin at runtime), and Ninja or GNU Make. Point
+`CMAKE_PREFIX_PATH` at your SDK in an ignored `CMakeUserPresets.json` if Qt is
+not on CMake's default search path. With the SDK installed, configure and build
+can run offline and do not require a separate Native App Kit checkout.
+
+```sh
+cmake --preset dev
+cmake --build --preset dev
+ctest --preset dev --output-on-failure --no-tests=error
+cmake --build --preset dev --target all_qmllint
+./out/build/dev/@NAK_SLUG@
+```
+
+Use `dev-make` in all commands and output paths if GNU Make is available in
+place of Ninja. On Windows run from the compiler environment with the Qt
+runtime available and use `@NAK_SLUG@.exe`. Configure with `-DBUILD_TESTING=OFF`
+if you do not need Qt Test.
+
+## Capture and stage
+
+```sh
+./out/build/dev/@NAK_SLUG@ --capture out/starter.png --theme dark --size 320x280
+cmake --install out/build/dev --prefix out/stage
+```
+
+Capture uses an existing output parent and isolated offscreen rendering.
+Try `--theme light` and `--text-scale 1.5` for another layout check. The staged
+install uses the Qt SDK/runtime on the host. Linux also stages desktop and icon
+metadata. Platform deployment tooling and distributable packages are separate
+from this starter; see [notices](THIRD_PARTY.md) before redistribution.
+
+## Toolkit
+
+`third_party/native-app-kit/manifest.json` pins the vendored version, Git commit,
+archive digest and individual source digests. Update it deliberately with the
+matching source tree from a newly generated sibling project and review the
+vendor diff; keep changes to this app outside the vendor directory.
+
+On Linux, Auto appearance can read Omarchy theme/language when present. Build
+with `-DNAK_WITH_OMARCHY=OFF` to omit the adapter, or set `omarchy=false` in the
+`[integration]` section of the app's `preferences.ini` in its Qt app-config
+directory. The adapter only reads and watches desktop state.

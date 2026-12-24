@@ -1,6 +1,8 @@
 # Architecture
 
-The design was accepted in Milestone 1. Milestone 2 implemented Counter; Milestone 3 extracts the toolkit used by Counter.
+The design was accepted in Milestone 1. Milestone 2 implemented Counter,
+Milestone 3 extracted its shared toolkit, and Milestone 4 made the toolkit
+available to standalone projects through the generator.
 
 ## Boundaries
 
@@ -44,4 +46,4 @@ packaging/, .github/workflows/    M5: staged distributions and native CI
 examples/{focus,markdown,image-converter}/  M6–8: generator-produced projects
 ```
 
-Independent apps build the same versioned source dependency from their own checkout; see [ADR 0002](decisions/0002-source-distribution.md). Avoid template-only copies of runtime code and example-only build paths. The Counter can serve as a kit development fixture without becoming a special production template. Do not expose a public framework for every platform capability; introduce interfaces at real app/test boundaries.
+Independent apps build the same versioned source dependency from their own checkout; see [ADR 0002](decisions/0002-source-distribution.md). The starter owns its backend, QML, metadata and entry point. Its CMake builds the vendored `kit/` subdirectory and uses the same toolkit targets as Counter. Python and Git are not needed to build a generated app. Avoid template-only copies of runtime code and example-only build paths. Counter serves as a kit development fixture. Do not expose a public framework for every platform capability; introduce interfaces at real app/test boundaries.

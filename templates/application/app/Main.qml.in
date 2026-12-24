@@ -1,0 +1,79 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import NativeAppKit.Controls
+
+ThemedWindow {
+    id: window
+
+    required property Backend backend
+    readonly property bool captureReady: mark.status === Image.Ready
+
+    visible: true
+    width: 520
+    height: 360
+    minimumWidth: 320
+    minimumHeight: Math.max(256, Math.ceil(content.implicitHeight + 2 * theme.metrics.spaceXl))
+    title: qsTr(@NAK_STRING_NAME@)
+
+    ColumnLayout {
+        id: content
+
+        anchors.fill: parent
+        anchors.margins: window.theme.metrics.spaceXl
+        spacing: window.theme.metrics.spaceLg
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: window.theme.metrics.spaceMd
+
+            Image {
+                id: mark
+                Layout.preferredWidth: window.theme.metrics.spaceXxl
+                Layout.preferredHeight: window.theme.metrics.spaceXxl
+                source: "icon.svg"
+                sourceSize.width: 64
+                sourceSize.height: 64
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: window.title
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: window.theme.titleSize
+                font.weight: Font.DemiBold
+            }
+        }
+
+        Label {
+            objectName: "status"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.Wrap
+            text: window.backend.active ? qsTr("Active") : qsTr("Inactive")
+            color: window.theme.colors.foreground
+        }
+
+        Button {
+            id: toggleButton
+            objectName: "toggleButton"
+            Layout.fillWidth: true
+            Layout.minimumHeight: Math.max(window.theme.metrics.controlHeight, implicitHeight)
+            focusPolicy: Qt.StrongFocus
+            text: qsTr("Toggle")
+            onClicked: window.backend.toggle()
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -window.theme.metrics.spaceXs
+                visible: toggleButton.visualFocus
+                color: "transparent"
+                border.color: window.theme.colors.focus
+                border.width: 2
+                radius: window.theme.metrics.radiusSmall
+            }
+        }
+    }
+}

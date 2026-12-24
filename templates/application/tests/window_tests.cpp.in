@@ -1,0 +1,55 @@
+#include "Backend.h"
+#include "theme.h"
+#include "ui_language.h"
+
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QTest>
+
+class WindowTests : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void togglesFromKeyboard();
+};
+
+void WindowTests::togglesFromKeyboard()
+{
+    QTest::failOnWarning();
+    Backend backend;
+    nak::Theme theme;
+    theme.update({}, Qt::ColorScheme::Dark);
+    nak::UiLanguage language({}, {});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({
+        {QStringLiteral("backend"), QVariant::fromValue(&backend)},
+        {QStringLiteral("theme"), QVariant::fromValue(&theme)},
+        {QStringLiteral("uiLanguage"), QVariant::fromValue(&language)}
+    });
+    engine.loadFromModule("@NAK_QML_URI@", "Main");
+    QCOMPARE(engine.rootObjects().size(), 1);
+    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+    QVERIFY(window);
+    QCOMPARE(window->title(), QStringLiteral(@NAK_STRING_NAME@));
+    auto *button = window->findChild<QQuickItem *>(QStringLiteral("toggleButton"));
+    auto *status = window->findChild<QQuickItem *>(QStringLiteral("status"));
+    QVERIFY(button);
+    QVERIFY(status);
+    QCOMPARE(status->property("text").toString(), QStringLiteral("Inactive"));
+    window->requestActivate();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    QVERIFY(QTest::qWaitForWindowActive(window));
+    QTRY_VERIFY(window->property("captureReady").toBool());
+    QTest::keyClick(window, Qt::Key_Tab);
+    QTRY_VERIFY(button->hasActiveFocus());
+    QVERIFY(button->property("visualFocus").toBool());
+    QTest::keyClick(window, Qt::Key_Space);
+    QTRY_VERIFY(backend.active());
+    QTRY_COMPARE(status->property("text").toString(), QStringLiteral("Active"));
+}
+
+QTEST_MAIN(WindowTests)
+#include "window_tests.moc"

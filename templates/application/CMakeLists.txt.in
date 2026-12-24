@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.25)
+project(NativeStarter VERSION 0.1.0 LANGUAGES CXX)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+qt_standard_project_setup(REQUIRES 6.8)
+include(CTest)
+include(GNUInstallDirs)
+
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml")
+add_subdirectory(third_party/native-app-kit/kit)
+
+set_source_files_properties(app/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
+set_source_files_properties(app/icon.svg PROPERTIES QT_RESOURCE_ALIAS icon.svg)
+qt_add_qml_module(starter_module
+    STATIC
+    URI @NAK_QML_URI@
+    CLASS_NAME StarterPlugin
+    OUTPUT_DIRECTORY "${QT_QML_OUTPUT_DIRECTORY}/@NAK_QML_PATH@"
+    IMPORTS NativeAppKit.Controls
+    SOURCES app/Backend.h app/Backend.cpp
+    QML_FILES app/Main.qml
+    RESOURCES app/icon.svg
+)
+target_include_directories(starter_module PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/app")
+target_link_libraries(starter_module PRIVATE Qt6::Quick Qt6::QuickControls2 nak_controls)
+nak_cxx(starter_module)
+
+qt_add_executable(starter_app app/main.cpp)
+set_target_properties(starter_app PROPERTIES OUTPUT_NAME "@NAK_SLUG@")
+target_compile_definitions(starter_app PRIVATE STARTER_VERSION="${PROJECT_VERSION}")
+target_link_libraries(starter_app PRIVATE starter_moduleplugin nak_controlsplugin nak_controls nak_capture)
+nak_cxx(starter_app)
+
+install(TARGETS starter_app RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES app.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications" RENAME @NAK_APP_ID@.desktop)
+    install(FILES app/icon.svg DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
+        RENAME @NAK_APP_ID@.svg)
+endif()
+install(FILES LICENSE THIRD_PARTY.md DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/@NAK_APP_ID@")
+install(FILES third_party/native-app-kit/LICENSE
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/@NAK_APP_ID@" RENAME NativeAppKit-LICENSE)
+install(FILES third_party/native-app-kit/manifest.json
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/@NAK_APP_ID@" RENAME NativeAppKit-manifest.json)
+
+if(BUILD_TESTING)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+    add_executable(starter_state_tests tests/state_tests.cpp)
+    target_link_libraries(starter_state_tests PRIVATE starter_module Qt6::Test)
+    nak_cxx(starter_state_tests)
+    add_test(NAME starter.state COMMAND starter_state_tests)
+
+    qt_add_executable(starter_window_tests tests/window_tests.cpp)
+    target_link_libraries(starter_window_tests PRIVATE
+        starter_module starter_moduleplugin nak_controlsplugin nak_controls Qt6::Quick Qt6::Test)
+    nak_cxx(starter_window_tests)
+    add_test(NAME starter.window COMMAND starter_window_tests)
+    set_tests_properties(starter.window PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QPA_PLATFORMTHEME=")
+    set_tests_properties(starter.state starter.window PROPERTIES TIMEOUT 20)
+endif()

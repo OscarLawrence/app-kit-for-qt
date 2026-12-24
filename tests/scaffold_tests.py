@@ -1,0 +1,123 @@
+"""Contract tests for the standalone generator and installed skill."""
+
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT / "tools/scaffold/native-app-kit"
+
+
+class ScaffoldTests(unittest.TestCase):
+    def setUp(self):
+        scratch = ROOT / "out"
+        scratch.mkdir(exist_ok=True)
+        directory = tempfile.TemporaryDirectory(prefix="scaffold-test-", dir=scratch)
+        self.addCleanup(directory.cleanup)
+        self.parent = Path(directory.name)
+
+    def cli(self, *args, tool=TOOL):
+        return subprocess.run([sys.executable, str(tool), *args], cwd=self.parent,
+                              capture_output=True, encoding="utf-8", check=False)
+
+    def test_bad_inputs_leave_no_output(self):
+        for slug in ("../escape", "/absolute", r"one\two", "nul", "com1", "lpt9", "bad.",
+                     "double--dash", "Upper", "two words", "a" * 65):
+            with self.subTest(slug=slug):
+                result = self.cli("new", slug, "--display-name", "App")
+                self.assertNotEqual(result.returncode, 0)
+        cases = (("--app-id", "single"), ("--app-id", "org.example.bad;name"),
+                 ("--app-id", "org.example.CON"), ("--qml-uri", "QtQuick.Controls"),
+                 ("--qml-uri", "NativeAppKit.Controls"), ("--qml-uri", "Others..App"),
+                 ("--display-name", "\nInjected"), ("--display-name", "x\u2028y"),
+                 ("--display-name", "  "), ("--parent", "missing"))
+        for flag, value in cases:
+            with self.subTest(flag=flag, value=value):
+                result = self.cli("new", "sample", "--display-name", "App", flag, value)
+                self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list(self.parent.iterdir()), [])
+
+    def test_unicode_and_format_escapes(self):
+        parent = self.parent / "Projet été"
+        parent.mkdir()
+        name = r'Mon "été" < & \ 雪 @NAK_SLUG@'
+        result = self.cli("new", "summer-app", "--display-name", name, "--parent", str(parent),
+                          "--app-id", "org.example.Summer", "--qml-uri", "Example.Days")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        app = parent / "summer-app"
+        desktop = (app / "app.desktop").read_text(encoding="utf-8")
+        cpp = (app / "app/main.cpp").read_text(encoding="utf-8")
+        qml = (app / "app/Main.qml").read_text(encoding="utf-8")
+        cmake = (app / "CMakeLists.txt").read_text(encoding="utf-8")
+        self.assertIn("Name=" + name.replace("\\", "\\\\") + "\n", desktop)
+        self.assertIn('QStringLiteral(' + json.dumps(name, ensure_ascii=False) + ')', cpp)
+        self.assertIn('qsTr(' + json.dumps(name, ensure_ascii=False) + ')', qml)
+        self.assertIn('Icon=org.example.Summer\n', desktop)
+        self.assertIn('URI Example.Days\n', cmake)
+        self.assertIn('Exec=summer-app\n', desktop)
+
+        vendor = app / "third_party/native-app-kit"
+        manifest = json.loads((vendor / "manifest.json").read_bytes())
+        actual_files = {file.relative_to(vendor).as_posix() for file in vendor.rglob("*") if file.is_file()}
+        self.assertEqual(actual_files, set(manifest["files"]) | {"manifest.json"})
+        for path, digest in manifest["files"].items():
+            self.assertEqual(hashlib.sha256((vendor / path).read_bytes()).hexdigest(), digest)
+
+    def test_existing_paths_and_publish_race(self):
+        sample = self.parent / "sample"
+        sample.mkdir()
+        (sample / "edits").write_text("keep", encoding="utf-8")
+        result = self.cli("new", "sample", "--display-name", "App")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list(sample.iterdir()), [sample / "edits"])
+        self.assertEqual((sample / "edits").read_text(encoding="utf-8"), "keep")
+        if sys.platform != "win32":
+            (self.parent / "dangling").symlink_to(self.parent / "absent")
+            result = self.cli("new", "dangling", "--display-name", "App")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertTrue((self.parent / "dangling").is_symlink())
+
+        stage = runpy.run_path(str(TOOL))["staged_directory"]
+        racing = self.parent / "racing"
+        with self.assertRaises(FileExistsError):
+            with stage(self.parent, racing.name) as tree:
+                (tree / "completed").touch()
+                racing.mkdir()  # A target that regular POSIX rename could replace.
+        self.assertEqual(list(racing.iterdir()), [])
+        self.assertEqual(list(self.parent.glob(".native-app-kit-*")), [])
+
+    def test_installed_payload_and_failure_cleanup(self):
+        result = self.cli("install-skill", "--skills-dir", str(self.parent))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        skill = self.parent / "make-native-app"
+        self.assertTrue((skill / "SKILL.md").is_file())
+        installed = skill / "bundle/tools/scaffold/native-app-kit"
+        result = self.cli("install-skill", "--skills-dir", str(self.parent))
+        self.assertNotEqual(result.returncode, 0)
+        result = self.cli("verify-snapshot", tool=installed)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        template = skill / "bundle/templates/application/tests/state_tests.cpp"
+        original = template.read_bytes()
+        template.unlink()
+        result = self.cli("new", "sample", "--display-name", "App", tool=installed)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list(self.parent.iterdir()), [skill])
+        template.write_bytes(original)
+        result = self.cli("new", "sample", "--display-name", "App", tool=installed)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (installed.parent / "snapshot/kit.zip").write_bytes(b"corrupted")
+        result = self.cli("new", "another", "--display-name", "App", tool=installed)
+        self.assertIn("SHA-256 mismatch", result.stderr)
+        self.assertFalse((self.parent / "another").exists())
+        self.assertEqual(list(self.parent.glob(".native-app-kit-*")), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
