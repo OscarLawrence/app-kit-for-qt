@@ -27,8 +27,8 @@ apps or stored data:
 
 Historical decisions, verification records and release notes keep the old names.
 
-The local directory and the GitHub repository are renamed only with the owner's
-approval.
+With the owner's approval, the GitHub repository and local directory were
+renamed to `qt-app-kit` on 2026-12-25, keeping the history.
 
 ## Licensing defaults
 
