@@ -31,9 +31,10 @@ at `b1a4a0b` verified the baseline simulator and device build. See
 | iOS | Qt 6.12.1 for iOS (`ios_simulator_arm64` and `ios_device`) with macOS host Qt and Xcode 16 or newer; Xcode `Counter.app` bundle with icon asset catalog | Hosted run [51657020942](https://github.com/OscarLawrence/app-kit/actions/runs/51657020942) on `macos-15-arm64` (Xcode 16.4, SDK 18.5) at `01baa6b` passed: iPhone 17 Pro simulator (iOS 26.2) arm64 build/install/launch, QML/SVG, seeded count 7 restore, Count tap to 8 with changed-count background save (`count=8` after tap/restart), Arabic/RTL switch (mirrored mark), safe areas/rotation (landscape tap to 8), no unexpected keyboard/text field, dark appearance, icon/localization plist checks, home-screen icon, and an unsigned arm64 `iphoneos` build with icon/localization checks. Counter has no text input, so keyboard presentation for a text field remains unverified. Run [51685119507](https://github.com/OscarLawrence/app-kit/actions/runs/51685119507) at `63487ed` added the Milestone 12 [mobile probe](../examples/mobile-probe/): text keyboard, draft restore, notifications, document export/import, large text, RTL and rotation on the simulator. Device install/launch, provisioning, signing, archive, IPA/TestFlight remain unverified. |
 
 The Focus, Markdown and Image Converter reference apps also build for Android
-and passed workflow checks on the API 36 x86-64 emulator
-([Milestone 14](DEVELOPMENT.md#milestone-14-verification)). Their iOS builds and
-physical-device behaviour are unverified.
+and passed workflow checks on the API 36 x86-64 emulator and an Android 14 ARM64
+phone ([Milestone 14](DEVELOPMENT.md#milestone-14-verification)). Their iOS
+Simulator builds pass Focus and draft tests; document export/import and image
+import are not yet verified there. iOS devices are unverified.
 
 See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for
 commands, warnings and runner limitations. The [Focus reference app](DEVELOPMENT.md#milestone-6-verification)

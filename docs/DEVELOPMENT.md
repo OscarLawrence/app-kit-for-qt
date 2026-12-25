@@ -2149,8 +2149,31 @@ and dark theme. The same debug APKs (arm64-v8a and x86_64).
 In landscape the Android keyboard opens its full-screen text field over the
 Markdown editor. The apps were uninstalled and the test files removed.
 
+### iOS Simulator
+
+`reference-apps-ios.yml` runs `tests/ios-reference/` on a hosted macOS runner.
+Run 51754999528 built all three apps and passed 3 of 5 tests:
+
+| Test | Result |
+|---|---|
+| Focus: reminder in the background, running state resumes | Passed |
+| Focus: denial, paused state resumes, landscape | Passed |
+| Markdown: draft survives termination, landscape | Passed |
+| Markdown: cancel, export, import | Failed: the edit menu stayed open while typing and swallowed the Export tap. |
+| Image Converter: convert, restore, export, import | Failed in the test: the multi-file picker was not confirmed with Open. Conversion, restore and export passed before that. |
+
+The menu now closes on typing (checked on the Android emulator, desktop tests
+pass), the test confirms the picker, and the workflow compares exported image
+bytes. Run 51757320595 with these fixes **did not start**: GitHub reported
+failed account payments or a spending limit. The fixes are unverified on iOS.
+
+The first run's picker listed the exported image as "Zero KB". The app had read
+the file back and reported it exported; the new byte comparison has not run, so
+this is open.
+
+The Markdown fix was not rerun on hosted macOS and Windows or on the phone.
+
 ### Not verified
 
-The reference apps on the iOS Simulator (`reference-apps-ios.yml` and
-`tests/ios-reference/` are written, linted with `actionlint` and never run), iOS
-devices. On the phone, portrait layout and large text were not checked.
+The two tests above on iOS, iOS devices, and on the phone portrait layout and
+large text.

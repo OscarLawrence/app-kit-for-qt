@@ -1,7 +1,7 @@
 # 0018: Reference apps on mobile
 
-Date: 2026-12-25. Status: accepted; verified on the Android emulator. iOS
-Simulator and physical-device verification of these apps is pending.
+Date: 2026-12-25. Status: accepted; verified on the Android emulator and an
+ARM64 phone, and in part on the iOS Simulator.
 
 - Each app has its own `mobile_main.cpp`, chosen by CMake for Android and iOS.
   Desktop entry points, CLIs, shortcuts and file behaviour are unchanged.

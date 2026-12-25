@@ -244,10 +244,9 @@ material and legal review belong to M17.
 
 ## 14. Mobile validation of reference apps — in progress
 
-Android emulator checks and desktop retests are recorded in
-[verification](DEVELOPMENT.md#milestone-14-verification). Open: run the iOS
-Simulator workflow (needs approval) and record physical-device evidence or an
-explicit deferral.
+Android emulator, ARM64 phone and desktop results are recorded in
+[verification](DEVELOPMENT.md#milestone-14-verification). Open: two iOS
+Simulator tests, waiting on GitHub billing.
 
 - After M12, run the packaged Focus, Markdown and Image Converter workflows
   on Android and the iOS Simulator. Build and test the three apps on hosted
