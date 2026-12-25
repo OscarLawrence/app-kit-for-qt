@@ -2121,6 +2121,10 @@ signing, and Windows or macOS builds of the changed starter view.
 
 ## Milestone 14 verification
 
+Run [51802457584](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51802457584)
+at `f17efef` was cancelled with no hosted macOS runner, so
+`testImportAfterRelaunch` has still not run.
+
 ### Hosted iOS run 51799500737
 
 At `e68370c`, finished 2026-12-25: four passed,
