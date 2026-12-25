@@ -1,11 +1,12 @@
 # Handoff: Milestone 14 waits for one iOS run
 
 - **Repository:** `main` of `OscarLawrence/app-kit-for-qt`, public. Pushed up
-  to `f17efef`; later commits are local until a push is approved.
+  to `cff9d37`; later commits are local until a push is approved.
 - **M14 open:** run 51799500737 passed 4 of 5 iOS tests. The system picker
   ignores taps on the exported Markdown file
   ([detail](DEVELOPMENT.md#hosted-ios-run-51799500737)).
-  `testImportAfterRelaunch` has not run (51802457584 got no runner). If it
+  `testImportAfterRelaunch` has not run (51802457584 and
+  51804604834 got no runner). If it
   passes, look at what the app leaves behind before importing; if it fails,
   suspect single-file selection or the picker.
 - **M15 complete:** a generated iOS app was only built and launched on the

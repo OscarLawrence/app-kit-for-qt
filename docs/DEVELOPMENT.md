@@ -2132,7 +2132,8 @@ signing, and Windows or macOS builds of the changed starter view.
 
 Run [51802457584](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51802457584)
 at `f17efef` was cancelled with no hosted macOS runner, so
-`testImportAfterRelaunch` has still not run.
+`testImportAfterRelaunch` has still not run. Run 51804604834 at `cff9d37` was
+cancelled the same way.
 
 ### Hosted iOS run 51799500737
 
