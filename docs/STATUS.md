@@ -1,12 +1,16 @@
 # Status
 
-**Current checkpoint:** Milestone 14 (mobile validation of the reference apps)
-is in progress (2026-12-25). Focus, Markdown and Image Converter run on the
-Android emulator with private drafts and sessions, export and reminders
-([ADR 0018](decisions/0018-reference-apps-on-mobile.md)) and passed on an ARM64
-phone. On the iOS Simulator 3 of 5 tests passed; the rerun with fixes waits for a
-hosted macOS runner. The repository is public since 2026-12-25. See
-[verification](DEVELOPMENT.md#milestone-14-verification).
+**Current checkpoint:** Milestones 14 and 15 are both open (2026-12-25).
+
+Milestone 14: the reference apps passed on the Android emulator, an ARM64 phone,
+hosted macOS and Windows, and 4 of 5 iOS Simulator tests. Markdown import on iOS
+is not proven ([verification](DEVELOPMENT.md#milestone-14-verification)).
+
+Milestone 15, started early with the owner's approval: `new --platforms` adds
+Android and iOS to the desktop project
+([ADR 0020](decisions/0020-multi-platform-generation.md)). Desktop and Android
+passed; no generated app has been built for iOS
+([verification](DEVELOPMENT.md#milestone-15-verification)).
 
 Milestone 13 (realignment and licensing compliance) is
 complete (2026-12-25). The project is now App Kit for Qt, stays with Qt
