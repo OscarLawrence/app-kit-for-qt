@@ -104,8 +104,8 @@ legally cleared.
 | Platform | Builds | Tested on target | Artifact inspected | Licensing addressed | Legal review | Public distribution |
 |---|---|---|---|---|---|---|
 | Linux x86-64, system Qt | Yes | Yes | Yes: Arch package and stage | Notices, inventory, SBOM | Advisable for proprietary sales | Not yet: no release has been approved |
-| Windows x86-64 | Yes (hosted, earlier probe) | Hosted runner only | Partial: retained ZIP listing from an earlier build; the current check has not run | Notices and gate; no source hosting, trimming or replacement test | Needed | Not recommended |
-| macOS arm64 | Yes (hosted, earlier probe) | Hosted runner only | Partial; the current check has not run | As Windows; unsigned, not notarized | Needed | Not recommended |
+| Windows x86-64 | Yes (hosted) | Hosted runner only | Yes: stage, ZIP and installed payload pass the check; 12 debugging plugins | Notices and gate; no source hosting, trimming or replacement test | Needed | Not recommended |
+| macOS arm64 | Yes (hosted) | Hosted runner only | Yes: stage and DMG bundle pass the check | As Windows; unsigned, not notarized | Needed | Not recommended |
 | Android | Yes (examples) | Emulator and one phone | Yes, earlier development APK | Not addressed: no generator support, debugging plugins present, no relink kit | Needed | Not recommended |
 | iOS | Simulator and unsigned device build | Simulator only | No | Not addressed: static Qt, no relink path | Needed | Not recommended |
 

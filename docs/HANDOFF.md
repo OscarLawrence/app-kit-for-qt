@@ -1,4 +1,4 @@
-# Handoff: Milestone 13 complete on Linux
+# Handoff: Milestone 13 complete
 
 - **Repository:** `/home/vindao/Work/qt-app-kit`, `main`, private. The
   remote is `OscarLawrence/qt-app-kit` (renamed from `app-kit` on 2026-12-25;
@@ -8,8 +8,7 @@
   ([ADR 0016](decisions/0016-stay-with-qt.md)), [licensing](LICENSING.md) and
   license tooling in the generator. See
   [verification](DEVELOPMENT.md#milestone-13-verification).
-- **Not verified:** the changed `packaging/check.py` on Windows and macOS. It
-  needs a push and a hosted run.
+- **Hosted:** run 51690485233 at `cf3ee91` passed Linux, macOS and Windows.
 - **Open:** reference apps and Android/iOS lack the licensing tooling; no Qt
   source hosting, Windows/macOS debug-plugin trimming, relink kit or library
   replacement test; no legal review.
@@ -30,9 +29,7 @@ docs/ANDROID.md, docs/LICENSING.md and
 docs/decisions/0014-mobile-platform-services.md. Check Git status and history
 and run the documented desktop and scaffold baseline. Start Milestone 14:
 mobile validation of the reference apps, and bring their licensing files up to
-the current template when refreshing the kit snapshot. The package check added
-in Milestone 13 has not run on Windows or macOS; include that in the early
-hosted run. Local Android tools: source out/m12/android/env.sh. Ask for
+the current template when refreshing the kit snapshot. Local Android tools: source out/m12/android/env.sh. Ask for
 approval before pushes, hosted runs, repository renames, system or user
 configuration changes, signing or publishing.
 ```

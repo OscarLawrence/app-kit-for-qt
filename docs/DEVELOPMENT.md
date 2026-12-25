@@ -47,10 +47,21 @@ from hosted run 51631512068. It first left `qml/NativeAppKit/Controls/qmldir`
 unknown; after the fix all files are classified. That ZIP has 12 `qmltooling`
 plugins, which `--release` would reject. This used file names only.
 
-Not run: the changed `check.py` on Windows or macOS (stage, ZIP, installer,
-DMG), Android or iOS builds (no sources they use changed), and a third-party
+Not run locally: Windows and macOS (see the hosted runs below), Android or iOS builds (no sources they use changed), and a third-party
 SPDX validator. The linked-library list comes from `ldd` and omits runtime QML
 plugins.
+
+### Hosted runs 51689763609 and 51690485233
+
+Approved pushes to the renamed `OscarLawrence/qt-app-kit`. Run
+[51689763609](https://github.com/OscarLawrence/qt-app-kit/actions/runs/51689763609)
+passed Linux and Windows and failed macOS: the check did not recognise Qt's QML
+plugins, deployed flat in `Contents/PlugIns/`. They are now recognised when a
+bundled Qt `qmldir` declares them. Run
+[51690485233](https://github.com/OscarLawrence/qt-app-kit/actions/runs/51690485233)
+at `cf3ee91` passed all three jobs, including stage, DMG, ZIP and installer
+checks on the generated probe. Windows warned about 12 `qmltooling` plugins;
+macOS had no warnings. `--release` was not run on either.
 
 ## Milestone 12 verification
 
