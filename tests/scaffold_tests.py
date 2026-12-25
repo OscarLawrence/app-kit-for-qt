@@ -152,6 +152,16 @@ class ScaffoldTests(unittest.TestCase):
             fails(expected)
             path.resolve().unlink()
 
+        # The flat macOS layout: only libraries a bundled Qt qmldir declares are Qt's.
+        qmldir = add("Contents/Resources/qml/QtQml/Models/qmldir")
+        qmldir.write_text("module QtQml.Models\noptional plugin modelsplugin\n", encoding="utf-8")
+        plugin = add("Contents/PlugIns/libmodelsplugin.dylib")
+        self.assertIn("qt", licenses["inspect"](stage)["components"])
+        stray = add("Contents/PlugIns/libstray.dylib")
+        fails("unknown file.*libstray")
+        for extra in (stray, plugin, qmldir):
+            extra.unlink()
+
         qt = add("bin/Qt6Core.dll")
         debug = add("bin/qmltooling/qmldbg_tcp.dll")
         self.assertEqual(len(licenses["inspect"](stage)["warnings"]), 1)

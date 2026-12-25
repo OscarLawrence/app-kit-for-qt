@@ -28,7 +28,7 @@ RUNTIMES = (("msvc-runtime", r"(?:msvcp\d|vcruntime\d|concrt\d|vccorlib\d).*\.dl
 PLACEHOLDER = "[COPYRIGHT HOLDER]"
 
 
-def classify(path, slug, third_party, qml_path=None):
+def classify(path, slug, third_party, qml_path=None, qt_plugins=()):
     """Return the component that a package file belongs to, or None if unknown."""
     name = path.rsplit("/", 1)[-1]
     parts = path.split("/")
@@ -50,6 +50,9 @@ def classify(path, slug, third_party, qml_path=None):
             return "qt"
         if part == "qml" and re.fullmatch(r"Qt[A-Za-z0-9]*", following):
             return "qt"
+    # macOS deployment puts QML plugin libraries flat in PlugIns.
+    if parts[-2:-1] == ["PlugIns"] and name in qt_plugins:
+        return "qt"
     if "translations" in parts[:-1] and re.fullmatch(r"qt.*\.qm", name):
         return "qt"
     if ("licenses" in parts or name in (slug, slug + ".exe", "qt.conf", "Info.plist", "PkgInfo",
@@ -57,6 +60,17 @@ def classify(path, slug, third_party, qml_path=None):
             or path.startswith(("share/applications/", "share/icons/"))):
         return "application"
     return None
+
+
+def declared_qt_plugins(files):
+    """Library names that the package's own Qt QML modules declare as their plugins."""
+    names = set()
+    for path, file in files.items():
+        if re.search(r"(?:^|/)qml/Qt[A-Za-z0-9]*/(?:[^/]+/)*qmldir$", path):
+            text = file.read_text(encoding="utf-8")
+            names.update(f"lib{plugin}.dylib" for plugin in
+                         re.findall(r"^(?:optional )?plugin (\w+)", text, re.MULTILINE))
+    return names
 
 
 def package_files(stage):
@@ -92,8 +106,9 @@ def inspect(stage, release=False):
             errors.append(f"third_party entry needs name, version and license: {entry}")
 
     inventory, linked, warnings = [], [], []
+    qt_plugins = declared_qt_plugins(files)
     for name, path in sorted(files.items()):
-        component = classify(name, build["name"], third_party, build.get("qml_path"))
+        component = classify(name, build["name"], third_party, build.get("qml_path"), qt_plugins)
         if component is None:
             errors.append(f"unknown file (declare it in licensing.json): {name}")
         if GPL_ONLY.search(name):
