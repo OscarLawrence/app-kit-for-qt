@@ -2199,6 +2199,36 @@ signing, and Windows or macOS builds of the changed starter view.
 
 ## Milestone 14 verification
 
+### Closeout: hosted iOS run 51860750610
+
+2026-12-25, `47dc269`, macOS 15.8.3, Xcode 16.4, Qt 6.12.1. This was the first
+run of `reference-apps-ios.yml` without Python. All three apps built and 6 of 8
+tests passed: both Focus tests, Markdown draft restore, Image Converter (the
+export matched the private result) and the two diagnostics, import after a
+cancelled export and after later typing in the same process.
+
+- `testImportAfterRelaunch` failed. The picker listed the 13-byte
+  `Untitled.md`, ignored two taps on it, and File Provider logged `-1005 The
+  file doesn't exist`. This test neither cancels nor types after exporting, and
+  it had passed before. Cancel and typing are therefore not needed to trigger
+  the failure, which is intermittent. The cause is unknown.
+- `testExportCancelAndImport` failed before importing. The video shows the save
+  picker still open after the tap on Cancel. "Not exported" was found behind it,
+  and the next tap on Export could not reach the button. The test now also
+  waits for Save to disappear; **that change has not run**.
+
+The end-state and layout screenshots and frames of the cancel video were
+inspected. The `focus-reminder` screenshot shows the home screen without the
+banner, although the test found the notification. Evidence is in ignored
+`out/hosted/51860750610/`. `go test ./...` and the `dev` configure, build,
+CTest 4/4, `all_qmllint` and install passed on Omarchy before the run.
+
+**Known limitation, accepted by the owner (2026-12-26):** on the iOS Simulator,
+Markdown import intermittently fails: the picker stays open and File Provider
+reports that the listed file does not exist. It has not been tried on an iOS
+device. The unused diagnostic tests were removed with the closeout; they are in
+Git history.
+
 ### Hosted iOS runs 51817185865 and 51829268565
 
 Run 51817185865 at `cff9d37` passed 4 of 6. `testImportAfterRelaunch` failed

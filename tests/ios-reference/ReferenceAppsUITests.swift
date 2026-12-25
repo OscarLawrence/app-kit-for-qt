@@ -199,6 +199,9 @@ final class MarkdownUITests: ReferenceTestCase {
         let cancel = app.buttons["Cancel"].firstMatch
         reveal(cancel, byTapping: ["BackButton"])
         cancel.tap()
+        // "Not exported" is also found behind an open picker.
+        XCTAssertTrue(app.buttons["Save"].firstMatch.waitForNonExistence(timeout: 10),
+                      "the picker stayed open after Cancel")
         expect("Not exported")
 
         tap("Export")
@@ -216,8 +219,8 @@ final class MarkdownUITests: ReferenceTestCase {
         XCTAssertFalse(source.contains("extra"), source)
     }
 
-    // The same import from a new process with no keyboard, to tell whether the
-    // picker ignoring the file above depends on what the app did before.
+    // Import from a new process, with nothing left over from the export. The
+    // picker can still ignore the file: a known limitation of Milestone 14.
     func testImportAfterRelaunch() {
         app.launch()
         tap("Markdown source")
@@ -234,79 +237,6 @@ final class MarkdownUITests: ReferenceTestCase {
         pickFile(beginning: "Untitled")
         expect("Exported", timeout: 20)
         XCTAssertTrue(source.contains("fresh process"), source)
-    }
-
-    // testImportAfterRelaunch passes and testExportCancelAndImport does not.
-    // These change one thing at a time between the two.
-    private func exportOnce() {
-        app.launch()
-        tap("Markdown source")
-        type("same process")
-        tap("Export")
-        savePicked()
-        expect("Exported", timeout: 20)
-    }
-
-    private func importExported(expecting text: String) {
-        tap("File")
-        tap("New")
-        tap("Import")
-        pickFile(beginning: "Untitled")
-        expect("Exported", timeout: 20)
-        XCTAssertTrue(source.contains(text), source)
-    }
-
-    func testImportSameProcess() {
-        exportOnce()
-        importExported(expecting: "same process")
-    }
-
-    func testImportSameProcessLater() {
-        exportOnce()
-        RunLoop.current.run(until: Date().addingTimeInterval(60))
-        importExported(expecting: "same process")
-    }
-
-    func testImportSameProcessAfterCancel() {
-        app.launch()
-        tap("Markdown source")
-        type("after cancel")
-        tap("Export")
-        let cancel = app.buttons["Cancel"].firstMatch
-        reveal(cancel, byTapping: ["BackButton"])
-        cancel.tap()
-        expect("Not exported")
-        tap("Export")
-        savePicked()
-        expect("Exported", timeout: 20)
-        importExported(expecting: "after cancel")
-    }
-
-    func testImportSameProcessAfterEdit() {
-        exportOnce()
-        tap("Markdown source")
-        type(" extra")
-        tap("Import")
-        tap("Discard")
-        pickFile(beginning: "Untitled")
-        expect("Exported", timeout: 20)
-        XCTAssertFalse(source.contains("extra"), source)
-    }
-
-    func testImportAfterCancelAndRelaunch() {
-        app.launch()
-        tap("Markdown source")
-        type("after cancel")
-        tap("Export")
-        let cancel = app.buttons["Cancel"].firstMatch
-        reveal(cancel, byTapping: ["BackButton"])
-        cancel.tap()
-        expect("Not exported")
-        tap("Export")
-        savePicked()
-        expect("Exported", timeout: 20)
-        relaunch()
-        importExported(expecting: "after cancel")
     }
 }
 

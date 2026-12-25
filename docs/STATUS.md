@@ -1,8 +1,7 @@
 # Status
 
-**Current checkpoint:** Milestone 16 is complete; Milestone 17 is next and has
-not started. Milestone 14 is still open and waits for a hosted iOS run
-(2026-12-25).
+**Current checkpoint:** Milestones 14 and 16 are complete; Milestone 17 is next
+and has not started (2026-12-26).
 
 Milestone 16: the generator and skill installer are a Go CLI with a `doctor`
 command, generated apps use CMake scripts for package checks, and no Python
@@ -17,8 +16,8 @@ passed, and a generated app built and launched on the iOS Simulator
 ([verification](DEVELOPMENT.md#milestone-15-verification)).
 
 Milestone 14: the reference apps passed on the Android emulator, an ARM64 phone
-and hosted macOS and Windows. On the iOS Simulator, Markdown import works, but
-one sequence with a cancelled export and later typing still fails
+and hosted macOS and Windows. The owner closed it with a known limitation: on
+the iOS Simulator, Markdown import intermittently fails, cause unknown
 ([verification](DEVELOPMENT.md#milestone-14-verification)).
 
 Milestone 13 (realignment and licensing compliance) is

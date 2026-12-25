@@ -242,13 +242,12 @@ check passed on Linux, Windows and macOS in hosted run 51690485233. Carried forw
 tooling with the M14 snapshot work; source hosting, payload trimming, relink
 material and legal review belong to M17.
 
-## 14. Mobile validation of reference apps — in progress
+## 14. Mobile validation of reference apps — complete with a known limitation
 
 Android emulator, ARM64 phone and desktop results are recorded in
 [verification](DEVELOPMENT.md#milestone-14-verification), including the hosted
-macOS and Windows desktop runs. Open: one iOS Simulator import sequence fails;
-two tests that narrow it await a hosted runner. The owner approved starting
-M16 meanwhile (2026-12-25).
+macOS and Windows desktop runs. Closed by the owner (2026-12-26) with one known
+limitation: Markdown import on the iOS Simulator intermittently fails.
 
 - After M12, run the packaged Focus, Markdown and Image Converter workflows
   on Android and the iOS Simulator. Build and test the three apps on hosted

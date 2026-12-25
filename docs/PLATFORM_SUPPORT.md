@@ -33,8 +33,9 @@ at `b1a4a0b` verified the baseline simulator and device build. See
 The Focus, Markdown and Image Converter reference apps also build for Android
 and passed workflow checks on the API 36 x86-64 emulator and an Android 14 ARM64
 phone ([Milestone 14](DEVELOPMENT.md#milestone-14-verification)). Their iOS
-Simulator builds pass Focus and draft tests; document export/import and image
-import are not yet verified there. iOS devices are unverified.
+Simulator builds pass Focus, draft and image export and import tests. Markdown
+import intermittently fails there (File Provider reports a missing file). iOS
+devices are unverified.
 
 See [Milestone 5 verification](DEVELOPMENT.md#milestone-5-verification) for
 commands, warnings and runner limitations. The [Focus reference app](DEVELOPMENT.md#milestone-6-verification)
