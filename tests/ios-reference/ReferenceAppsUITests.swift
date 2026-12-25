@@ -112,11 +112,17 @@ class ReferenceTestCase: XCTestCase {
         let file = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
         reveal(file, byTapping: ["Browse", "On My iPhone"])
         attachScreenshot(named: "import-picker")
-        file.tap()
+        // The cell's centre falls on the file name; aim at the thumbnail.
+        let thumbnail = file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        thumbnail.tap()
         // A picker that allows several files waits for Open.
         let open = app.buttons["Open"].firstMatch
         if open.waitForExistence(timeout: 3) {
             open.tap()
+        } else if file.exists {
+            // Logged so that a picker ignoring the first tap stays visible.
+            NSLog("pickFile: the picker stayed open; tapping %@ again", prefix)
+            thumbnail.tap()
         }
     }
 }

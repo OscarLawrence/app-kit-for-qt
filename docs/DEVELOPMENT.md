@@ -2121,6 +2121,24 @@ signing, and Windows or macOS builds of the changed starter view.
 
 ## Milestone 14 verification
 
+### Hosted runs 51759735610 and 51759738720
+
+Both at `014aeb6`, finished 2026-12-25. Desktop run
+[51759738720](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51759738720)
+passed on macOS arm64 and Windows x86-64. iOS Simulator run
+[51759735610](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51759735610)
+passed four of five tests: both Focus tests, Markdown draft restore and Image
+Converter. The exported image matched the private result by SHA-256, which is
+not the empty-file digest; the app listed it at 3.01 MiB.
+
+`testExportCancelAndImport` failed in its import step. Cancelled and completed
+export worked (10-byte `Untitled.md`, label `Exported`). Tapping that file in
+the open picker did nothing: the picker stayed open, the cell was not selected
+and the edited draft was unchanged. The tap was at the cell centre, about where
+the file name begins. The test now taps the thumbnail and logs a second tap if
+one is needed. **That explanation and change are unverified**, so Markdown
+import on iOS is not proven. Evidence is in ignored `out/hosted/51759735610/`.
+
 In progress, 2026-12-25, Omarchy x86-64, Qt 6.12.1. The kit snapshot in the
 three apps is `0.1.0-git.9fc5180` (33 files, all matching their manifests).
 Each app also received the current licensing files.
