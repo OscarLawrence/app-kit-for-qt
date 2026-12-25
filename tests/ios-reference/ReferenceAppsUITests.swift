@@ -267,6 +267,32 @@ final class MarkdownUITests: ReferenceTestCase {
         importExported(expecting: "same process")
     }
 
+    func testImportSameProcessAfterCancel() {
+        app.launch()
+        tap("Markdown source")
+        type("after cancel")
+        tap("Export")
+        let cancel = app.buttons["Cancel"].firstMatch
+        reveal(cancel, byTapping: ["BackButton"])
+        cancel.tap()
+        expect("Not exported")
+        tap("Export")
+        savePicked()
+        expect("Exported", timeout: 20)
+        importExported(expecting: "after cancel")
+    }
+
+    func testImportSameProcessAfterEdit() {
+        exportOnce()
+        tap("Markdown source")
+        type(" extra")
+        tap("Import")
+        tap("Discard")
+        pickFile(beginning: "Untitled")
+        expect("Exported", timeout: 20)
+        XCTAssertFalse(source.contains("extra"), source)
+    }
+
     func testImportAfterCancelAndRelaunch() {
         app.launch()
         tap("Markdown source")

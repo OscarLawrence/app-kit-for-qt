@@ -2146,6 +2146,12 @@ File Provider answers `-1005 The file doesn't exist` for the listed item and
 the picker reports an empty selection. No passing test logged this. The cause
 is unknown, and it has not been tried on a device.
 
+Run 51842439581 at `63dc46b` showed that import also works after an export in
+the same process, immediately or 60 seconds later, and after a cancelled export
+followed by a relaunch. `testExportCancelAndImport` still failed with the same
+error. One Focus test, which had passed in the three earlier runs of the day,
+failed because XCTest could not terminate the app.
+
 Run [51802457584](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51802457584)
 at `f17efef` was cancelled with no hosted macOS runner, so
 `testImportAfterRelaunch` has still not run. Run 51804604834 at `cff9d37` was

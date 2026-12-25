@@ -132,10 +132,9 @@ jobs:
           run_test markdown Markdown MarkdownUITests testExportCancelAndImport
           run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
           run_test image-converter ImageConverter ImageConverterUITests testConvertExportImportAndRestore
-          # Diagnostics for the import that fails after an export in the same process.
-          run_test markdown Markdown MarkdownUITests testImportSameProcess
-          run_test markdown Markdown MarkdownUITests testImportSameProcessLater
-          run_test markdown Markdown MarkdownUITests testImportAfterCancelAndRelaunch
+          # Diagnostics for the import that fails after a cancelled or edited export.
+          run_test markdown Markdown MarkdownUITests testImportSameProcessAfterCancel
+          run_test markdown Markdown MarkdownUITests testImportSameProcessAfterEdit
           exit "$failed"
       - name: Export simulator UI test attachments
         if: always()
