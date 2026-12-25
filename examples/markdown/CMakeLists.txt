@@ -14,7 +14,7 @@ set_source_files_properties(app/QtPicker.qml PROPERTIES QT_RESOURCE_ALIAS QtPick
 set_source_files_properties(app/icon.svg PROPERTIES QT_RESOURCE_ALIAS icon.svg)
 
 add_library(markdown_document STATIC
-    app/Document.h app/Document.cpp
+    app/MarkdownDocument.h app/MarkdownDocument.cpp
     app/DesktopFiles.h app/DesktopFiles.cpp
 )
 target_include_directories(markdown_document PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/app")

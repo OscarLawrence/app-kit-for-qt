@@ -1,4 +1,4 @@
-#include "Document.h"
+#include "MarkdownDocument.h"
 
 #include <QCoreApplication>
 #include <QStringDecoder>

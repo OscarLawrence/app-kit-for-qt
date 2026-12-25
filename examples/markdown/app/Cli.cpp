@@ -1,6 +1,6 @@
 #include "Cli.h"
 #include "DesktopFiles.h"
-#include "Document.h"
+#include "MarkdownDocument.h"
 
 #include <QCommandLineParser>
 #include <QCoreApplication>

@@ -1,6 +1,6 @@
 #include "DocumentFiles.h"
 #include "DesktopFiles.h"
-#include "Document.h"
+#include "MarkdownDocument.h"
 #include "document.h"
 
 #include <QFileInfo>

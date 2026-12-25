@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Document.h"
+#include "MarkdownDocument.h"
 #include "DocumentFiles.h"
 #include "Picker.h"
 
