@@ -381,6 +381,9 @@ ThemedWindow {
                         wrapMode: TextEdit.Wrap
                         persistentSelection: true
                         selectByMouse: true
+                        // On touch systems the edit menu can open on a tap. Close it on typing,
+                        // or it covers the text and swallows the next tap.
+                        onTextChanged: if (window.mobile) ContextMenu.menu?.close()
                         font.family: "monospace"
                         padding: window.theme.metrics.spaceMd
                         placeholderText: qsTr("Start writing Markdown…")

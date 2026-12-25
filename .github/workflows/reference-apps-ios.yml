@@ -99,6 +99,20 @@ jobs:
               -only-testing:"ReferenceAppsUITests/$class/$test" \
               CODE_SIGNING_ALLOWED=NO \
               | tee "out/ios-uitest-$test.log" || failed=1
+            # What reached "On My iPhone", compared with the private result.
+            local shared="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Shared/AppGroup"
+            find "$shared" -path '*File Provider Storage*' -type f \( -name '*.png' -o -name '*.md' \) \
+              -exec shasum -a 256 {} + | tee "out/ios-exports-$test.txt" || true
+            if [[ "$app" == image-converter ]]; then
+              local expected
+              expected=$(shasum -a 256 "$data/Library/Application Support/nativeappkit.dev/image-converter/session/out/sample.png" | cut -d' ' -f1)
+              if grep -q "^$expected " "out/ios-exports-$test.txt"; then
+                echo "export matches the private result"
+              else
+                echo "::error::no exported file matches the converted image"
+                failed=1
+              fi
+            fi
             # Private state after the test, as evidence.
             find "$data/Library" -type f | sed "s|$data/||" > "out/ios-files-$test.txt" || true
           }

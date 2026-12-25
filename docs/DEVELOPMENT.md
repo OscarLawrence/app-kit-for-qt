@@ -2135,8 +2135,22 @@ Not exercised on the emulator: cancelling a running batch and interrupting a
 conversion (host tests cover both), export write failure, right-to-left,
 reboot, TalkBack.
 
+### Physical phone
+
+Android 14, ARM64, 720×1612, used in landscape with a German system language
+and dark theme. The same debug APKs (arm64-v8a and x86_64).
+
+| App | Passed |
+|---|---|
+| Focus | Permission allow; exact alarms deliver both notifications in the background; force-stop and reopen schedules them again; pause cancels them. |
+| Markdown | Import; draft restored after force-stop as "Not exported"; cancelled export; export with the edited text, original unchanged. |
+| Image Converter | Pick, convert, export with identical bytes, source unchanged; session restored after force-stop. |
+
+In landscape the Android keyboard opens its full-screen text field over the
+Markdown editor. The apps were uninstalled and the test files removed.
+
 ### Not verified
 
 The reference apps on the iOS Simulator (`reference-apps-ios.yml` and
-`tests/ios-reference/` are written, linted with `actionlint` and never run), any
-physical phone, ARM64 builds of these apps, iOS devices.
+`tests/ios-reference/` are written, linted with `actionlint` and never run), iOS
+devices. On the phone, portrait layout and large text were not checked.

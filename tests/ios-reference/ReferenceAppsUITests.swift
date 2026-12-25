@@ -113,6 +113,11 @@ class ReferenceTestCase: XCTestCase {
         reveal(file, byTapping: ["Browse", "On My iPhone"])
         attachScreenshot(named: "import-picker")
         file.tap()
+        // A picker that allows several files waits for Open.
+        let open = app.buttons["Open"].firstMatch
+        if open.waitForExistence(timeout: 3) {
+            open.tap()
+        }
     }
 }
 
@@ -182,6 +187,7 @@ final class MarkdownUITests: ReferenceTestCase {
         app.launch()
         tap("Markdown source")
         type("round trip")
+        XCTAssertFalse(app.staticTexts["Select All"].exists, "the edit menu stayed open")
 
         tap("Export")
         let cancel = app.buttons["Cancel"].firstMatch
