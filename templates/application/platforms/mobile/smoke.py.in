@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Install and launch a mobile build on an emulator, simulator or test device.
+
+Checks that the app stays running and takes a screenshot for you to inspect.
+"""
+
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+APP_ID = "@NAK_APP_ID@"
+BUNDLE_ID = "@NAK_BUNDLE_ID@"
+# Qt reports a QML load or binding failure with the file's resource URL.
+QML_ERROR = re.compile(r"qrc:/\S+\.qml:\d+|QQmlApplicationEngine failed|FATAL EXCEPTION")
+
+
+def run(*command, **options):
+    return subprocess.run(command, check=True, timeout=180, **options)
+
+
+def android(args):
+    adb = ["adb", *(["-s", args.serial] if args.serial else [])]
+    run(*adb, "install", "-r", str(args.package))
+    run(*adb, "shell", "am", "force-stop", APP_ID)
+    run(*adb, "shell", "am", "start", "-W", "-n",
+        f"{APP_ID}/org.qtproject.qt.android.bindings.QtActivity")
+    time.sleep(args.wait)
+    found = subprocess.run([*adb, "shell", "pidof", APP_ID], capture_output=True, text=True, timeout=60)
+    pid = found.stdout.strip()
+    if not pid:
+        raise RuntimeError("the app is not running; inspect adb logcat")
+    log = run(*adb, "logcat", "-d", f"--pid={pid}", capture_output=True, text=True, errors="replace").stdout
+    errors = [line for line in log.splitlines() if QML_ERROR.search(line)]
+    if errors:
+        raise RuntimeError("QML or runtime errors:\n" + "\n".join(errors))
+    args.screenshot.write_bytes(run(*adb, "exec-out", "screencap", "-p", capture_output=True).stdout)
+
+
+def ios(args):
+    simctl = ["xcrun", "simctl"]
+    run(*simctl, "install", args.udid, str(args.package))
+    run(*simctl, "launch", "--terminate-running-process", args.udid, BUNDLE_ID)
+    time.sleep(args.wait)
+    services = run(*simctl, "spawn", args.udid, "launchctl", "list", capture_output=True, text=True).stdout
+    if not any(BUNDLE_ID in line and not line.startswith("-") for line in services.splitlines()):
+        raise RuntimeError("the app is not running; inspect the Simulator log")
+    run(*simctl, "io", args.udid, "screenshot", str(args.screenshot))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, check, package in (("android", android, "debug-signed APK"),
+                                 ("ios", ios, "Simulator .app directory")):
+        command = commands.add_parser(name, help=f"check a {package}")
+        command.add_argument("package", type=Path)
+        command.add_argument("screenshot", type=Path, help="PNG to write")
+        command.add_argument("--wait", type=float, default=8, help="seconds before checking")
+        command.set_defaults(run=check)
+        if name == "android":
+            command.add_argument("--serial", help="device from `adb devices`")
+        else:
+            command.add_argument("--udid", default="booted")
+    args = parser.parse_args()
+    try:
+        args.screenshot.parent.mkdir(parents=True, exist_ok=True)
+        args.run(args)
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"smoke: {error}\n")
+    print(f"Running; inspect {args.screenshot}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,31 @@
+{
+  "configurePresets": [
+    {
+      "name": "android",
+      "displayName": "Android (ARM64 and x86-64)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "toolchainFile": "$env{NAK_ANDROID_QT}/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "OFF",
+        "QT_HOST_PATH": "$env{NAK_ANDROID_QT}/gcc_64",
+        "ANDROID_SDK_ROOT": "$env{ANDROID_SDK_ROOT}",
+        "ANDROID_NDK_ROOT": "$env{ANDROID_SDK_ROOT}/ndk/30.0.16248370",
+        "ANDROID_PLATFORM": "android-28",
+        "QT_ANDROID_ABIS": "arm64-v8a;x86_64",
+        "QT_ANDROID_MULTI_ABI_FORWARD_VARS": "ANDROID_PLATFORM"
+      }
+    },
+    {
+      "name": "android-debug",
+      "displayName": "Android, debug-signed APK",
+      "inherits": "android",
+      "cacheVariables": { "QT_ANDROID_DEPLOYMENT_TYPE": "DEBUG" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "android", "configurePreset": "android" },
+    { "name": "android-debug", "configurePreset": "android-debug" }
+  ]
+}

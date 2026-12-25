@@ -4,11 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 import plistlib
+import re
 import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,6 +182,60 @@ class ScaffoldTests(unittest.TestCase):
         (notices / "QT-NOTICE.md").unlink()
         fails("missing notice: QT-NOTICE.md")
 
+    def files(self, root):
+        return {file.relative_to(root).as_posix(): file.read_bytes()
+                for file in root.rglob("*") if file.is_file()}
+
+    def test_platform_selection(self):
+        for value in ("android", "desktop,windows", "desktop,desktop", "desktop,", ""):
+            with self.subTest(value=value):
+                result = self.cli("new", "sample", "--display-name", "App", "--platforms", value)
+                self.assertNotEqual(result.returncode, 0)
+        result = self.cli("new", "sample", "--display-name", "App", "--app-id", "org.example.new",
+                          "--platforms", "desktop,android")
+        self.assertIn("Java keywords", result.stderr)
+        self.assertEqual(list(self.parent.iterdir()), [])
+
+        def make(folder, *args):
+            (self.parent / folder).mkdir()
+            result = self.cli("new", "sample", "--display-name", "App", "--parent", folder, *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return self.files(self.parent / folder / "sample")
+
+        default = make("default")
+        self.assertEqual(default, make("explicit", "--platforms", "desktop"))
+        self.assertFalse([path for path in default if path.startswith("platforms/")])
+        self.assertNotIn(b"mobile", default["CMakeLists.txt"])
+
+        for target, other in (("android", "ios"), ("ios", "android")):
+            files = make(target, "--platforms", f"desktop,{target}")
+            self.assertIn("platforms/mobile_main.cpp", files)
+            self.assertIn(f"platforms/{target}/{target}.cmake", files)
+            self.assertFalse([path for path in files if path.startswith(f"platforms/{other}/")])
+            names = [preset["name"] for preset in json.loads(files["CMakePresets.json"])["configurePresets"]]
+            self.assertIn("dev", names)
+            self.assertIn("android" if target == "android" else "ios-simulator", names)
+            self.assertFalse([name for name in names if name.startswith(other)])
+            # Mobile targets only add to the desktop project; app logic is shared.
+            self.assertFalse(set(default) - set(files))
+            changed = {path for path in default if default[path] != files[path]}
+            self.assertEqual(changed, {".gitignore", "CMakeLists.txt", "CMakePresets.json",
+                                       "README.md", "THIRD_PARTY.md"})
+
+        both = make("both", "--platforms", "ios,android,desktop")
+        self.assertEqual(both["THIRD_PARTY.md"].count(b"## Android and iOS packages"), 1)
+        self.assertIn(b"platforms/mobile.cmake", both["CMakeLists.txt"])
+        self.assertNotIn(b"@NAK_", b"".join(data for path, data in both.items() if not path.endswith(".png")))
+
+    def test_android_name_escaping(self):
+        name = r"""@Tom's "A&B" <100%> ?\ 雪"""
+        result = self.cli("new", "sample", "--display-name", name, "--platforms", "desktop,android")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = self.parent / "sample/platforms/android/res/values/strings.xml"
+        value = ElementTree.parse(path).find("string").text
+        self.assertEqual(value[0] + value[-1], '""')
+        self.assertEqual(re.sub(r"\\(.)", r"\1", value[1:-1]), name)
+
     def test_legacy_tool_name_forwards(self):
         legacy = TOOL.with_name("native-app-kit")
         result = self.cli("new", "sample", "--display-name", "App", tool=legacy)
@@ -208,6 +264,13 @@ class ScaffoldTests(unittest.TestCase):
         result = self.cli("new", "sample", "--display-name", "App", tool=installed)
         self.assertEqual(result.returncode, 0, result.stderr)
         sample = self.parent / "sample"
+        # The installed payload generates the same multi-platform project as the checkout.
+        for folder, tool in (("installed", installed), ("checkout", TOOL)):
+            (self.parent / folder).mkdir()
+            result = self.cli("new", "sample", "--display-name", "App", "--parent", folder,
+                              "--platforms", "desktop,android,ios", tool=tool)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.files(self.parent / "installed"), self.files(self.parent / "checkout"))
         for path in (".github/workflows/build.yml", "packaging/check.py", "packaging/arch/PKGBUILD",
                      "packaging/macos/icon.icns", "packaging/windows/icon.ico",
                      "packaging/windows/installer.nsi"):

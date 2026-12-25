@@ -1,0 +1,31 @@
+#include "Backend.h"
+#include "application.h"
+#include "mobile_appearance.h"
+
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+
+#include <cstdlib>
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+    nak::AppIdentity{QStringLiteral("@NAK_DOMAIN@"), QStringLiteral("@NAK_DOMAIN@"),
+                     QStringLiteral("@NAK_SLUG@"), QStringLiteral(@NAK_STRING_NAME@),
+                     QStringLiteral(STARTER_VERSION), QStringLiteral("@NAK_APP_ID@")}.apply(app);
+
+    // Services are injected here as in app/main.cpp. Save state with
+    // nak::onLeavingForeground: a mobile system may end the app at any time.
+    nak::MobileAppearance appearance(QStringLiteral("@NAK_SLUG@"));
+    Backend backend;
+    QQmlApplicationEngine engine;
+    QObject::connect(&appearance.language, &nak::UiLanguage::changed, &engine,
+                     &QQmlApplicationEngine::retranslate);
+    engine.setInitialProperties({
+        {QStringLiteral("backend"), QVariant::fromValue(&backend)},
+        {QStringLiteral("theme"), QVariant::fromValue(&appearance.theme)},
+        {QStringLiteral("uiLanguage"), QVariant::fromValue(&appearance.language)}
+    });
+    engine.loadFromModule("@NAK_QML_URI@", "Main");
+    return engine.rootObjects().isEmpty() ? EXIT_FAILURE : app.exec();
+}

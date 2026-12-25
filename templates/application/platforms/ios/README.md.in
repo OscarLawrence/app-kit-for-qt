@@ -1,0 +1,23 @@
+
+## iOS
+
+**Not yet verified for generated projects.** These files follow the kit's
+Counter setup, but no generated app has been built or run on iOS, and there is
+no device, signing or distribution support.
+
+Same backend and QML as the desktop app, with `platforms/mobile_main.cpp` as the
+entry point. You need macOS with Xcode, and Qt 6.12.1 `macos` and
+`ios_simulator_arm64` kits under the folder named by `NAK_IOS_QT`.
+
+```sh
+cmake --preset ios-simulator
+cmake --build --preset ios-simulator
+xcrun simctl boot "iPhone 17 Pro"   # any installed iPhone simulator
+python3 platforms/smoke.py ios \
+  "$(find out/build/ios-simulator -name '@NAK_SLUG@.app' -type d | head -n 1)" out/ios.png
+```
+
+The home-screen name is `@NAK_SLUG@`, because Qt's iOS plist uses the product
+name. The bundle ID is `@NAK_BUNDLE_ID@`. Replace the icon in
+`platforms/ios/Assets.xcassets`. Device builds (`ios-device`) need your own
+signing setup.

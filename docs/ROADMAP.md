@@ -256,7 +256,12 @@ Simulator tests and a macOS desktop rerun, waiting for a hosted macOS runner.
   failure, inspect compact/expanded layouts, and record device/OS evidence
   per app. Retest desktop workflows.
 
-## 15. Multi-platform application generation — planned
+## 15. Multi-platform application generation — in progress
+
+Desktop and Android are [verified](DEVELOPMENT.md#milestone-15-verification).
+Open: build and launch a generated project on the iOS Simulator
+(`generated-ios.yml`, not yet run). Started before M14 closed, with the owner's
+approval. See [ADR 0020](decisions/0020-multi-platform-generation.md).
 
 - After M14, offer explicit platform choices with the existing desktop
   default. Share one pinned kit and the same app logic across selected targets;

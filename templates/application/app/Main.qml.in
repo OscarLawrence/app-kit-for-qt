@@ -12,16 +12,14 @@ ThemedWindow {
     visible: true
     width: 520
     height: 360
-    minimumWidth: 320
-    minimumHeight: Math.max(256, Math.ceil(content.implicitHeight + 2 * theme.metrics.spaceXl))
+    minimumWidth: mobile ? 0 : 320
+    minimumHeight: mobile ? 0 : 256
     title: qsTr(@NAK_STRING_NAME@)
 
-    ColumnLayout {
-        id: content
-
+    // Scrolls when large text, landscape or a keyboard leaves too little room.
+    AdaptivePage {
         anchors.fill: parent
-        anchors.margins: window.theme.metrics.spaceXl
-        spacing: window.theme.metrics.spaceLg
+        theme: window.theme
 
         RowLayout {
             Layout.fillWidth: true

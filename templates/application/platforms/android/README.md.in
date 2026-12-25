@@ -1,0 +1,32 @@
+
+## Android
+
+Same backend and QML as the desktop app, with `platforms/mobile_main.cpp` as the
+entry point. The host tests above are the logic and UI tests; Android adds the
+device check below.
+
+Prerequisites (verified on a Linux x86-64 host): Ninja, JDK 21, Android SDK
+platform 36, build tools 37.0.0, platform tools, NDK r30 (`30.0.16248370`), and
+Qt 6.12.1 for `gcc_64`, `android_arm64_v8a` and `android_x86_64`, each with the
+`qtsvg` and `qtdeclarative` archives. Set `ANDROID_SDK_ROOT`, `JAVA_HOME` and
+`NAK_ANDROID_QT` (the folder holding the three Qt kits). On another host, set
+`QT_HOST_PATH` in `CMakeUserPresets.json`. Gradle may need network access on the
+first build.
+
+```sh
+cmake --preset android-debug
+cmake --build --preset android-debug --target apk
+python3 platforms/smoke.py android \
+  out/build/android-debug/android-build/starter_app.apk out/android.png
+```
+
+The smoke check installs on the selected emulator or device (`--serial`), starts
+the app and writes a screenshot. Inspect it. The `android` preset builds
+unsigned release packages (`--target apk`, then `--target aab`). Signing and
+publishing are your decisions; this project holds no keys.
+
+The package ID is `@NAK_APP_ID@`, minimum API 28, target API 36. Replace
+`platforms/android/res/` with your icon and name. The app asks for none
+itself, but Qt's default manifest declares `INTERNET`, `ACCESS_NETWORK_STATE`
+and external-storage permissions for the linked modules. Review them before
+distribution.

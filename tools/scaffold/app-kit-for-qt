@@ -39,6 +39,29 @@ TEMPLATE_FILES = (
 LICENSES = {"proprietary": ("LicenseRef-Proprietary", "LICENSE.proprietary.in"),
             "mit": ("MIT", "LICENSE.mit.in")}
 WORKFLOW = Path(".github/workflows/build.yml")
+# Desktop is always generated: it is where the tests run. Mobile targets add to it.
+PLATFORMS = ("desktop", "android", "ios")
+# Copied into the project's platforms/ directory for the selected mobile targets.
+PLATFORM_FILES = {
+    "mobile": ("mobile.cmake", "mobile_main.cpp.in", "smoke.py.in"),
+    "android": ("android/android.cmake.in", "android/res/drawable/icon.xml",
+                "android/res/values/strings.xml.in"),
+    "ios": ("ios/ios.cmake.in", "ios/Assets.xcassets/Contents.json",
+            "ios/Assets.xcassets/AppIcon.appiconset/Contents.json",
+            "ios/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"),
+}
+# Appended to the desktop project's files instead of being copied.
+PLATFORM_FRAGMENTS = {
+    "mobile": ("THIRD_PARTY.md", "gitignore"),
+    "android": ("presets.json", "README.md.in"),
+    "ios": ("presets.json", "README.md.in"),
+}
+# Android package names are Java packages.
+JAVA_KEYWORDS = frozenset("""abstract assert boolean break byte case catch char class const
+    continue default do double else enum extends false final finally float for goto if
+    implements import instanceof int interface long native new null package private
+    protected public return short static strictfp super switch synchronized this throw
+    throws transient true try void volatile while""".split())
 WINDOWS_RESERVED = {
     "CON", "PRN", "AUX", "NUL",
     *(f"{prefix}{number}" for prefix in ("COM", "LPT") for number in "123456789"),
@@ -48,7 +71,23 @@ VERSION = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?"
 HEX_DIGEST = r"[0-9a-f]{64}"
 
 
-def validated_identity(args):
+def selected_platforms(value):
+    names = value.split(",")
+    if len(set(names)) != len(names) or not set(names) <= set(PLATFORMS):
+        raise ValueError(f"platforms must be a comma-separated list from: {', '.join(PLATFORMS)}")
+    if "desktop" not in names:
+        raise ValueError("platforms must include desktop, where the project's tests run")
+    return [name for name in PLATFORMS if name in names]
+
+
+def android_string(text):
+    """Escape text for a quoted Android string resource."""
+    for char in ("\\", '"', "'", "@", "?"):
+        text = text.replace(char, "\\" + char)
+    return html.escape(text, quote=False)
+
+
+def validated_identity(args, platforms):
     slug = args.slug
     if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", slug) or len(slug) > 64:
         raise ValueError("slug must be 1–64 lowercase ASCII letters/digits with single hyphen separators, starting with a letter")
@@ -72,6 +111,8 @@ def validated_identity(args):
     if (not name or name != name.strip() or len(name) > 120
             or any(unicodedata.category(char) in {"Cc", "Cs", "Zl", "Zp"} for char in name)):
         raise ValueError("display name must be 1–120 characters on one line without controls or surrounding whitespace")
+    if "android" in platforms and JAVA_KEYWORDS & set(app_id.split(".")):
+        raise ValueError("app ID segments must not be Java keywords when targeting Android")
     holder = args.copyright_holder if args.copyright_holder is not None else "[COPYRIGHT HOLDER]"
     if (not holder.strip() or holder != holder.strip() or len(holder) > 120
             or any(unicodedata.category(char) in {"Cc", "Cs", "Zl", "Zp"} for char in holder)):
@@ -89,6 +130,9 @@ def validated_identity(args):
         "DESKTOP_NAME": name.replace("\\", "\\\\"),
         "BUNDLE_ID": app_id.replace("_", "-"),
         "PLIST_NAME": html.escape(name).replace("@", "&#64;").replace("$", "&#36;"),
+        "ANDROID_NAME": android_string(name),
+        "MOBILE_BLOCK": "" if platforms == ["desktop"] else
+                        "if(ANDROID OR IOS)\n    include(platforms/mobile.cmake)\n    return()\nendif()\n\n",
     }
 
 
@@ -170,8 +214,46 @@ def render(source, values):
     return re.sub(r"@NAK_([A-Z_]+)@", lambda match: values[match[1]], source.read_text(encoding="utf-8"))
 
 
+def platform_entries(platforms, table):
+    """Yield (platform, entry, source) for the selected mobile targets."""
+    mobile = platforms[1:]
+    for platform in (["mobile", *mobile] if mobile else []):
+        for entry in table[platform]:
+            directory = TEMPLATE / "platforms" / platform
+            # File entries under android/ and ios/ already carry that prefix.
+            if entry.startswith(platform + "/"):
+                directory = TEMPLATE / "platforms"
+            yield platform, entry, directory / entry
+
+
+def add_platforms(tree, platforms, values):
+    for platform, entry, source in platform_entries(platforms, PLATFORM_FILES):
+        output = tree / "platforms" / entry.removesuffix(".in")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        if source.suffix == ".in":
+            output.write_text(render(ROOT / source, values), encoding="utf-8", newline="\n")
+        else:
+            shutil.copyfile(ROOT / source, output)
+
+    presets = None
+    for platform, entry, source in platform_entries(platforms, PLATFORM_FRAGMENTS):
+        if entry == "presets.json":
+            target = tree / "CMakePresets.json"
+            presets = presets or json.loads(target.read_text(encoding="utf-8"))
+            for key, added in json.loads((ROOT / source).read_text(encoding="utf-8")).items():
+                presets[key] += added
+        else:
+            target = tree / {"gitignore": ".gitignore"}.get(entry, entry.removesuffix(".in"))
+            text = target.read_text(encoding="utf-8") + render(ROOT / source, values)
+            target.write_text(text, encoding="utf-8", newline="\n")
+    if presets:
+        (tree / "CMakePresets.json").write_text(json.dumps(presets, indent=2) + "\n",
+                                                encoding="utf-8", newline="\n")
+
+
 def generate(args):
-    values = validated_identity(args)
+    platforms = selected_platforms(args.platforms)
+    values = validated_identity(args, platforms)
     manifest, _, contents = snapshot_payload()
     with staged_directory(args.parent, args.slug) as tree:
         for entry in TEMPLATE_FILES:
@@ -195,6 +277,7 @@ def generate(args):
             output = vendor / entry
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes(data)
+        add_platforms(tree, platforms, values)
         license_template = ROOT / TEMPLATE / LICENSES[args.license][1]
         (tree / "LICENSE").write_text(render(license_template, values), encoding="utf-8", newline="\n")
     print(args.parent.resolve() / args.slug)
@@ -204,7 +287,9 @@ def install_skill(args):
     manifest, archive, _ = snapshot_payload()
     with staged_directory(args.skills_dir, "make-qt-app") as tree:
         shutil.copyfile(ROOT / SKILL, tree / "SKILL.md")
-        for path in (TOOL, WORKFLOW, *(TEMPLATE / entry for entry in TEMPLATE_FILES),
+        platform_sources = [source for table in (PLATFORM_FILES, PLATFORM_FRAGMENTS)
+                            for _, _, source in platform_entries(list(PLATFORMS), table)]
+        for path in (TOOL, WORKFLOW, *platform_sources, *(TEMPLATE / entry for entry in TEMPLATE_FILES),
                      *(TEMPLATE / name for _, name in LICENSES.values())):
             destination = tree / "bundle" / path
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -234,6 +319,8 @@ def main():
     new.add_argument("--license", choices=sorted(LICENSES), default="proprietary",
                      help="license of the new application (default: all rights reserved)")
     new.add_argument("--copyright-holder", help="name written into the application LICENSE")
+    new.add_argument("--platforms", default="desktop",
+                     help="comma-separated targets: desktop (required), android, ios (default: desktop)")
     new.add_argument("--parent", type=Path, default=Path.cwd())
     new.set_defaults(run=generate)
     install = commands.add_parser("install-skill", help="install the skill into an existing skills directory")

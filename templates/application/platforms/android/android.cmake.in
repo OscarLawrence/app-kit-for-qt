@@ -1,0 +1,31 @@
+set_target_properties(starter_app PROPERTIES
+    QT_ANDROID_PACKAGE_NAME "@NAK_APP_ID@"
+    QT_ANDROID_APP_NAME "@string/app_name"
+    QT_ANDROID_APP_ICON "@drawable/icon"
+    QT_ANDROID_MIN_SDK_VERSION 28
+    QT_ANDROID_TARGET_SDK_VERSION 36
+    QT_ANDROID_COMPILE_SDK_VERSION 36
+    QT_ANDROID_SDK_BUILD_TOOLS_REVISION "37.0.0"
+    QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+    QT_ANDROID_VERSION_CODE 1
+)
+
+# Qt overlays this directory on its Android template. The notice texts travel in
+# the package; configure_file reruns CMake when one of them changes.
+set(package_dir "${CMAKE_CURRENT_BINARY_DIR}/android-package")
+file(REMOVE_RECURSE "${package_dir}")
+function(starter_package_file source destination)
+    configure_file("${source}" "${package_dir}/${destination}" COPYONLY)
+endfunction()
+set(source_dir "${CMAKE_CURRENT_SOURCE_DIR}")
+starter_package_file("${source_dir}/platforms/android/res/drawable/icon.xml" res/drawable/icon.xml)
+starter_package_file("${source_dir}/platforms/android/res/values/strings.xml" res/values/strings.xml)
+foreach(notice LICENSE THIRD_PARTY.md licensing/QT-NOTICE.md licensing/LGPL-3.0-only.txt
+        licensing/GPL-3.0-only.txt licensing/licensing.json)
+    get_filename_component(notice_name "${notice}" NAME)
+    starter_package_file("${source_dir}/${notice}" "assets/licenses/${notice_name}")
+endforeach()
+starter_package_file("${source_dir}/third_party/native-app-kit/LICENSE" assets/licenses/NativeAppKit-LICENSE)
+starter_package_file("${source_dir}/third_party/native-app-kit/manifest.json"
+    assets/licenses/NativeAppKit-manifest.json)
+set_target_properties(starter_app PROPERTIES QT_ANDROID_PACKAGE_SOURCE_DIR "${package_dir}")

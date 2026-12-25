@@ -25,7 +25,7 @@ target_include_directories(starter_module PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/ap
 target_link_libraries(starter_module PRIVATE Qt6::Quick Qt6::QuickControls2 nak_controls)
 nak_cxx(starter_module)
 
-qt_add_executable(starter_app app/main.cpp)
+@NAK_MOBILE_BLOCK@qt_add_executable(starter_app app/main.cpp)
 set_target_properties(starter_app PROPERTIES OUTPUT_NAME "@NAK_SLUG@")
 target_compile_definitions(starter_app PRIVATE STARTER_VERSION="${PROJECT_VERSION}")
 target_link_libraries(starter_app PRIVATE starter_moduleplugin nak_controlsplugin nak_controls nak_capture Qt6::Svg)

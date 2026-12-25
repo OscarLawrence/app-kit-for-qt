@@ -18,6 +18,12 @@ description: Scaffold and build a local-first, compiled C++20 and Qt Quick deskt
      --app-id com.example.ExampleTool --qml-uri Example.Tool --parent /path/to/projects
    ```
 
+   Desktop is the default. Add mobile targets only when the brief asks for
+   them, with `--platforms desktop,android,ios` (desktop is required). They
+   share the backend and QML; follow the README's Android or iOS section.
+   Generated iOS builds are unverified, so say so and do not claim they work.
+   The license check does not inspect mobile packages.
+
    The command stages output and refuses an existing destination. For an
    existing project, read its own `AGENTS.md` and edit the app directly.
 3. Use the generated `README.md` and `AGENTS.md`. Replace the starter state and
