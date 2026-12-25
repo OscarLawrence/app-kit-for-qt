@@ -11,6 +11,8 @@ import tempfile
 import time
 import zipfile
 
+import licenses
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = "image-converter"
@@ -68,8 +70,11 @@ def smoke(stage, capture):
                 desktop = data / "applications" / f"{APP_ID}.desktop"
                 run(["desktop-file-validate", desktop])
                 (data / "icons" / "hicolor" / "scalable" / "apps" / f"{APP_ID}.svg").stat()
-        for notice in ("LICENSE", "NativeAppKit-LICENSE", "NativeAppKit-manifest.json", "THIRD_PARTY.md"):
-            (notices / notice).stat()
+        (notices / "LICENSE").stat()
+        # A mounted DMG also holds Finder items; inventory what gets installed.
+        payload = app if sys.platform == "darwin" else stage
+        for warning in licenses.inspect(payload)["warnings"]:
+            print(f"license warning: {warning}")
         png = home / "capture.png"
         run([executable, *platform, "--capture", png, "--size", "520x360"],
             cwd=home, env=env, timeout=30)

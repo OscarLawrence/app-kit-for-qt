@@ -1,6 +1,7 @@
 #include "application.h"
 
 #include <QGuiApplication>
+#include <QInputMethod>
 #include <QSaveFile>
 #include <QStandardPaths>
 
@@ -25,6 +26,19 @@ AppPaths AppPaths::current()
             Paths::writableLocation(Paths::AppLocalDataLocation),
             Paths::writableLocation(Paths::CacheLocation),
             Paths::writableLocation(Paths::StateLocation)};
+}
+
+void onLeavingForeground(QGuiApplication &app, QObject *context, std::function<void()> commit)
+{
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, context,
+                     [commit = std::move(commit)](Qt::ApplicationState state) {
+                         if (state == Qt::ApplicationActive)
+                             return;
+                         // A word still being composed by the keyboard is not
+                         // yet part of any text property.
+                         QGuiApplication::inputMethod()->commit();
+                         commit();
+                     });
 }
 
 QString atomicSave(const QString &path, QByteArrayView data)

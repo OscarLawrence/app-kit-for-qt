@@ -68,7 +68,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     install(FILES app/icon.svg DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
         RENAME dev.nativeappkit.Markdown.svg)
 endif()
+configure_file(licensing/build-info.json.in "${CMAKE_CURRENT_BINARY_DIR}/build-info.json" @ONLY)
 install(FILES LICENSE THIRD_PARTY.md DESTINATION "${notices_dir}")
+install(FILES licensing/licensing.json licensing/QT-NOTICE.md licensing/LGPL-3.0-only.txt
+    licensing/GPL-3.0-only.txt "${CMAKE_CURRENT_BINARY_DIR}/build-info.json" DESTINATION "${notices_dir}")
+if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/licensing/qt-third-party")
+    install(DIRECTORY licensing/qt-third-party DESTINATION "${notices_dir}")
+endif()
 install(FILES third_party/native-app-kit/LICENSE DESTINATION "${notices_dir}" RENAME NativeAppKit-LICENSE)
 install(FILES third_party/native-app-kit/manifest.json DESTINATION "${notices_dir}" RENAME NativeAppKit-manifest.json)
 

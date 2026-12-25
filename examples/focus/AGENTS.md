@@ -12,3 +12,5 @@
   with a pinned snapshot and its notices. Never regenerate over this project.
 - Keep captures and staging under `out/`. Ask before a real install, package
   installation, desktop settings change, push or release.
+- Record every new dependency or asset in THIRD_PARTY.md and
+  `licensing/licensing.json`. Do not change the license without the owner.

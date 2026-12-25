@@ -44,6 +44,7 @@ struct ThemeMetrics {
     Q_PROPERTY(int radiusSmall MEMBER radiusSmall CONSTANT)
     Q_PROPERTY(int radius MEMBER radius CONSTANT)
     Q_PROPERTY(int controlHeight MEMBER controlHeight CONSTANT)
+    Q_PROPERTY(int touchTarget MEMBER touchTarget CONSTANT)
 
 public:
     int spaceXs = 4;
@@ -55,6 +56,12 @@ public:
     int radiusSmall = 4;
     int radius = 8;
     int controlHeight = 36;
+    // The smallest comfortable hit area: larger where input is a finger.
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    int touchTarget = 48;
+#else
+    int touchTarget = 36;
+#endif
 };
 
 class Theme final : public QObject
