@@ -25,8 +25,8 @@ Shared QML is limited to what two existing workflows need: `AdaptivePanes`
 injected document functions and a `Notifications` object so that failures,
 denial and cancellation are tested with fakes on the host.
 
-Limits: reminders are inexact and do not survive reboot or force-stop; exact
-alarms would need another permission. Android cannot tell a dismissed
+Limits: reminders do not survive reboot or force-stop, and are inexact unless
+the app declares an exact-alarm permission ([ADR 0018](0018-reference-apps-on-mobile.md)). Android cannot tell a dismissed
 permission prompt from a denial, so the app does not ask again. The reference
 apps and generated projects still use snapshot `0.1.0-git.7530b84` and do not
 have these changes until Milestone 13 refreshes it.

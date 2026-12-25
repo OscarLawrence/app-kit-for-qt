@@ -37,6 +37,10 @@ Escape and cancelled or failed picks leave the draft intact.
 | Close find or cancel the unsaved prompt | Escape |
 | Close | Ctrl+W |
 
+On Android and iOS, **Import** reads a document and **Export** writes one; there
+is no Save As. Your text is kept in a private draft that survives the app being
+closed by the system. An export is not atomic.
+
 ## Check a file without a display
 
 ```sh
@@ -163,6 +167,13 @@ uninstall entry, and leaves app settings in place on uninstall. On a
 disposable Windows user only, verify installation, startup and removal with
 `python packaging/check.py test-installer out/packages/markdown-setup.exe out/installer.png`.
 This temporarily writes to the user profile and registry.
+
+## Mobile builds
+
+The CMake presets `android`, `ios-simulator` and `ios-device` use the split Qt
+packages described in the kit's Android and iOS notes. These builds use default
+icons, are unsigned development builds and do not yet carry the license notices
+that the desktop packages do. See `THIRD_PARTY.md` and `licensing/` for those.
 
 ## Before redistribution
 

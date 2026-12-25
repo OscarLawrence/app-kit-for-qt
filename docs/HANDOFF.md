@@ -1,35 +1,32 @@
-# Handoff: Milestone 13 complete
+# Handoff: Milestone 14 in progress
 
-- **Repository:** `/home/vindao/Work/qt-app-kit`, `main`, private. The
-  remote is `OscarLawrence/qt-app-kit` (renamed from `app-kit` on 2026-12-25;
-  older run links redirect).
-- **Done:** Qt App Kit name ([ADR 0017](decisions/0017-qt-app-kit-name-and-licensing-defaults.md)
-  lists identifiers kept for compatibility), Qt decision
-  ([ADR 0016](decisions/0016-stay-with-qt.md)), [licensing](LICENSING.md) and
-  license tooling in the generator. See
-  [verification](DEVELOPMENT.md#milestone-13-verification).
-- **Hosted:** run 51690485233 at `cf3ee91` passed Linux, macOS and Windows.
-- **Open:** reference apps and Android/iOS lack the licensing tooling; no Qt
-  source hosting, Windows/macOS debug-plugin trimming, relink kit or library
-  replacement test; no legal review.
-- **Needs the owner's approval:** further pushes and hosted runs; legal review.
-  Ignored `out/` build trees made before the directory rename hold old absolute
-  paths, so configure with `--fresh`.
-- **Kit snapshot:** unchanged at `0.1.0-git.7530b84`. Milestone 14 refreshes it
-  for the reference apps.
-- **Local tools:** Ninja is in `out/m5/ninja/usr/bin`. `source
-  out/m12/android/env.sh` sets up Android.
+- **Repository:** `/home/vindao/Work/qt-app-kit`, `main`, private,
+  `OscarLawrence/qt-app-kit`. The last local commits (iOS tests and these notes)
+  are not pushed.
+- **Done:** snapshot `0.1.0-git.9fc5180` and licensing files in the reference
+  apps; mobile entry points and workflows
+  ([ADR 0018](decisions/0018-reference-apps-on-mobile.md)); Android emulator
+  checks ([verification](DEVELOPMENT.md#milestone-14-verification)).
+- **Open:** run `.github/workflows/reference-apps-ios.yml` and fix what it
+  finds (never run, so expect test or app fixes); inspect its screenshots;
+  physical-phone evidence or a recorded deferral; then close the milestone.
+- **Needs the owner's approval:** pushing, the iOS run (paid macOS minutes) and
+  installing on the attached phone. Both were asked and not answered. The
+  earlier approval covered only the macOS/Windows desktop workflow.
+- **Watch:** the kit's `document.h` collides with an app's `Document.h` on
+  macOS and Windows. Mobile builds lack icons and license notices.
+- **Local tools:** `source out/m12/android/env.sh`. Emulator AVD `counter-m10`
+  in `out/m10/avd` (its ignored config files were repointed to the new folder
+  name). Ninja is in `out/m5/ninja/usr/bin`.
 
-## Fresh session: Milestone 14
+## Fresh session
 
 ```text
-Continue Qt App Kit on main in /home/vindao/Work/qt-app-kit. Read AGENTS.md,
-docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md, docs/DEVELOPMENT.md,
-docs/ANDROID.md, docs/LICENSING.md and
-docs/decisions/0014-mobile-platform-services.md. Check Git status and history
-and run the documented desktop and scaffold baseline. Start Milestone 14:
-mobile validation of the reference apps, and bring their licensing files up to
-the current template when refreshing the kit snapshot. Local Android tools: source out/m12/android/env.sh. Ask for
-approval before pushes, hosted runs, repository renames, system or user
-configuration changes, signing or publishing.
+Continue Qt App Kit Milestone 14 on main in /home/vindao/Work/qt-app-kit. Read
+AGENTS.md, docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md,
+docs/DEVELOPMENT.md and docs/decisions/0018-reference-apps-on-mobile.md. Check
+Git status and history and run the documented desktop and scaffold baseline.
+Ask me to approve pushing main and dispatching reference-apps-ios.yml, and
+whether to test on the attached phone. Ask for approval before pushes, hosted
+runs, system or user configuration changes, signing or publishing.
 ```

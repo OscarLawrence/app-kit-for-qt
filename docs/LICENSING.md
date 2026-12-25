@@ -76,8 +76,8 @@ the generated `THIRD_PARTY.md`. The stage check in CI and the Arch recipe run
 the non-release form. The kit does not remove Windows or macOS debugging
 plugins yet; `--release` fails while they are present.
 
-The bundled reference apps and Android/iOS examples predate this tooling and do
-not have it.
+The reference apps have this tooling for their desktop packages. Their Android
+and iOS builds, and the other mobile examples, do not.
 
 ## Inventory
 

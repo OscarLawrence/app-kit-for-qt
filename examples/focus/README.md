@@ -163,6 +163,16 @@ disposable Windows user only, verify installation, startup and removal with
 `python packaging/check.py test-installer out/packages/focus-setup.exe out/installer.png`.
 This temporarily writes to the user profile and registry.
 
+## Android and iOS
+
+Start asks for notification permission once. The ends of focus and break are
+then delivered by the system while the app is in the background; without
+permission the timer still works and says notifications are unavailable.
+Pause and Reset cancel pending reminders. Reminders do not survive a reboot or
+force-stop until the app is opened again. Android uses exact alarms; see
+[ADR 0018](../../docs/decisions/0018-reference-apps-on-mobile.md) for the
+Google Play restriction.
+
 ## Verification status
 
 Focus was built, tested, linted, staged and smoke-checked on Omarchy Linux
@@ -173,6 +183,13 @@ Linux stage and Arch package smoke checks passed (see the kit's development
 notes). A native Wayland smoke observed one D-Bus `Notify` call for focus
 completion; visual notification presentation, macOS, Windows and device/mobile
 behavior were not verified. The generated placeholder icon is unchanged.
+
+## Mobile builds
+
+The CMake presets `android`, `ios-simulator` and `ios-device` use the split Qt
+packages described in the kit's Android and iOS notes. These builds use default
+icons, are unsigned development builds and do not yet carry the license notices
+that the desktop packages do. See `THIRD_PARTY.md` and `licensing/` for those.
 
 ## Before redistribution
 

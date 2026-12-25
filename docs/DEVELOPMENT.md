@@ -2089,3 +2089,54 @@ Android, iOS, macOS or Windows build was run for this milestone. Flutter,
 Avalonia and Slint were evaluated from documentation only. The gnu.org
 license page timed out; license text came from Qt's LGPL page and the locally
 installed GPLv3.
+
+## Milestone 14 verification
+
+In progress, 2026-12-25, Omarchy x86-64, Qt 6.12.1. The kit snapshot in the
+three apps is `0.1.0-git.9fc5180` (33 files, all matching their manifests).
+Each app also received the current licensing files.
+
+### Desktop
+
+- Kit: `cmake --preset dev-make --fresh`, build, CTest 4/4, `all_qmllint`, no
+  warnings. `python3 tests/scaffold_tests.py` 7/7.
+  `python3 tools/scaffold/qt-app-kit verify-snapshot` passed.
+- Each app: package preset configured fresh, clean build, CTest 2/2,
+  `all_qmllint`, stage, `packaging/check.py` and `licenses.py --sbom`.
+- Hosted `reference-apps.yml` (macOS arm64 and Windows x86-64):
+  - 51698221266: macOS passed; Windows failed (Focus needed `mincore`, Image
+    Converter could not rename an open file, a test assumed Unix paths).
+  - 51700008679: macOS passed; Windows Image Converter still failed, because
+    the image writer kept the file open.
+  - 51701845781: both failed to build Markdown: its `Document.h` shadowed the
+    kit's `document.h` on file systems that ignore case.
+  - 51751181917 at `bd409e2`: all three apps passed build, CTest, lint, stage,
+    CPack and package checks on both platforms.
+- The Windows license check warns about Qt's `qmltooling` debugging plugins,
+  as recorded for Milestone 13.
+
+### Android emulator
+
+API 36 x86-64, 1080×2340, ANGLE; debug APKs from each app's `android` preset.
+Screenshots are in the ignored `out/m14/`.
+
+| App | Passed |
+|---|---|
+| Focus | Permission allow, deny and later grant; countdown resumes; exact alarms (window 0) deliver focus and break notifications in the background; pause and reset cancel them; force-stop drops them and reopening schedules them again. |
+| Markdown | Import; keyboard layout; draft restored after force-stop; export with exact bytes, original unchanged; cancelled export keeps the draft as "Not exported"; unsaved-changes prompt on Import. |
+| Image Converter | Pick, convert, export; session restored after force-stop. |
+
+All three were inspected in portrait, in landscape (two panes where the app has
+them) and at font scale 1.6 in the dark theme. Fixed from screenshots: invisible
+disabled stepper arrows, a clipped format name and a clipped second max-size
+stepper at large text.
+
+Not exercised on the emulator: cancelling a running batch and interrupting a
+conversion (host tests cover both), export write failure, right-to-left,
+reboot, TalkBack.
+
+### Not verified
+
+The reference apps on the iOS Simulator (`reference-apps-ios.yml` and
+`tests/ios-reference/` are written, linted with `actionlint` and never run), any
+physical phone, ARM64 builds of these apps, iOS devices.

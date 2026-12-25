@@ -15,6 +15,12 @@ would replace an input are refused; originals are never changed.
 - Application ID: `dev.nativeappkit.ImageConverter`
 - QML module: `ImageConverter.App`
 
+## Android and iOS
+
+Picked images are copied into private storage and converted there. **Export** on
+a finished row writes one result where you choose. Originals are only read.
+**Clear** removes the private copies, including results not yet exported.
+
 ## Command line
 
 Commands reuse the same converter core under `QCoreApplication` and do not
@@ -138,6 +144,13 @@ uninstall entry, and leaves app settings in place on uninstall. On a
 disposable Windows user only, verify installation, startup and removal with
 `python packaging/check.py test-installer out/packages/image-converter-setup.exe out/installer.png`.
 This temporarily writes to the user profile and registry.
+
+## Mobile builds
+
+The CMake presets `android`, `ios-simulator` and `ios-device` use the split Qt
+packages described in the kit's Android and iOS notes. These builds use default
+icons, are unsigned development builds and do not yet carry the license notices
+that the desktop packages do. See `THIRD_PARTY.md` and `licensing/` for those.
 
 ## Before redistribution
 
