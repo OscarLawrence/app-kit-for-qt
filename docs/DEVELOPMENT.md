@@ -2152,6 +2152,9 @@ followed by a relaunch. `testExportCancelAndImport` still failed with the same
 error. One Focus test, which had passed in the three earlier runs of the day,
 failed because XCTest could not terminate the app.
 
+Run 51846828914 at `c0f8fe9` got no hosted macOS runner, so the separate cancel
+and edit tests have not run.
+
 Run [51802457584](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51802457584)
 at `f17efef` was cancelled with no hosted macOS runner, so
 `testImportAfterRelaunch` has still not run. Run 51804604834 at `cff9d37` was
