@@ -34,7 +34,7 @@ func TestInstalledSkill(t *testing.T) {
 		name += ".exe"
 	}
 	binary := filepath.Join(work, "build", name)
-	if output, err := exec.Command("go", "build", "-trimpath", "-o", binary, ".").CombinedOutput(); err != nil {
+	if output, err := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", binary, ".").CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, output)
 	}
 	run := func(executable, directory string, args ...string) (string, error) {

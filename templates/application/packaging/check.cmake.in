@@ -32,7 +32,7 @@ endfunction()
 # Runs the app with only system paths, so SDK variables cannot help it.
 function(launch home status)
     if(CMAKE_HOST_WIN32)
-        set(keep SYSTEMROOT WINDIR LOCALAPPDATA APPDATA USERPROFILE)
+        set(keep SYSTEMROOT WINDIR LOCALAPPDATA APPDATA USERPROFILE PATHEXT)
         execute_process(COMMAND "${CMAKE_COMMAND}" -E environment OUTPUT_VARIABLE listing)
         string(REPLACE ";" "" listing "${listing}")
         string(REGEX MATCHALL "(^|\n)[^=\n]+=" names "${listing}")
@@ -48,16 +48,25 @@ function(launch home status)
             set(ENV{${name}} "${home}")
         endforeach()
         set(ENV{QT_FORCE_STDERR_LOGGING} 1)
-        set(prefix "")
+        # CMake starts its children with a hidden window, which keeps a GUI app's
+        # first window from showing. PowerShell starts the app normally.
+        set(line "&")
+        foreach(argument IN LISTS ARGN)
+            string(REPLACE "'" "''" argument "${argument}")
+            string(APPEND line " '${argument}'")
+        endforeach()
+        # Piping makes PowerShell wait for a GUI program.
+        set(command "$ENV{SYSTEMROOT}/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -NonInteractive
+            -Command "${line} | Out-Host\; exit $LASTEXITCODE")
     else()
         set(locale C.UTF-8)
         if(CMAKE_HOST_APPLE)
             set(locale en_US.UTF-8)
         endif()
-        set(prefix /usr/bin/env -i PATH=/usr/bin:/bin "HOME=${home}" "LANG=${locale}"
-            "TMP=${home}" "TEMP=${home}" "TMPDIR=${home}" QT_FORCE_STDERR_LOGGING=1)
+        set(command /usr/bin/env -i PATH=/usr/bin:/bin "HOME=${home}" "LANG=${locale}"
+            "TMP=${home}" "TEMP=${home}" "TMPDIR=${home}" QT_FORCE_STDERR_LOGGING=1 ${ARGN})
     endif()
-    execute_process(COMMAND ${prefix} ${ARGN} WORKING_DIRECTORY "${home}" TIMEOUT 30
+    execute_process(COMMAND ${command} WORKING_DIRECTORY "${home}" TIMEOUT 30
         COMMAND_ECHO STDOUT RESULT_VARIABLE result)
     set(${status} "${result}" PARENT_SCOPE)
 endfunction()

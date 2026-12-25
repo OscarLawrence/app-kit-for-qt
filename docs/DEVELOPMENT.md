@@ -59,6 +59,20 @@ run. The changed workflows, the Windows and macOS branches of
 run. The iOS branch of `smoke.cmake` ran only against a stand-in for `xcrun`.
 The reference apps have no new Android or iOS builds.
 
+### Hosted run 51854059576
+
+Approved push of `e960592`; `build.yml` failed.
+
+- **Linux:** `go test` failed because `go build` could not read Git metadata in
+  the container checkout. The test and the checkout script now pass
+  `-buildvcs=false`.
+- **Windows:** `go test` passed, including the generated license check. Build,
+  CTest 2/2 and lint of the probe passed, then `check.cmake stage` timed out
+  waiting for a rendered window. The likely cause is that CMake starts children
+  with a hidden window; the app is now started through PowerShell. This fix has
+  not run on Windows.
+- **macOS:** no hosted runner was assigned.
+
 ## Milestone 13 verification
 
 2026-12-25, Omarchy x86-64, CMake 4.5.1, Qt 6.12.1, Ninja from

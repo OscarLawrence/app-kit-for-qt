@@ -2,5 +2,5 @@
 # Runs the CLI from this checkout. Needs Go; see go.mod for the version.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-go build -C "$root" -o out/bin/app-kit-for-qt ./cmd/app-kit-for-qt
+go build -C "$root" -buildvcs=false -o out/bin/app-kit-for-qt ./cmd/app-kit-for-qt
 exec "$root/out/bin/app-kit-for-qt" "$@"
