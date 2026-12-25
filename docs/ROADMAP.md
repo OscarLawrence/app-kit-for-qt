@@ -273,7 +273,12 @@ behaviour are not verified. See
   skill without the source checkout. Verify existing desktop generation,
   compatibility, and host/target test entry points.
 
-## 16. Unified tooling — planned
+## 16. Unified tooling — implemented, hosted check pending
+
+The work below is done and
+[verified on Linux and the Android emulator](DEVELOPMENT.md#milestone-16-verification),
+without Python ([ADR 0021](decisions/0021-no-python.md)). It closes after the
+macOS and Windows executables and helpers run in approved hosted CI.
 
 - Deliver the [standalone Go CLI](decisions/0006-standalone-go-cli.md) for project generation and skill installation, with embedded templates and a pinned kit snapshot. Verify both operations from the distributed executable without Python or the source checkout.
 - After M15, make generator, build/test and package guidance consistent

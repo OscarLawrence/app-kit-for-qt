@@ -92,3 +92,13 @@ current app/kit notices are complete for their own sources, not a full
 redistribution record for the bundled runtimes.
 
 Technical references: [QML CMake integration](https://doc.qt.io/qt-6/qtqml-cmake-integration.html), [Qt Quick Dialogs](https://doc.qt.io/qt-6/qtquickdialogs-index.html), and [QML deployment script](https://doc.qt.io/qt-6/qt-generate-deploy-qml-app-script.html).
+
+## CLI and workflow dependencies (Milestone 16)
+
+No source was imported. These are fetched at build or CI time.
+
+| Dependency | Pin | License |
+|---|---|---|
+| `golang.org/x/sys`, in the CLI executables | v0.50.0 (`go.sum`) | BSD-3-Clause |
+| `jurplel/install-qt-action` | `b344308e4483fc892e0d27b3cd1b173ebdd95f06` (v4.5.0) | MIT |
+| `actions/setup-go` | `d8cbb8045d7f43706b9177cceb36c1f91a6644d5` (v7.1.0) | MIT |

@@ -20,7 +20,7 @@ A generated app is yours and does not inherit the kit's license. Choose when
 you generate it:
 
 ```sh
-python3 tools/scaffold/app-kit-for-qt new sample-tool --display-name "Sample Tool" \
+tools/scaffold/app-kit-for-qt new sample-tool --display-name "Sample Tool" \
   --license mit --copyright-holder "Your Name"
 ```
 
@@ -71,7 +71,7 @@ Applies to newly generated desktop apps.
 | Failure on unknown files and GPL-only Qt modules | Reading each license, declaring your additions |
 | `--release` gate for holder name, debugging files, source URL, Qt third-party notices and Microsoft runtimes | Hosting source, checking the URL, legal review |
 
-`python packaging/licenses.py check <package root> --release` is described in
+`cmake -P packaging/licenses.cmake -- check <package root> --release` is described in
 the generated `THIRD_PARTY.md`. The stage check in CI and the Arch recipe run
 the non-release form. The kit does not remove Windows or macOS debugging
 plugins yet; `--release` fails while they are present.
@@ -92,7 +92,7 @@ and iOS builds, and the other mobile examples, do not.
 | MSVC and Direct3D runtimes | Microsoft terms | Windows |
 | Android C++ runtime, AndroidX, Kotlin | NDK notices; Apache-2.0 | Android |
 | NSIS installer stub | zlib/libpng and others ([NSIS license](https://nsis.sourceforge.io/License)) | Windows installer |
-| CMake, Ninja, Make, compilers, Python, aqtinstall, XcodeGen, CI actions, Qt Test and Qt build tools | Their own | No, development only |
+| CMake, Ninja, Make, compilers, Go, aqtinstall, XcodeGen, CI actions, Qt Test and Qt build tools | Their own | No, development only |
 
 No Qt source is modified. No upstream source or assets are imported
 ([provenance](UPSTREAM_SOURCES.md)).
@@ -145,3 +145,10 @@ Checked 2026-12-25; terms change, so check again for each release.
   rights to third-party material, and the agreement takes precedence over the
   developer's EULA. App signing terms were not reviewed.
 - Microsoft Store terms were not reviewed.
+
+## CLI executables
+
+The `app-kit-for-qt` executables contain the Go runtime and standard library and
+`golang.org/x/sys` (both BSD-3-Clause), the MIT templates and toolkit snapshot,
+and the GPL and LGPL license texts that generated apps ship. `tools/build-cli.sh`
+writes the notices and checksums beside them; distribute them together.

@@ -1,7 +1,14 @@
 # Status
 
-**Current checkpoint:** Milestone 15 is complete; Milestone 16 is next.
-Milestone 14 is still open and waits for a hosted iOS run (2026-12-25).
+**Current checkpoint:** Milestone 16 is implemented and waits for a hosted macOS
+and Windows check. Milestone 14 waits for a hosted iOS run (2026-12-25).
+
+Milestone 16: the generator and skill installer are a Go CLI with a `doctor`
+command, generated apps use CMake scripts for package checks, and no Python
+remains ([ADR 0021](decisions/0021-no-python.md)). Verified on Linux and, for a
+generated app, the Android emulator
+([verification](DEVELOPMENT.md#milestone-16-verification)). Sections below that
+mention Python record earlier milestones.
 
 Milestone 15: `new --platforms` adds Android and iOS to the desktop project
 ([ADR 0020](decisions/0020-multi-platform-generation.md)). Desktop and Android
@@ -95,8 +102,7 @@ at `0e8fa42` remains the historical hosted verification; Milestone 9's
 at `21c9a6f` passed the same matrix for the current candidate. There has
 been no hosted run for Focus, Markdown or Image Converter.
 
-The [standalone Go CLI](decisions/0006-standalone-go-cli.md) is the agreed
-direction for Milestone 15. Focus and Markdown used the existing Python generator.
+Focus and Markdown were generated with the earlier Python generator.
 
 ## Completed
 

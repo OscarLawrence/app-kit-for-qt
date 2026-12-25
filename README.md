@@ -44,12 +44,21 @@ Use `dev-make` in the commands and launch path if Ninja is unavailable. Qt Lingu
 
 ## Start a standalone app
 
-From this checkout, using Python 3.10+ and an existing destination parent:
+The `app-kit-for-qt` CLI is a single Go executable that carries the templates and
+pinned toolkit, so a built copy needs no checkout, language runtime or network.
+No binaries are published yet. Build them for Linux x86-64, macOS arm64 and
+Windows x86-64 with `tools/build-cli.sh` (needs Go; see `go.mod`), or run the CLI
+from this checkout, with an existing destination parent:
 
 ```sh
-python3 tools/scaffold/app-kit-for-qt new sample-tool --display-name "Sample Tool" \
+tools/scaffold/app-kit-for-qt doctor
+tools/scaffold/app-kit-for-qt new sample-tool --display-name "Sample Tool" \
   --app-id org.example.SampleTool --qml-uri Example.SampleTool --parent "$HOME/Work"
 ```
+
+On Windows use `go run ./cmd/app-kit-for-qt` in place of the script. `doctor`
+reports missing tools and SDKs; add `--platforms desktop,android,ios` to include
+mobile targets.
 
 Add `--platforms desktop,android,ios` for mobile targets that share the same
 backend and QML. Android was built and run on an emulator; iOS only built and launched on the
@@ -66,16 +75,14 @@ To install the self-contained [make-qt-app](skills/make-qt-app/SKILL.md)
 agent skill, choose an existing skills directory:
 
 ```sh
-python3 tools/scaffold/app-kit-for-qt install-skill --skills-dir /path/to/skills
+tools/scaffold/app-kit-for-qt install-skill --skills-dir /path/to/skills
 ```
 
-The installer adds `make-qt-app/` with the generator, templates and snapshot.
-See [Development](docs/DEVELOPMENT.md#generator-and-snapshot-workflow) for input
-rules, snapshot refresh and isolated verification.
-
-The [planned standalone Go CLI](docs/decisions/0006-standalone-go-cli.md) will
-let developers and agents create projects and install the skill without Python
-or a source checkout. The Python workflow above is the current one.
+The installer adds `make-qt-app/` with the instructions and a copy of the
+executable. See [Development](docs/DEVELOPMENT.md#generator-and-snapshot-workflow)
+for input rules, snapshot refresh and isolated verification. Only the Linux
+executable has been run; see
+[Milestone 16 verification](docs/DEVELOPMENT.md#milestone-16-verification).
 
 ## Project documentation
 

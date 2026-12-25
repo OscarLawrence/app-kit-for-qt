@@ -16,9 +16,48 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 
 ## Generator and snapshot workflow
 
-- `app-kit-for-qt new <slug> --display-name ... [--parent PATH] [--app-id ID] [--qml-uri URI] [--license proprietary|mit] [--copyright-holder NAME]` (in `tools/scaffold/`; `native-app-kit` still forwards to it) writes under an existing parent (default: current directory). Use lowercase ASCII letters/digits and single hyphens for the slug, starting with a letter. App IDs use at least three dot-separated identifiers and QML URIs at least two; use ASCII letters, digits and underscores and start each segment with a letter. Both default to a namespace plus the slug with hyphens replaced by underscores (`dev.nativeappkit` and `App`, respectively). Set explicit IDs and URIs when the defaults are unsuitable. Windows device names and Qt/kit module namespaces are rejected. The display name is single-line Unicode with no control characters or surrounding whitespace.
+- The CLI is Go (`cmd/app-kit-for-qt`; templates and snapshot embedded by `assets.go`). `go test ./...` covers it and the generated CMake helpers, and needs CMake. `tools/scaffold/app-kit-for-qt` builds and runs it from the checkout; `tools/build-cli.sh [output] [version]` builds the distributable executables into `out/dist`.
+- `app-kit-for-qt new <slug> --display-name ... [--parent PATH] [--app-id ID] [--qml-uri URI] [--license proprietary|mit] [--copyright-holder NAME]` (`tools/scaffold/native-app-kit` still forwards to it) writes under an existing parent (default: current directory). Use lowercase ASCII letters/digits and single hyphens for the slug, starting with a letter. App IDs use at least three dot-separated identifiers and QML URIs at least two; use ASCII letters, digits and underscores and start each segment with a letter. Both default to a namespace plus the slug with hyphens replaced by underscores (`dev.nativeappkit` and `App`, respectively). Set explicit IDs and URIs when the defaults are unsuitable. Windows device names and Qt/kit module namespaces are rejected. The display name is single-line Unicode with no control characters or surrounding whitespace.
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
-- Refresh the archive from a clean Git checkout with `python3 tools/scaffold/pack_snapshot.py --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `python3 tools/scaffold/app-kit-for-qt verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
+- Refresh the archive from a clean Git checkout with `go run ./cmd/pack-snapshot --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `tools/scaffold/app-kit-for-qt verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
+
+## Milestone 16 verification
+
+2026-12-25, Omarchy x86-64, Go 1.27.5, CMake 4.5.1, Qt 6.12.1, Ninja from
+`out/m5/ninja/usr/bin`. Evidence is in ignored `out/m16/`.
+
+The baseline before editing passed: `dev` CTest 4/4, lint, install, Python
+scaffold 9/9 and 33 snapshot files. Before the Python generator was removed, 20
+accepted and rejected invocations gave byte-identical projects and the same
+success or failure from both implementations. The CMake license check and the
+Python one produced the same SBOM for one staged starter, apart from ordering
+and the document digest.
+
+Final source: `go test ./...` passed, also from a fresh clone. `dev` and
+`dev-make` fresh configure, clean build, CTest 4/4, `all_qmllint` and install
+passed without compiler warnings. The three reference apps passed the `package`
+preset, CTest 2/2, lint, stage capture and license check with the CMake helpers.
+No tracked `.py` file remains. `actionlint` 1.7.11 passed all workflows.
+
+**Isolated run.** The Linux executable from `tools/build-cli.sh`, in a `bwrap`
+sandbox with the checkout and Python hidden and no network: installed the skill;
+from the installed copy ran `doctor` and `new`; then `dev` and `package` builds,
+CTest 2/2, lint, stage capture, license check including `--release` (MIT, named
+holder), and an Arch package with its own check and capture. All passed with no
+warnings. The capture was inspected.
+
+**Android.** A `desktop,android` project built its debug APK with only loopback
+networking, using the existing Gradle cache, and passed `platforms/smoke.cmake`
+on the API 36 x86-64 emulator. The screenshot was inspected.
+
+The isolated runs found two `doctor` errors, both fixed: Arch keeps `qtpaths`
+outside `PATH`, and `JAVA_TOOL_OPTIONS` output hid the `javac` version.
+
+**Not verified:** the macOS and Windows executables were cross-compiled and never
+run. The changed workflows, the Windows and macOS branches of
+`packaging/check.cmake`, `dmg`, `make-installer` and `test-installer` have not
+run. The iOS branch of `smoke.cmake` ran only against a stand-in for `xcrun`.
+The reference apps have no new Android or iOS builds.
 
 ## Milestone 13 verification
 
