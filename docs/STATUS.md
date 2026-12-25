@@ -1,16 +1,17 @@
 # Status
 
-**Current checkpoint:** Milestone 15 is complete; Milestone 14 is still open
-(2026-12-25).
+**Current checkpoint:** Milestone 15 is complete; Milestone 16 is next.
+Milestone 14 is still open and waits for a hosted iOS run (2026-12-25).
 
 Milestone 15: `new --platforms` adds Android and iOS to the desktop project
 ([ADR 0020](decisions/0020-multi-platform-generation.md)). Desktop and Android
 passed, and a generated app built and launched on the iOS Simulator
 ([verification](DEVELOPMENT.md#milestone-15-verification)).
 
-Milestone 14: the reference apps passed on the Android emulator, an ARM64 phone,
-hosted macOS and Windows, and 4 of 5 iOS Simulator tests. Markdown import on iOS
-is not proven ([verification](DEVELOPMENT.md#milestone-14-verification)).
+Milestone 14: the reference apps passed on the Android emulator, an ARM64 phone
+and hosted macOS and Windows. On the iOS Simulator, Markdown import works, but
+one sequence with a cancelled export and later typing still fails
+([verification](DEVELOPMENT.md#milestone-14-verification)).
 
 Milestone 13 (realignment and licensing compliance) is
 complete (2026-12-25). The project is now App Kit for Qt, stays with Qt
