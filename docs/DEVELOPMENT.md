@@ -2130,6 +2130,22 @@ signing, and Windows or macOS builds of the changed starter view.
 
 ## Milestone 14 verification
 
+### Hosted iOS runs 51817185865 and 51829268565
+
+Run 51817185865 at `cff9d37` passed 4 of 6. `testImportAfterRelaunch` failed
+at export, before importing: the previous test's `Untitled.md` was still
+there, and after Replace the picker was still spinning, with only the old file
+left, in `.Trash`. The workflow now clears exports before each test.
+
+Run 51829268565 at `96dd7b0` (branch `m14-ios-diag`) passed
+`testImportAfterRelaunch` on the unchanged app, so Markdown import works on the
+Simulator in a new process. It also passed with multiple selection, with a
+Markdown-only filter and over an existing file (Replace), so the hang above
+did not recur. `testExportCancelAndImport` failed again. The tap registers, but
+File Provider answers `-1005 The file doesn't exist` for the listed item and
+the picker reports an empty selection. No passing test logged this. The cause
+is unknown, and it has not been tried on a device.
+
 Run [51802457584](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51802457584)
 at `f17efef` was cancelled with no hosted macOS runner, so
 `testImportAfterRelaunch` has still not run. Run 51804604834 at `cff9d37` was

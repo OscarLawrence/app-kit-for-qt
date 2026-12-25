@@ -235,6 +235,53 @@ final class MarkdownUITests: ReferenceTestCase {
         expect("Exported", timeout: 20)
         XCTAssertTrue(source.contains("fresh process"), source)
     }
+
+    // testImportAfterRelaunch passes and testExportCancelAndImport does not.
+    // These change one thing at a time between the two.
+    private func exportOnce() {
+        app.launch()
+        tap("Markdown source")
+        type("same process")
+        tap("Export")
+        savePicked()
+        expect("Exported", timeout: 20)
+    }
+
+    private func importExported(expecting text: String) {
+        tap("File")
+        tap("New")
+        tap("Import")
+        pickFile(beginning: "Untitled")
+        expect("Exported", timeout: 20)
+        XCTAssertTrue(source.contains(text), source)
+    }
+
+    func testImportSameProcess() {
+        exportOnce()
+        importExported(expecting: "same process")
+    }
+
+    func testImportSameProcessLater() {
+        exportOnce()
+        RunLoop.current.run(until: Date().addingTimeInterval(60))
+        importExported(expecting: "same process")
+    }
+
+    func testImportAfterCancelAndRelaunch() {
+        app.launch()
+        tap("Markdown source")
+        type("after cancel")
+        tap("Export")
+        let cancel = app.buttons["Cancel"].firstMatch
+        reveal(cancel, byTapping: ["BackButton"])
+        cancel.tap()
+        expect("Not exported")
+        tap("Export")
+        savePicked()
+        expect("Exported", timeout: 20)
+        relaunch()
+        importExported(expecting: "after cancel")
+    }
 }
 
 // A session holding sample.png is seeded.

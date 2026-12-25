@@ -73,10 +73,10 @@ jobs:
           run_test() {
             local app="$1" name="$2" class="$3" test="$4"
             local id="dev.nativeappkit.$name"
-            local label="$test${LABEL:-}"
+            local label="$test"
             local shared="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Shared/AppGroup"
             # Exports outlive the app, so an earlier test's file would turn Save into Replace.
-            if [[ -z "${KEEP_EXPORTS:-}" && -d "$shared" ]]; then
+            if [[ -d "$shared" ]]; then
               find "$shared" -path '*File Provider Storage*' -type f -delete || true
             fi
             local bundle
@@ -132,21 +132,10 @@ jobs:
           run_test markdown Markdown MarkdownUITests testExportCancelAndImport
           run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
           run_test image-converter ImageConverter ImageConverterUITests testConvertExportImportAndRestore
-          # Diagnostics: the same import with one picker setting changed at a time.
-          qml=examples/markdown/app/QtPicker.qml
-          variant() {
-            LABEL="-$1"
-            perl -pi -e "$2" "$qml"
-            if git diff --quiet -- "$qml"; then echo "::error::variant did not apply"; failed=1; return; fi
-            (cd examples/markdown && cmake --build --preset ios-simulator)
-            run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
-            git checkout -- "$qml"
-          }
-          variant multiple 's/: FileDialog\.OpenFile$/: (dialog.mobile ? FileDialog.OpenFiles : FileDialog.OpenFile)/'
-          variant typed 's/mobile \? \[qsTr\("All files \(\*\)"\)\]/mobile ? [qsTr("Markdown (*.md)")]/'
-          # And the Replace case on the unchanged app, over the file just exported.
-          (cd examples/markdown && cmake --build --preset ios-simulator)
-          LABEL=-replace KEEP_EXPORTS=1 run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
+          # Diagnostics for the import that fails after an export in the same process.
+          run_test markdown Markdown MarkdownUITests testImportSameProcess
+          run_test markdown Markdown MarkdownUITests testImportSameProcessLater
+          run_test markdown Markdown MarkdownUITests testImportAfterCancelAndRelaunch
           exit "$failed"
       - name: Export simulator UI test attachments
         if: always()
