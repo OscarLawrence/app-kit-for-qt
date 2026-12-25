@@ -210,6 +210,7 @@ ThemedWindow {
                 HoverHandler { id: pathHover }
             }
             Label {
+                visible: text.length > 0
                 text: window.backend.busy ? qsTr("Working…")
                       : window.backend.dirty ? (window.mobile ? qsTr("Not exported") : qsTr("Unsaved"))
                       : window.backend.path.length === 0 ? ""

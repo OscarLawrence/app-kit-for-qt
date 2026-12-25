@@ -148,6 +148,7 @@ ThemedWindow {
 
             Label {
                 objectName: "completionMessage"
+            visible: !window.mobile || text.length > 0
                 Layout.fillWidth: true
                 Layout.minimumHeight: Math.ceil(font.pixelSize * 1.3)
                 horizontalAlignment: Text.AlignHCenter

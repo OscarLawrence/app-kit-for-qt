@@ -1,4 +1,5 @@
 #include "FocusTimer.h"
+#include "FocusReminders.h"
 #include "fakes.h"
 
 #include <QDir>
@@ -27,6 +28,29 @@ bool writeBytes(const QString &path, const QByteArray &data)
 
 } // namespace
 
+namespace {
+struct FakeNotifications final : nak::Notifications {
+    Permission state = Permission::NotDetermined;
+    int requests = 0;
+    QMap<QString, QDateTime> pending;
+
+    Permission permission() const override { return state; }
+    void refresh() override {}
+    void requestPermission() override { ++requests; }
+    QString schedule(const QString &id, const QString &, const QString &, const QDateTime &when) override
+    {
+        pending.insert(id, when);
+        return {};
+    }
+    void cancel(const QString &id) override { pending.remove(id); }
+    void answer(Permission next)
+    {
+        state = next;
+        emit permissionChanged();
+    }
+};
+}
+
 class StateTests : public QObject
 {
     Q_OBJECT
@@ -46,6 +70,8 @@ private slots:
     void pausedRestartDoesNotElapse();
     void rebootFallsBackToWallClock();
     void wallClockChangesDoNotAffectRunning();
+    void schedulesRemindersWithTheTimer();
+    void survivesDeniedReminders();
 };
 
 void StateTests::defaultsAndValidation()
@@ -534,6 +560,61 @@ void StateTests::wallClockChangesDoNotAffectRunning()
     timer.reconcile();
     QCOMPARE(timer.remainingMs(), qint64(10 * 60000 - 30000));
     QCOMPARE(timer.status(), FocusTimer::Running);
+}
+
+void StateTests::schedulesRemindersWithTheTimer()
+{
+    using Permission = nak::Notifications::Permission;
+    FakeClock clock;
+    FakeNotifications system;
+    ScheduledNotifier notifier(system);
+    FocusTimer timer(clock, notifier);
+    FocusReminders reminders(timer, system);
+    QVERIFY(timer.setFocusMinutes(2));
+    QVERIFY(timer.setBreakMinutes(1));
+
+    // Permission is asked on the first start, and the answer schedules.
+    timer.start();
+    QCOMPARE(system.requests, 1);
+    QVERIFY(system.pending.isEmpty());
+    system.answer(Permission::Granted);
+    QVERIFY(timer.notificationsAvailable());
+    QCOMPARE(system.pending.size(), 2);
+    const auto gap = system.pending.value("focus-end").msecsTo(system.pending.value("break-end"));
+    QVERIFY(qAbs(gap - 60000) < 1000);
+
+    timer.pause();
+    QVERIFY(system.pending.isEmpty());
+    timer.start();
+    QCOMPARE(system.pending.size(), 2);
+    timer.reset();
+    QVERIFY(system.pending.isEmpty());
+
+    // A break that runs out keeps its notification: the system delivers late.
+    timer.start();
+    clock.advance(3 * 60000 + 10);
+    timer.reconcile();
+    QCOMPARE(timer.status(), FocusTimer::Idle);
+    QCOMPARE(system.pending.size(), 2);
+}
+
+void StateTests::survivesDeniedReminders()
+{
+    FakeClock clock;
+    FakeNotifications system;
+    ScheduledNotifier notifier(system);
+    FocusTimer timer(clock, notifier);
+    FocusReminders reminders(timer, system);
+    timer.start();
+    system.answer(nak::Notifications::Permission::Denied);
+    timer.pause();
+    timer.start();
+    QCOMPARE(system.requests, 1);
+    QVERIFY(system.pending.isEmpty());
+    QVERIFY(!timer.notificationsAvailable());
+    clock.advance(25 * 60000 + 10);
+    timer.reconcile();
+    QVERIFY(timer.hasCompletion());
 }
 
 QTEST_GUILESS_MAIN(StateTests)
