@@ -121,6 +121,7 @@ jobs:
           run_test focus Focus FocusUITests testDeniedRemindersKeepTheTimer
           run_test markdown Markdown MarkdownUITests testDraftSurvivesTerminationAndRotation
           run_test markdown Markdown MarkdownUITests testExportCancelAndImport
+          run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
           run_test image-converter ImageConverter ImageConverterUITests testConvertExportImportAndRestore
           exit "$failed"
       - name: Export simulator UI test attachments

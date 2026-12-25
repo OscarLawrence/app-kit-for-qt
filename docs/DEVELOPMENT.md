@@ -2121,6 +2121,20 @@ signing, and Windows or macOS builds of the changed starter view.
 
 ## Milestone 14 verification
 
+### Hosted iOS run 51799500737
+
+At `e68370c`, finished 2026-12-25: four passed,
+`testExportCancelAndImport` failed again. The picker ignored a tap on the
+thumbnail and then a second one, so the earlier explanation (a tap on the file
+name) was wrong. The image export again matched its private result. Qt 6.12.1
+only forwards what `UIDocumentPickerViewController` reports, and the source
+shows no cause. The passing image import differs in using multiple selection
+and in following a relaunch. `testImportAfterRelaunch` was added to separate
+app state from the picker itself; **it has not run**.
+
+[Generated app run 51799503383](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51799503383)
+was cancelled because no hosted macOS runner picked it up. No step ran.
+
 ### Hosted runs 51759735610 and 51759738720
 
 Both at `014aeb6`, finished 2026-12-25. Desktop run

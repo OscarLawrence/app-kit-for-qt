@@ -215,6 +215,26 @@ final class MarkdownUITests: ReferenceTestCase {
         XCTAssertTrue(source.contains("round trip"), source)
         XCTAssertFalse(source.contains("extra"), source)
     }
+
+    // The same import from a new process with no keyboard, to tell whether the
+    // picker ignoring the file above depends on what the app did before.
+    func testImportAfterRelaunch() {
+        app.launch()
+        tap("Markdown source")
+        type("fresh process")
+        tap("Export")
+        savePicked()
+        expect("Exported", timeout: 20)
+
+        relaunch()
+        tap("File")
+        tap("New")
+        XCTAssertFalse(source.contains("fresh"), source)
+        tap("Import")
+        pickFile(beginning: "Untitled")
+        expect("Exported", timeout: 20)
+        XCTAssertTrue(source.contains("fresh process"), source)
+    }
 }
 
 // A session holding sample.png is seeded.
