@@ -12,7 +12,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / "tools/scaffold/qt-app-kit"
+TOOL = ROOT / "tools/scaffold/app-kit-for-qt"
 
 
 class ScaffoldTests(unittest.TestCase):
@@ -94,7 +94,7 @@ class ScaffoldTests(unittest.TestCase):
                 (tree / "completed").touch()
                 racing.mkdir()  # A target that regular POSIX rename could replace.
         self.assertEqual(list(racing.iterdir()), [])
-        self.assertEqual(list(self.parent.glob(".qt-app-kit-*")), [])
+        self.assertEqual(list(self.parent.glob(".app-kit-for-qt-*")), [])
 
     def test_application_license_choice(self):
         result = self.cli("new", "closed", "--display-name", "App")
@@ -192,7 +192,7 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         skill = self.parent / "make-qt-app"
         self.assertTrue((skill / "SKILL.md").is_file())
-        installed = skill / "bundle/tools/scaffold/qt-app-kit"
+        installed = skill / "bundle/tools/scaffold/app-kit-for-qt"
         result = self.cli("install-skill", "--skills-dir", str(self.parent))
         self.assertNotEqual(result.returncode, 0)
         result = self.cli("verify-snapshot", tool=installed)
@@ -216,7 +216,7 @@ class ScaffoldTests(unittest.TestCase):
         result = self.cli("new", "another", "--display-name", "App", tool=installed)
         self.assertIn("SHA-256 mismatch", result.stderr)
         self.assertFalse((self.parent / "another").exists())
-        self.assertEqual(list(self.parent.glob(".qt-app-kit-*")), [])
+        self.assertEqual(list(self.parent.glob(".app-kit-for-qt-*")), [])
 
 
 if __name__ == "__main__":

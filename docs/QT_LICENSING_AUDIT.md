@@ -28,7 +28,7 @@ below records the audit as made.
 | Windows payload | `out/m9/final-hosted/evidence.txt` (run 51631512068, generated probe) |
 | macOS payload | Native `otool -L` summary in [upstream sources](UPSTREAM_SOURCES.md#development-artifact-audit); **partial**, the mounted bundle was not fully listed |
 | iOS payload | **Not inventoried.** No link map was retained |
-| License texts | `/usr/share/licenses/qt6-base/` (GPL-3.0, LGPL-3.0) |
+| License texts | The `qt6-base` package license directory (GPL-3.0, LGPL-3.0) |
 
 `out/` is ignored by Git, so these files exist only on the development host.
 

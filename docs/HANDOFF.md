@@ -1,7 +1,7 @@
 # Handoff: Milestone 14 in progress
 
-- **Repository:** `/home/vindao/Work/qt-app-kit`, `main`, private,
-  `OscarLawrence/qt-app-kit`. The last local commit (these notes) is not pushed.
+- **Repository:** `main` of
+  `OscarLawrence/app-kit-for-qt`. The last local commit (these notes) is not pushed.
 - **Done:** reference apps on mobile
   ([ADR 0018](decisions/0018-reference-apps-on-mobile.md)); Android emulator,
   ARM64 phone, desktop and 3 of 5 iOS Simulator tests
@@ -22,7 +22,7 @@
 ## Fresh session
 
 ```text
-Continue Qt App Kit Milestone 14 on main in /home/vindao/Work/qt-app-kit. Read
+Continue App Kit for Qt Milestone 14 on main in this repository. Read
 AGENTS.md, docs/HANDOFF.md, docs/STATUS.md, docs/ROADMAP.md,
 docs/DEVELOPMENT.md and docs/decisions/0018-reference-apps-on-mobile.md. Check
 Git status and history and run the documented desktop and scaffold baseline.

@@ -30,7 +30,7 @@ See [Milestone 3 verification](DEVELOPMENT.md#milestone-3-verification) for resu
 
 ## 4. Generator and agent skill — complete
 
-- Implement `qt-app-kit new <slug> --display-name ...` with standard-library Python. Validate safe paths, Windows-reserved names and separate slug/ID/URI inputs; escape display strings for each output format. Stage generation before publishing the directory and refuse to overwrite existing projects. Test rejection/cleanup and valid Unicode/path cases.
+- Implement `app-kit-for-qt new <slug> --display-name ...` with standard-library Python. Validate safe paths, Windows-reserved names and separate slug/ID/URI inputs; escape display strings for each output format. Stage generation before publishing the directory and refuse to overwrite existing projects. Test rejection/cleanup and valid Unicode/path cases.
 - Create the versioned vendored snapshot workflow and a functioning template with C++ backend, compiled QML, metadata, icon placeholder, notices, README, AGENTS, CMake/presets, tests, and minimal CI/install configuration. Refine distribution formats in M5. Generate two separate projects and configure/build/test without the source kit available or network access during build.
 - Provide an installable `make-qt-app` skill and docs that point to the generator, tests, capture and packaging commands; cover requirements through local install on request. Test the skill's installation into a temporary destination without touching global configuration.
 

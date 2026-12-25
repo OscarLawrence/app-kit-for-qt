@@ -1,4 +1,4 @@
-# Qt App Kit agent instructions
+# App Kit for Qt agent instructions
 
 Before editing, read `docs/HANDOFF.md`, `docs/STATUS.md`, the active milestone in `docs/ROADMAP.md`, and the relevant architecture and decisions. Check `git status --short --branch` and `git log -5 --oneline`, then verify the baseline with the commands in `docs/DEVELOPMENT.md`. Honor the user's current milestone; work on one per session. Do not start the next milestone on your own.
 

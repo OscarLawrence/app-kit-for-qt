@@ -4,7 +4,7 @@ The design was accepted in Milestone 1. Milestone 2 implemented Counter,
 Milestone 3 extracted its shared toolkit, and Milestone 4 made the toolkit
 available to standalone projects through the generator.
 
-Qt App Kit extends this desktop foundation toward Android and iOS using the
+App Kit for Qt extends this desktop foundation toward Android and iOS using the
 same C++ state, typed QML boundary and design system. Application logic
 should be usable without relying on desktop windows, CLI entry points or a
 specific OS service. Keep platform-specific startup, packaging and capability

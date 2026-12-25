@@ -9,7 +9,7 @@ by GitHub billing. See
 [verification](DEVELOPMENT.md#milestone-14-verification).
 
 Milestone 13 (realignment and licensing compliance) is
-complete (2026-12-25). The project is now Qt App Kit, stays with Qt
+complete (2026-12-25). The project is now App Kit for Qt, stays with Qt
 ([ADR 0016](decisions/0016-stay-with-qt.md)), and generated desktop apps carry
 their own license, Qt notices and a release check
 ([licensing](LICENSING.md)). The package check

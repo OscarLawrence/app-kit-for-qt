@@ -1,14 +1,17 @@
-# Qt App Kit
+# App Kit for Qt
 
-Qt App Kit is an opinionated development kit for building high-quality Qt applications with people and coding agents. It turns an application brief into a maintainable, testable, local-first project with native packaging, built on C++20, Qt 6, Qt Quick and QML, CMake and CTest, with a pinned reusable toolkit. Omarchy is an optional, read-only integration.
+An independent project, not affiliated with or endorsed by The Qt Company. Qt
+is a trademark of The Qt Company Ltd.
+
+App Kit for Qt is an opinionated development kit for building high-quality Qt applications with people and coding agents. It turns an application brief into a maintainable, testable, local-first project with native packaging, built on C++20, Qt 6, Qt Quick and QML, CMake and CTest, with a pinned reusable toolkit. Omarchy is an optional, read-only integration.
 
 The intended targets are **Linux, macOS, Windows, Android and iOS**. Intended does not mean verified, and verified does not mean ready to distribute: see [platform support](docs/PLATFORM_SUPPORT.md) and [licensing](docs/LICENSING.md). The generator currently targets desktop. Android and the iOS Simulator are covered by the kit's own examples. Web applications and game development are out of scope.
 
-No public release has been made. The [0.1.0-dev.1 source candidate](docs/RELEASE_NOTES.md) was retested locally on Linux x86-64.
+The source is public; no release or app build has been published. The [0.1.0-dev.1 source candidate](docs/RELEASE_NOTES.md) was retested locally on Linux x86-64.
 
 The [Counter](examples/counter/) is the first consumer of the shared toolkit and design system. Click **Count**, or press **Tab** to focus the button and **Space** to increment. The tally resets on launch. Counter follows the system appearance or a supported Omarchy palette in Auto mode; see [configuration](docs/DESIGN_SYSTEM.md#counter-preferences) for overrides.
 
-The [Focus](examples/focus/) reference application is a generated standalone project with focus/break durations, visible start/pause/reset controls and shortcuts, checked persistence, an injected suspend-inclusive clock and notification seam, and in-app completion when system notifications are unavailable. It keeps the pinned `0.1.0-git.7530b84` kit snapshot and kit packaging. Linux x86-64 build, tests, staging, Arch packaging and native Wayland smoke passed; macOS, Windows and mobile Focus verification has not run. See [Milestone 6 verification](docs/DEVELOPMENT.md#milestone-6-verification).
+The [Focus](examples/focus/) reference application is a generated standalone project with focus/break durations, visible start/pause/reset controls and shortcuts, checked persistence, an injected suspend-inclusive clock and notification seam, and in-app completion when system notifications are unavailable. It keeps the pinned `0.1.0-git.7530b84` kit snapshot and kit packaging. Linux x86-64 build, tests, staging, Arch packaging and native Wayland smoke passed; Later mobile and hosted desktop results for the three reference apps are in [Milestone 14 verification](docs/DEVELOPMENT.md#milestone-14-verification). See [Milestone 6 verification](docs/DEVELOPMENT.md#milestone-6-verification).
 
 The [Markdown](examples/markdown/) reference application edits local UTF-8
 files with undo/redo, find, safe saving, and a live, asset-free preview. It
@@ -44,7 +47,7 @@ Use `dev-make` in the commands and launch path if Ninja is unavailable. Qt Lingu
 From this checkout, using Python 3.10+ and an existing destination parent:
 
 ```sh
-python3 tools/scaffold/qt-app-kit new sample-tool --display-name "Sample Tool" \
+python3 tools/scaffold/app-kit-for-qt new sample-tool --display-name "Sample Tool" \
   --app-id org.example.SampleTool --qml-uri Example.SampleTool --parent "$HOME/Work"
 ```
 
@@ -59,7 +62,7 @@ To install the self-contained [make-qt-app](skills/make-qt-app/SKILL.md)
 agent skill, choose an existing skills directory:
 
 ```sh
-python3 tools/scaffold/qt-app-kit install-skill --skills-dir /path/to/skills
+python3 tools/scaffold/app-kit-for-qt install-skill --skills-dir /path/to/skills
 ```
 
 The installer adds `make-qt-app/` with the generator, templates and snapshot.
@@ -80,4 +83,4 @@ or a source checkout. The Python workflow above is the current one.
 - [Roadmap](docs/ROADMAP.md), [status](docs/STATUS.md) and [session handoff](docs/HANDOFF.md)
 - [Upstream research and attribution](docs/UPSTREAM_SOURCES.md), [licensing](docs/LICENSING.md) and [Qt licensing audit](docs/QT_LICENSING_AUDIT.md)
 
-Qt App Kit's own code is [MIT-licensed](LICENSE). Qt and other dependencies have their own terms. See [licensing](docs/LICENSING.md) before distributing an app.
+App Kit for Qt's own code is [MIT-licensed](LICENSE). Qt and other dependencies have their own terms. See [licensing](docs/LICENSING.md) before distributing an app.

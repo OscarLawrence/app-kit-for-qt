@@ -53,12 +53,12 @@ plugins.
 
 ### Hosted runs 51689763609 and 51690485233
 
-Approved pushes to the renamed `OscarLawrence/qt-app-kit`. Run
-[51689763609](https://github.com/OscarLawrence/qt-app-kit/actions/runs/51689763609)
+Approved pushes to the renamed `OscarLawrence/app-kit-for-qt`. Run
+[51689763609](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51689763609)
 passed Linux and Windows and failed macOS: the check did not recognise Qt's QML
 plugins, deployed flat in `Contents/PlugIns/`. They are now recognised when a
 bundled Qt `qmldir` declares them. Run
-[51690485233](https://github.com/OscarLawrence/qt-app-kit/actions/runs/51690485233)
+[51690485233](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51690485233)
 at `cf3ee91` passed all three jobs, including stage, DMG, ZIP and installer
 checks on the generated probe. Windows warned about 12 `qmltooling` plugins;
 macOS had no warnings. `--release` was not run on either.
@@ -243,7 +243,7 @@ ignored `out/logs/m11-s2-final-*.log`, `out/logs/m11-s2-host-ios-*.log` and
   tested `461ac8d`):
 
   ```sh
-  cd /home/vindao/Work/native-app-kit/out/m11/worktree
+  cd out/m11/worktree
   mkdir -p out/m11-session2/final/{captures,tmp,stage}
   export TMPDIR="$PWD/out/m11-session2/final/tmp"
   unset QML_IMPORT_PATH QML2_IMPORT_PATH
@@ -651,7 +651,7 @@ or settings errors. Android logged an ashmem deprecation, the expected
 task-to-front notice on resume, and a debugger message on the release
 split. Evidence: `out/m10/counter-emulator-swangle.log`, `*.png` and
 process-filtered logs. The first bundletool run extracted temporary splits
-under `/tmp`; passing `-Djava.io.tmpdir` moved the rerun under `out/m10/tmp/`.
+in the system temp directory; passing `-Djava.io.tmpdir` moved the rerun under `out/m10/tmp/`.
 
 ### Physical ARM64 phone
 
@@ -2038,10 +2038,10 @@ Mouse activation was covered by the offscreen test; native pointer input, launch
 
 Observed toolchain: Omarchy 4.6.1 (package `4.6.1-1`), Linux x86-64, GCC 16.2.1, Clang 23.1.5, CMake 4.5.1, GNU Make 4.4.1, Qt 6.12.1 (`qt6-base`, `qt6-declarative`, `qt6-svg`, `qt6-wayland`), Python 3.15.3 on PATH and `/usr/bin/python3` 3.14.10. Qt Test, D-Bus CMake metadata, offscreen/Wayland/XCB plugins and `qmllint` available. Ninja and `qt6-tools` (Linguist tooling, including `lrelease`) absent. No package installation is needed for the planned Milestone 2 Make build; add tooling only with approval if later needed.
 
-Research was done with throwaway directories under `/tmp/opencode/native-app-kit.eAai8k/`. To reproduce the isolated upstream probe, use a fresh temp directory and the inspected local skill (match its content against the commit in [Upstream sources](UPSTREAM_SOURCES.md)):
+Research was done with throwaway temporary directories. To reproduce the isolated upstream probe, use a fresh temp directory and the inspected local skill (match its content against the commit in [Upstream sources](UPSTREAM_SOURCES.md)):
 
 ```sh
-probe=$(mktemp -d /tmp/opencode/native-app-kit-probe.XXXXXX)
+probe=$(mktemp -d)
 mkdir "$probe/starter" "$probe/home" "$probe/runtime"
 chmod 700 "$probe/runtime"
 cd "$probe/starter"
@@ -2049,7 +2049,7 @@ export HOME="$probe/home" XDG_CONFIG_HOME="$probe/home/config"
 export XDG_STATE_HOME="$probe/home/state" XDG_DATA_HOME="$probe/home/data"
 export XDG_RUNTIME_DIR="$probe/runtime" QT_QUICK_BACKEND=software LANG=C.UTF-8
 unset DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME
-/usr/share/omarchy/default/agents/skills/omarchy-make-app/scaffold research-counter 'Research Counter' --no-build
+"$OMARCHY_PATH"/default/agents/skills/omarchy-make-app/scaffold research-counter 'Research Counter' --no-build
 bin/build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --no-tests=error
 QT_QPA_PLATFORM=offscreen ctest --test-dir build -V --no-tests=error

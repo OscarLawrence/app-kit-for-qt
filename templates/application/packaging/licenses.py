@@ -147,7 +147,7 @@ def spdx(report):
     build, config = report["build"], report["config"]
     own = config["app_license"]
     described = {"application": (build["version"], own), "Qt": (build["qt_version"], config["qt_license"]),
-                 "Qt App Kit toolkit": ("NOASSERTION", "MIT")}
+                 "App Kit for Qt toolkit": ("NOASSERTION", "MIT")}
     for runtime, _ in RUNTIMES:
         if runtime in report["components"]:
             described[runtime] = ("NOASSERTION", "NOASSERTION")
@@ -180,7 +180,7 @@ def spdx(report):
     document = {"spdxVersion": "SPDX-2.3", "dataLicense": "CC0-1.0", "SPDXID": "SPDXRef-DOCUMENT",
                 "name": f'{build["name"]}-{build["version"]}',
                 "documentNamespace": f"urn:sha256:{digest}",
-                "creationInfo": {"created": created, "creators": ["Tool: qt-app-kit-licenses"]},
+                "creationInfo": {"created": created, "creators": ["Tool: app-kit-for-qt-licenses"]},
                 "comment": "Linked system libraries (not in the package): " + ", ".join(report["linked"]),
                 "packages": packages, "files": files, "relationships": relationships}
     if own.startswith("LicenseRef-"):

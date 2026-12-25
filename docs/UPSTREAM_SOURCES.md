@@ -1,6 +1,6 @@
 # Upstream research and attribution
 
-Reviewed on 2026-12-24. The local skill resolves to `/usr/share/omarchy/default/agents/skills/omarchy-make-app` (Omarchy 4.6.1). `diff -qr` found that all four files match the skill directory at the pinned upstream `quattro` commit below. This matches the skill's content; it does not identify the installed package's full source revision. The application repositories were inspected in read-only research clones under `/tmp/opencode`; neither upstream nor the installed desktop was modified.
+Reviewed on 2026-12-24. The source is the installed Omarchy skill `omarchy-make-app` (Omarchy 4.6.1). `diff -qr` found that all four files match the skill directory at the pinned upstream `quattro` commit below. This matches the skill's content; it does not identify the installed package's full source revision. The application repositories were inspected in read-only research clones under `/tmp/opencode`; neither upstream nor the installed desktop was modified.
 
 ## What transfers
 

@@ -1,13 +1,13 @@
 # Licensing
 
-Practical guidance for people who build and distribute apps with Qt App Kit.
+Practical guidance for people who build and distribute apps with App Kit for Qt.
 **This is not legal advice**, and nothing here or in the tooling makes an app
 automatically compliant. The detailed analysis is in the
 [Qt licensing audit](QT_LICENSING_AUDIT.md).
 
 ## What the kit's license permits
 
-Qt App Kit's own code, templates, skill, documentation and placeholder icons
+App Kit for Qt's own code, templates, skill, documentation and placeholder icons
 are under the [MIT license](../LICENSE). You may use, change, sell and
 redistribute them, including inside proprietary apps, if you keep the copyright
 and permission notice with copies of the kit's code.
@@ -20,7 +20,7 @@ A generated app is yours and does not inherit the kit's license. Choose when
 you generate it:
 
 ```sh
-python3 tools/scaffold/qt-app-kit new sample-tool --display-name "Sample Tool" \
+python3 tools/scaffold/app-kit-for-qt new sample-tool --display-name "Sample Tool" \
   --license mit --copyright-holder "Your Name"
 ```
 
