@@ -1,12 +1,13 @@
 # Status
 
-**Current checkpoint:** Milestone 16 is implemented and waits for a hosted macOS
-and Windows check. Milestone 14 waits for a hosted iOS run (2026-12-25).
+**Current checkpoint:** Milestone 16 is complete; Milestone 17 is next and has
+not started. Milestone 14 is still open and waits for a hosted iOS run
+(2026-12-25).
 
 Milestone 16: the generator and skill installer are a Go CLI with a `doctor`
 command, generated apps use CMake scripts for package checks, and no Python
-remains ([ADR 0021](decisions/0021-no-python.md)). Verified on Linux and, for a
-generated app, the Android emulator
+remains ([ADR 0021](decisions/0021-no-python.md)). Verified on Linux, the
+Android emulator and hosted macOS, Windows and iOS Simulator
 ([verification](DEVELOPMENT.md#milestone-16-verification)). Sections below that
 mention Python record earlier milestones.
 

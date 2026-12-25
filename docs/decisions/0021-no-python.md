@@ -1,7 +1,7 @@
 # ADR 0021: No Python in the codebase
 
 - **Status:** Accepted (2026-12-25); implementation is part of
-  [Milestone 16](../ROADMAP.md#16-unified-tooling--implemented-hosted-check-pending). Replaces the part
+  [Milestone 16](../ROADMAP.md#16-unified-tooling--complete). Replaces the part
   of [ADR 0006](0006-standalone-go-cli.md) that kept packaging and CI helpers
   in Python.
 

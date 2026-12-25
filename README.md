@@ -80,8 +80,8 @@ tools/scaffold/app-kit-for-qt install-skill --skills-dir /path/to/skills
 
 The installer adds `make-qt-app/` with the instructions and a copy of the
 executable. See [Development](docs/DEVELOPMENT.md#generator-and-snapshot-workflow)
-for input rules, snapshot refresh and isolated verification. Only the Linux
-executable has been run; see
+for input rules, snapshot refresh and isolated verification. The
+cross-compiled macOS and Windows executables have not been run; see
 [Milestone 16 verification](docs/DEVELOPMENT.md#milestone-16-verification).
 
 ## Project documentation

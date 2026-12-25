@@ -53,11 +53,11 @@ on the API 36 x86-64 emulator. The screenshot was inspected.
 The isolated runs found two `doctor` errors, both fixed: Arch keeps `qtpaths`
 outside `PATH`, and `JAVA_TOOL_OPTIONS` output hid the `javac` version.
 
-**Not verified:** the macOS and Windows executables were cross-compiled and never
-run. The changed workflows, the Windows and macOS branches of
-`packaging/check.cmake`, `dmg`, `make-installer` and `test-installer` have not
-run. The iOS branch of `smoke.cmake` ran only against a stand-in for `xcrun`.
-The reference apps have no new Android or iOS builds.
+**Not verified** after the hosted runs below: the macOS and Windows executables
+that `tools/build-cli.sh` cross-compiles have not been run (the CLI ran there
+only when built on the runner); `ios.yml` and `reference-apps-ios.yml` have not
+run since their Python steps were replaced; the reference apps have no new
+Android builds.
 
 ### Hosted run 51854059576
 
@@ -72,6 +72,22 @@ Approved push of `e960592`; `build.yml` failed.
   with a hidden window; the app is now started through PowerShell. This fix has
   not run on Windows.
 - **macOS:** no hosted runner was assigned.
+
+### Hosted runs 51857394223, 51858022394 and 51858026621
+
+Approved, all at `553f8d6`, all passed.
+
+- [`build.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51857394223):
+  Linux x86-64, macOS arm64 and Windows x86-64 ran `go test`, generated a probe
+  with the CLI, and passed build, CTest, lint and the CMake stage check, plus
+  the Arch, DMG, ZIP and installer checks. This confirms the Windows launch fix.
+- [`generated-ios.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51858022394):
+  installed the skill, generated from the installed executable, built for the
+  iOS Simulator and passed `smoke.cmake`.
+- [`reference-apps.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51858026621):
+  the three reference apps passed on macOS and Windows with the CMake checks.
+
+The captures from all three runs were inspected.
 
 ## Milestone 13 verification
 

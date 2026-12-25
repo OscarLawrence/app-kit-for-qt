@@ -1,7 +1,7 @@
 # ADR 0006: Standalone Go CLI
 
 **Status:** Implemented in
-[Milestone 16](../ROADMAP.md#16-unified-tooling--implemented-hosted-check-pending).
+[Milestone 16](../ROADMAP.md#16-unified-tooling--complete).
 [ADR 0021](0021-no-python.md) replaces the scope that kept helpers in Python.
 
 **Decision:** Distribute App Kit's project generator and agent skill installer
