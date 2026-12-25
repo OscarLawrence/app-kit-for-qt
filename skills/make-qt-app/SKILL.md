@@ -21,7 +21,8 @@ description: Scaffold and build a local-first, compiled C++20 and Qt Quick deskt
    Desktop is the default. Add mobile targets only when the brief asks for
    them, with `--platforms desktop,android,ios` (desktop is required). They
    share the backend and QML; follow the README's Android or iOS section.
-   Generated iOS builds are unverified, so say so and do not claim they work.
+   A generated iOS starter has only been built and launched on the Simulator, so
+   claim no more than you have checked.
    The license check does not inspect mobile packages.
 
    The command stages output and refuses an existing destination. For an

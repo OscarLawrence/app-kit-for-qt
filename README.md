@@ -5,7 +5,7 @@ is a trademark of The Qt Company Ltd.
 
 App Kit for Qt is an opinionated development kit for building high-quality Qt applications with people and coding agents. It turns an application brief into a maintainable, testable, local-first project with native packaging, built on C++20, Qt 6, Qt Quick and QML, CMake and CTest, with a pinned reusable toolkit. Omarchy is an optional, read-only integration.
 
-The intended targets are **Linux, macOS, Windows, Android and iOS**. Intended does not mean verified, and verified does not mean ready to distribute: see [platform support](docs/PLATFORM_SUPPORT.md) and [licensing](docs/LICENSING.md). The generator targets desktop by default and can add Android and iOS; generated iOS projects are not yet verified. Web applications and game development are out of scope.
+The intended targets are **Linux, macOS, Windows, Android and iOS**. Intended does not mean verified, and verified does not mean ready to distribute: see [platform support](docs/PLATFORM_SUPPORT.md) and [licensing](docs/LICENSING.md). The generator targets desktop by default and can add Android and iOS; a generated iOS starter has only been built and launched on the Simulator. Web applications and game development are out of scope.
 
 The source is public; no release or app build has been published. The [0.1.0-dev.1 source candidate](docs/RELEASE_NOTES.md) was retested locally on Linux x86-64.
 
@@ -52,7 +52,8 @@ python3 tools/scaffold/app-kit-for-qt new sample-tool --display-name "Sample Too
 ```
 
 Add `--platforms desktop,android,ios` for mobile targets that share the same
-backend and QML. Android was built and run on an emulator; iOS is unverified.
+backend and QML. Android was built and run on an emulator; iOS only built and launched on the
+Simulator.
 
 The generator publishes a complete project and refuses to replace an existing
 directory, file or symlink. The app builds from its own sources and pinned

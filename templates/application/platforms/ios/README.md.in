@@ -1,9 +1,9 @@
 
 ## iOS
 
-**Not yet verified for generated projects.** These files follow the kit's
-Counter setup, but no generated app has been built or run on iOS, and there is
-no device, signing or distribution support.
+**Limited verification.** The kit has built and launched a generated starter on
+the iOS Simulator. Touch, rotation, resume and your own features are untested,
+and there is no device, signing or distribution support.
 
 Same backend and QML as the desktop app, with `platforms/mobile_main.cpp` as the
 entry point. You need macOS with Xcode, and Qt 6.12.1 `macos` and

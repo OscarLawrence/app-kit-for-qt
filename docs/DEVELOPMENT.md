@@ -2116,7 +2116,16 @@ The first Android build failed because the mobile entry point did not link the
 app module; fixed. Qt's default manifest adds `INTERNET`,
 `ACCESS_NETWORK_STATE` and external-storage permissions.
 
-Not run: any iOS build of a generated project, a physical phone, release
+Hosted run
+[51802460332](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51802460332)
+at `f17efef` then generated `sample-tool` from the installed skill
+(`--platforms desktop,ios`), built it for the iOS Simulator and passed
+`smoke.py ios`. The inspected capture shows the icon mark, name, status and
+button inside the safe areas; the bundle holds the notices, ID
+`dev.nativeappkit.sample-tool` and the slug as display name. It checks launch
+only: no touch, rotation or resume. Evidence: `out/hosted/51802460332/`.
+
+Not run: iOS interaction tests or device builds, a physical phone, release
 signing, and Windows or macOS builds of the changed starter view.
 
 ## Milestone 14 verification

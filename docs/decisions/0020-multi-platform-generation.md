@@ -1,7 +1,8 @@
 # 0020: Multi-platform generation
 
 Date: 2026-12-25. Status: accepted; verified for desktop on Linux and for
-Android on an emulator. Generated iOS projects are unverified.
+Android on an emulator; a generated iOS starter was built and launched on the
+hosted Simulator, without interaction tests.
 
 - `new --platforms` takes `desktop`, `android` and `ios`. The default is
   `desktop`, which is always required: it is where the CTest suite runs.
