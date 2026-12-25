@@ -11,3 +11,4 @@ CMakeUserPresets.json
 *.p12
 *.pfx
 .DS_Store
+graphify-out/

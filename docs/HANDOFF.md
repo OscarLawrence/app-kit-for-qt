@@ -14,7 +14,7 @@
   to any branch starts `build.yml` unless the head commit says `[skip ci]`.
 - **Watch:** the kit's `document.h` collides with an app's `Document.h` on
   macOS and Windows. Reference-app mobile builds lack icons and license notices.
-  An untracked `graphify-out/` folder is not part of the project. The old
+  The ignored `graphify-out/` folder is not part of the project. The old
   `m14-ios-diag` branch is no longer needed.
 - **Local tools:** `source out/m10/android-env.sh`, then set
   `NAK_ANDROID_QT="$work/qt-sdk/6.12.1"`. Emulator AVD `counter-m10`. Ninja is
