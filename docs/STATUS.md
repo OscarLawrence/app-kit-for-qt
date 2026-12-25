@@ -4,8 +4,8 @@
 is in progress (2026-12-25). Focus, Markdown and Image Converter run on the
 Android emulator with private drafts and sessions, export and reminders
 ([ADR 0018](decisions/0018-reference-apps-on-mobile.md)) and passed on an ARM64
-phone. On the iOS Simulator 3 of 5 tests passed; the rerun with fixes is blocked
-by GitHub billing. See
+phone. On the iOS Simulator 3 of 5 tests passed; the rerun with fixes waits for a
+hosted macOS runner. The repository is public since 2026-12-25. See
 [verification](DEVELOPMENT.md#milestone-14-verification).
 
 Milestone 13 (realignment and licensing compliance) is

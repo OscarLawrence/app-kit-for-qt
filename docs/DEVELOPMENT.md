@@ -2171,7 +2171,11 @@ The first run's picker listed the exported image as "Zero KB". The app had read
 the file back and reported it exported; the new byte comparison has not run, so
 this is open.
 
-The Markdown fix was not rerun on hosted macOS and Windows or on the phone.
+After the repository became public, runs 51759735610 (iOS) and 51759738720
+(desktop) were started and their macOS jobs retried once. Windows passed with
+the Markdown fix and the rename. No macOS job ran: "not acquired by Runner of
+type hosted even after multiple attempts". The Markdown fix was not rerun on
+the phone.
 
 ### Not verified
 

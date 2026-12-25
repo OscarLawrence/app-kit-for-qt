@@ -246,7 +246,7 @@ material and legal review belong to M17.
 
 Android emulator, ARM64 phone and desktop results are recorded in
 [verification](DEVELOPMENT.md#milestone-14-verification). Open: two iOS
-Simulator tests, waiting on GitHub billing.
+Simulator tests and a macOS desktop rerun, waiting for a hosted macOS runner.
 
 - After M12, run the packaged Focus, Markdown and Image Converter workflows
   on Android and the iOS Simulator. Build and test the three apps on hosted
