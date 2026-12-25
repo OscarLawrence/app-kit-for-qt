@@ -26,7 +26,7 @@ func host(os string, present bool) Environment {
 			case strings.HasSuffix(name, "cmake"):
 				return "cmake version 4.5.1", nil
 			case strings.HasSuffix(name, "javac"):
-				return "javac 21.0.2", nil
+				return "Picked up JAVA_TOOL_OPTIONS: -Dx=y\njavac 21.0.2\n", nil
 			}
 			return "6.12.1", nil
 		},

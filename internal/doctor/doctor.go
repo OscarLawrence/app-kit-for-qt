@@ -43,7 +43,10 @@ const (
 	ndkVersion = "30.0.16248370"
 )
 
-var number = regexp.MustCompile(`(\d+)\.(\d+)`)
+var (
+	number = regexp.MustCompile(`(\d+)\.(\d+)`)
+	javac  = regexp.MustCompile(`(?m)^javac \S+`)
+)
 
 func atLeast(text string, major, minor int) (string, bool) {
 	found := number.FindStringSubmatch(text)
@@ -185,7 +188,8 @@ func (r *report) android(env Environment) {
 		r.line(false, true, "JDK 21", "JAVA_HOME is not set", jdk)
 	} else {
 		output, err := env.Output(filepath.Join(home, "bin", "javac"), "-version")
-		found := strings.TrimSpace(output)
+		// The JVM may print notices first, for example about JAVA_TOOL_OPTIONS.
+		found := javac.FindString(output)
 		r.line(err == nil && strings.HasPrefix(found, "javac 21"), true, "JDK 21", found, jdk)
 	}
 	for _, kit := range []string{"gcc_64", "android_arm64_v8a", "android_x86_64"} {
