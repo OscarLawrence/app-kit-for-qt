@@ -5,7 +5,7 @@
 
 #if defined(Q_OS_LINUX)
 #include <time.h>
-#elif defined(Q_OS_MACOS)
+#elif defined(Q_OS_DARWIN)
 #include <mach/mach_time.h>
 #include <sys/sysctl.h>
 #include <sys/time.h>
@@ -31,7 +31,7 @@ qint64 SystemClock::monotonicMs() const
     if (::clock_gettime(CLOCK_BOOTTIME, &now) == 0)
         return qint64(now.tv_sec) * 1000 + now.tv_nsec / 1000000;
     return QDateTime::currentMSecsSinceEpoch();
-#elif defined(Q_OS_MACOS)
+#elif defined(Q_OS_DARWIN)
     static const mach_timebase_info_data_t timebase = [] {
         mach_timebase_info_data_t info{};
         mach_timebase_info(&info);
@@ -60,7 +60,7 @@ QString SystemClock::bootId() const
             return id;
     }
     return {};
-#elif defined(Q_OS_MACOS)
+#elif defined(Q_OS_DARWIN)
     timeval boot{};
     size_t size = sizeof(boot);
     if (sysctlbyname("kern.boottime", &boot, &size, nullptr, 0) == 0)

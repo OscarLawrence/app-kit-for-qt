@@ -37,15 +37,20 @@ public final class Notifications {
                 new String[] { Manifest.permission.POST_NOTIFICATIONS }, 0x6e616b);
     }
 
-    // Returns an empty string on success. The alarm is inexact and does not
-    // survive a reboot or a forced stop.
+    // Returns an empty string on success. The alarm is exact only if the app may
+    // schedule exact alarms (USE_EXACT_ALARM or SCHEDULE_EXACT_ALARM from API 31);
+    // otherwise the system can delay it by many minutes. It does not survive a
+    // reboot or a forced stop.
     public static String schedule(Context context, String id, String title, String body, long when) {
         try {
             Intent intent = intent(context, id).putExtra("title", title).putExtra("body", body);
             PendingIntent pending = PendingIntent.getBroadcast(context, id.hashCode(), intent,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            context.getSystemService(AlarmManager.class)
-                    .setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
+            AlarmManager alarms = context.getSystemService(AlarmManager.class);
+            if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms())
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
+            else
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
             return "";
         } catch (RuntimeException error) {
             return String.valueOf(error.getMessage());

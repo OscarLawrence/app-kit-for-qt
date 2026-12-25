@@ -27,6 +27,7 @@ class FocusTimer final : public QObject
     Q_PROPERTY(Phase lastCompletedPhase READ lastCompletedPhase NOTIFY completionChanged FINAL)
     Q_PROPERTY(QString durationError READ durationError NOTIFY durationErrorChanged FINAL)
     Q_PROPERTY(QString storageError READ storageError NOTIFY storageErrorChanged FINAL)
+    Q_PROPERTY(QString notificationError READ notificationError NOTIFY notificationErrorChanged FINAL)
 
 public:
     enum Phase { Focus = 0, Break = 1 };
@@ -51,6 +52,9 @@ public:
     [[nodiscard]] Phase lastCompletedPhase() const { return lastCompletedPhase_; }
     [[nodiscard]] QString durationError() const { return durationError_; }
     [[nodiscard]] QString storageError() const { return storageError_; }
+    [[nodiscard]] QString notificationError() const { return notificationError_; }
+    void refreshNotificationAvailability();
+    void reportNotificationError(const QString &error);
 
     Q_INVOKABLE bool setFocusMinutes(int minutes);
     Q_INVOKABLE bool setBreakMinutes(int minutes);
@@ -68,6 +72,7 @@ signals:
     void completionChanged();
     void durationErrorChanged();
     void storageErrorChanged();
+    void notificationErrorChanged();
     void phaseCompleted(FocusTimer::Phase completedPhase);
 
 private:
@@ -94,4 +99,5 @@ private:
     Phase lastCompletedPhase_ = Phase::Focus;
     QString durationError_;
     QString storageError_;
+    QString notificationError_;
 };

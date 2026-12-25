@@ -19,6 +19,7 @@ qt_add_qml_module(starter_module
     IMPORTS NativeAppKit.Controls
     SOURCES
         app/FocusClock.h app/FocusClock.cpp
+        app/FocusReminders.h app/FocusReminders.cpp
         app/FocusNotifications.h app/FocusNotifications.cpp
         app/FocusStore.h app/FocusStore.cpp
         app/FocusTimer.h app/FocusTimer.cpp
@@ -26,73 +27,114 @@ qt_add_qml_module(starter_module
     RESOURCES app/icon.svg
 )
 target_include_directories(starter_module PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/app")
-target_link_libraries(starter_module PRIVATE Qt6::Quick Qt6::QuickControls2 nak_controls)
+target_link_libraries(starter_module PUBLIC nak_notifications PRIVATE Qt6::Quick Qt6::QuickControls2 nak_controls)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(Qt6 6.8 REQUIRED COMPONENTS DBus)
     target_link_libraries(starter_module PRIVATE Qt6::DBus)
     target_compile_definitions(starter_module PRIVATE FOCUS_HAS_FREEDESKTOP_NOTIFICATIONS)
 endif()
+if(WIN32)
+    # QueryInterruptTime
+    target_link_libraries(starter_module PRIVATE mincore)
+endif()
 nak_cxx(starter_module)
 
-qt_add_executable(starter_app app/main.cpp)
+if(ANDROID OR IOS)
+    set(starter_main app/mobile_main.cpp)
+else()
+    set(starter_main app/main.cpp)
+endif()
+qt_add_executable(starter_app ${starter_main})
 set_target_properties(starter_app PROPERTIES OUTPUT_NAME "focus")
 target_compile_definitions(starter_app PRIVATE STARTER_VERSION="${PROJECT_VERSION}")
-target_link_libraries(starter_app PRIVATE starter_moduleplugin nak_controlsplugin nak_controls nak_capture Qt6::Svg)
+target_link_libraries(starter_app PRIVATE starter_moduleplugin nak_controlsplugin nak_controls Qt6::Quick Qt6::Svg)
+if(NOT ANDROID AND NOT IOS)
+    target_link_libraries(starter_app PRIVATE nak_capture)
+endif()
 nak_cxx(starter_app)
 
-set(notices_dir "${CMAKE_INSTALL_DATADIR}/licenses/dev.nativeappkit.Focus")
-if(APPLE)
+if(ANDROID)
     set_target_properties(starter_app PROPERTIES
+        QT_ANDROID_PACKAGE_NAME "dev.nativeappkit.Focus"
+        QT_ANDROID_APP_NAME "Focus"
+        QT_ANDROID_MIN_SDK_VERSION 28
+        QT_ANDROID_TARGET_SDK_VERSION 36
+        QT_ANDROID_COMPILE_SDK_VERSION 36
+        QT_ANDROID_SDK_BUILD_TOOLS_REVISION "37.0.0"
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_VERSION_CODE 1
+    )
+    nak_android_package(starter_app "${CMAKE_CURRENT_SOURCE_DIR}/android/AndroidManifest.xml")
+    qt_add_android_permission(starter_app NAME android.permission.POST_NOTIFICATIONS)
+elseif(IOS)
+    set_target_properties(starter_app PROPERTIES
+        OUTPUT_NAME "Focus"
         MACOSX_BUNDLE TRUE
-        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Info.plist"
+        MACOSX_BUNDLE_BUNDLE_NAME "Focus"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "dev.nativeappkit.Focus"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
-    set_source_files_properties(packaging/macos/icon.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-    target_sources(starter_app PRIVATE packaging/macos/icon.icns)
-    set(notices_dir "$<TARGET_BUNDLE_DIR_NAME:starter_app>/Contents/Resources/licenses")
-elseif(WIN32)
-    enable_language(RC)
-    configure_file(packaging/windows/app.rc "${CMAKE_CURRENT_BINARY_DIR}/app.rc" @ONLY)
-    target_sources(starter_app PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
-    target_include_directories(starter_app PRIVATE packaging/windows)
-    # Keep the native GUI subsystem; package checks use process status and files.
-    set_target_properties(starter_app PROPERTIES WIN32_EXECUTABLE TRUE)
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
+    )
 endif()
 
-install(TARGETS starter_app BUNDLE DESTINATION . RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    install(FILES app.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications" RENAME dev.nativeappkit.Focus.desktop)
-    install(FILES app/icon.svg DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
-        RENAME dev.nativeappkit.Focus.svg)
-endif()
-configure_file(licensing/build-info.json.in "${CMAKE_CURRENT_BINARY_DIR}/build-info.json" @ONLY)
-install(FILES LICENSE THIRD_PARTY.md DESTINATION "${notices_dir}")
-install(FILES licensing/licensing.json licensing/QT-NOTICE.md licensing/LGPL-3.0-only.txt
-    licensing/GPL-3.0-only.txt "${CMAKE_CURRENT_BINARY_DIR}/build-info.json" DESTINATION "${notices_dir}")
-if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/licensing/qt-third-party")
-    install(DIRECTORY licensing/qt-third-party DESTINATION "${notices_dir}")
-endif()
-install(FILES third_party/native-app-kit/LICENSE DESTINATION "${notices_dir}" RENAME NativeAppKit-LICENSE)
-install(FILES third_party/native-app-kit/manifest.json DESTINATION "${notices_dir}" RENAME NativeAppKit-manifest.json)
-
-if(APPLE OR WIN32)
-    if(MSVC)
-        # Ship the toolset's app-local redistributable DLLs, not a second installer.
-        set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${CMAKE_INSTALL_BINDIR}")
-        include(InstallRequiredSystemLibraries)
-    endif()
-    qt_generate_deploy_qml_app_script(TARGET starter_app OUTPUT_SCRIPT deploy_script NO_COMPILER_RUNTIME)
-    install(SCRIPT "${deploy_script}")
-    set(CPACK_PACKAGE_NAME "focus")
-    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+# Desktop install and packaging. Android packages through the apk and aab
+# targets; iOS builds its bundle with Xcode.
+if(NOT ANDROID AND NOT IOS)
+    set(notices_dir "${CMAKE_INSTALL_DATADIR}/licenses/dev.nativeappkit.Focus")
     if(APPLE)
-        set(CPACK_GENERATOR DragNDrop)
-        set(CPACK_SYSTEM_NAME "macOS-${CMAKE_SYSTEM_PROCESSOR}")
-    else()
-        set(CPACK_GENERATOR ZIP)
-        set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+        set_target_properties(starter_app PROPERTIES
+            MACOSX_BUNDLE TRUE
+            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Info.plist"
+            MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+            MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
+        set_source_files_properties(packaging/macos/icon.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+        target_sources(starter_app PRIVATE packaging/macos/icon.icns)
+        set(notices_dir "$<TARGET_BUNDLE_DIR_NAME:starter_app>/Contents/Resources/licenses")
+    elseif(WIN32)
+        enable_language(RC)
+        configure_file(packaging/windows/app.rc "${CMAKE_CURRENT_BINARY_DIR}/app.rc" @ONLY)
+        target_sources(starter_app PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
+        target_include_directories(starter_app PRIVATE packaging/windows)
+        # Keep the native GUI subsystem; package checks use process status and files.
+        set_target_properties(starter_app PROPERTIES WIN32_EXECUTABLE TRUE)
     endif()
-    include(CPack)
+
+    install(TARGETS starter_app BUNDLE DESTINATION . RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        install(FILES app.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications" RENAME dev.nativeappkit.Focus.desktop)
+        install(FILES app/icon.svg DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
+            RENAME dev.nativeappkit.Focus.svg)
+    endif()
+    configure_file(licensing/build-info.json.in "${CMAKE_CURRENT_BINARY_DIR}/build-info.json" @ONLY)
+    install(FILES LICENSE THIRD_PARTY.md DESTINATION "${notices_dir}")
+    install(FILES licensing/licensing.json licensing/QT-NOTICE.md licensing/LGPL-3.0-only.txt
+        licensing/GPL-3.0-only.txt "${CMAKE_CURRENT_BINARY_DIR}/build-info.json" DESTINATION "${notices_dir}")
+    if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/licensing/qt-third-party")
+        install(DIRECTORY licensing/qt-third-party DESTINATION "${notices_dir}")
+    endif()
+    install(FILES third_party/native-app-kit/LICENSE DESTINATION "${notices_dir}" RENAME NativeAppKit-LICENSE)
+    install(FILES third_party/native-app-kit/manifest.json DESTINATION "${notices_dir}" RENAME NativeAppKit-manifest.json)
+
+    if(APPLE OR WIN32)
+        if(MSVC)
+            # Ship the toolset's app-local redistributable DLLs, not a second installer.
+            set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${CMAKE_INSTALL_BINDIR}")
+            include(InstallRequiredSystemLibraries)
+        endif()
+        qt_generate_deploy_qml_app_script(TARGET starter_app OUTPUT_SCRIPT deploy_script NO_COMPILER_RUNTIME)
+        install(SCRIPT "${deploy_script}")
+        set(CPACK_PACKAGE_NAME "focus")
+        set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+        if(APPLE)
+            set(CPACK_GENERATOR DragNDrop)
+            set(CPACK_SYSTEM_NAME "macOS-${CMAKE_SYSTEM_PROCESSOR}")
+        else()
+            set(CPACK_GENERATOR ZIP)
+            set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+        endif()
+        include(CPack)
+    endif()
 endif()
 
 if(BUILD_TESTING)

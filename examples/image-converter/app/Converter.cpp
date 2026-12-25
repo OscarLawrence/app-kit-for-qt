@@ -7,7 +7,7 @@
 #include <QImage>
 #include <QImageReader>
 #include <QImageWriter>
-#include <QTemporaryFile>
+#include <QTemporaryDir>
 
 namespace {
 QString message(const char *text, const QString &detail = {})
@@ -117,13 +117,14 @@ bool convertOne(ItemResult &item, const ConvertOptions &options, const std::atom
         item.error = message("The output folder does not exist.");
         return false;
     }
-    QTemporaryFile temporary(directory.filePath(QStringLiteral(".image-converter-XXXXXX")));
-    if (!temporary.open()) {
+    // A private directory, so no handle to the file stays open across the rename
+    // (Windows refuses to rename an open file). It is removed on every path.
+    QTemporaryDir temporary(directory.filePath(QStringLiteral(".image-converter-XXXXXX")));
+    if (!temporary.isValid()) {
         item.error = message("Could not create a temporary file: %1", temporary.errorString());
         return false;
     }
-    const auto temporaryPath = temporary.fileName();
-    temporary.close();
+    const auto temporaryPath = temporary.filePath(QStringLiteral("output"));
 
     QImageWriter writer(temporaryPath, options.format.toLower().toLatin1());
     if (options.quality >= 0)
@@ -133,14 +134,14 @@ bool convertOne(ItemResult &item, const ConvertOptions &options, const std::atom
         return false;
     }
     // This rename refuses an existing destination, so another file cannot be lost.
-    if (!temporary.rename(target.absoluteFilePath())) {
+    QFile written(temporaryPath);
+    if (!written.rename(target.absoluteFilePath())) {
         if (QFileInfo::exists(item.output) || QFileInfo(item.output).isSymLink())
             item.error = message("The destination already exists. Choose another output folder or format.");
         else
-            item.error = message("Could not commit the output file: %1", temporary.errorString());
+            item.error = message("Could not commit the output file: %1", written.errorString());
         return false;
     }
-    temporary.setAutoRemove(false);
     item.outputSize = image.size();
     item.bytes = QFileInfo(item.output).size();
     item.ok = true;

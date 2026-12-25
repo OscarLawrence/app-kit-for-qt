@@ -63,14 +63,14 @@ jobs:
           failed=()
           for app in $APPS; do
             echo "::group::$app"
+            # Chained: bash ignores set -e inside a subshell followed by ||.
             (
-              set -e
-              cd "examples/$app"
-              cmake --preset package
-              cmake --build --preset package --parallel 3
-              ctest --preset package -V --output-on-failure --no-tests=error
-              cmake --build --preset package --target all_qmllint
-              cmake --install out/build/package --prefix out/stage
+              cd "examples/$app" &&
+              cmake --preset package &&
+              cmake --build --preset package --parallel 3 &&
+              ctest --preset package -V --output-on-failure --no-tests=error &&
+              cmake --build --preset package --target all_qmllint &&
+              cmake --install out/build/package --prefix out/stage &&
               cpack --config out/build/package/CPackConfig.cmake -B out/packages
             ) || failed+=("$app")
             echo "::endgroup::"
@@ -88,21 +88,20 @@ jobs:
           for app in $APPS; do
             echo "::group::$app"
             (
-              set -e
-              cd "examples/$app"
-              test -d out/stage
-              python packaging/check.py stage out/stage out/stage.png
+              cd "examples/$app" &&
+              test -d out/stage &&
+              python packaging/check.py stage out/stage out/stage.png &&
               if [[ "$RUNNER_OS" == 'macOS' ]]; then
                 python packaging/check.py dmg out/packages/*.dmg out/dmg.png
               else
-                archives=(out/packages/*.zip)
-                test "${#archives[@]}" -eq 1
-                archive=${archives[0]}
-                python packaging/check.py zip "$archive" out/zip.png
-                version=$(tr -d '\r' < out/build/package/CPackConfig.cmake | sed -n 's/^set(CPACK_PACKAGE_VERSION "\(.*\)")$/\1/p')
-                test -n "$version"
-                installer="${archive%.zip}-setup.exe"
-                python packaging/check.py make-installer out/stage "$installer" "$version"
+                archives=(out/packages/*.zip) &&
+                test "${#archives[@]}" -eq 1 &&
+                archive=${archives[0]} &&
+                python packaging/check.py zip "$archive" out/zip.png &&
+                version=$(tr -d '\r' < out/build/package/CPackConfig.cmake | sed -n 's/^set(CPACK_PACKAGE_VERSION "\(.*\)")$/\1/p') &&
+                test -n "$version" &&
+                installer="${archive%.zip}-setup.exe" &&
+                python packaging/check.py make-installer out/stage "$installer" "$version" &&
                 python packaging/check.py test-installer "$installer" out/installer.png
               fi
             ) || failed+=("$app")

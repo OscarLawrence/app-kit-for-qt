@@ -1,6 +1,10 @@
 {
   "version": 6,
-  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "dev",
@@ -22,17 +26,91 @@
       "name": "package",
       "displayName": "Release package (Ninja)",
       "inherits": "dev",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "android",
+      "displayName": "Android Focus (ARM64 and x86-64)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "toolchainFile": "$env{NAK_ANDROID_QT}/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "OFF",
+        "QT_HOST_PATH": "$env{NAK_ANDROID_QT}/gcc_64",
+        "ANDROID_SDK_ROOT": "$env{ANDROID_SDK_ROOT}",
+        "ANDROID_NDK_ROOT": "$env{ANDROID_SDK_ROOT}/ndk/30.0.16248370",
+        "ANDROID_PLATFORM": "android-28",
+        "QT_ANDROID_ABIS": "arm64-v8a;x86_64",
+        "QT_ANDROID_MULTI_ABI_FORWARD_VARS": "ANDROID_PLATFORM"
+      }
+    },
+    {
+      "name": "ios",
+      "displayName": "iOS Focus (Xcode)",
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "BUILD_TESTING": "OFF",
+        "QT_HOST_PATH": "$env{NAK_IOS_QT}/macos",
+        "CMAKE_XCODE_GENERATE_SCHEME": "ON"
+      }
+    },
+    {
+      "name": "ios-simulator",
+      "displayName": "iOS Simulator Focus (arm64)",
+      "inherits": "ios",
+      "toolchainFile": "$env{NAK_IOS_QT}/ios_simulator_arm64/lib/cmake/Qt6/qt.toolchain.cmake"
+    },
+    {
+      "name": "ios-device",
+      "displayName": "iOS Device Focus (arm64)",
+      "inherits": "ios",
+      "toolchainFile": "$env{NAK_IOS_QT}/ios_device/lib/cmake/Qt6/qt.toolchain.cmake"
     }
   ],
   "buildPresets": [
-    { "name": "dev", "configurePreset": "dev" },
-    { "name": "dev-make", "configurePreset": "dev-make" },
-    { "name": "package", "configurePreset": "package" }
+    {
+      "name": "dev",
+      "configurePreset": "dev"
+    },
+    {
+      "name": "dev-make",
+      "configurePreset": "dev-make"
+    },
+    {
+      "name": "package",
+      "configurePreset": "package"
+    },
+    {
+      "name": "android",
+      "configurePreset": "android"
+    },
+    {
+      "name": "ios-simulator",
+      "configurePreset": "ios-simulator",
+      "configuration": "Debug"
+    },
+    {
+      "name": "ios-device",
+      "configurePreset": "ios-device",
+      "configuration": "Release"
+    }
   ],
   "testPresets": [
-    { "name": "dev", "configurePreset": "dev" },
-    { "name": "dev-make", "configurePreset": "dev-make" },
-    { "name": "package", "configurePreset": "package" }
+    {
+      "name": "dev",
+      "configurePreset": "dev"
+    },
+    {
+      "name": "dev-make",
+      "configurePreset": "dev-make"
+    },
+    {
+      "name": "package",
+      "configurePreset": "package"
+    }
   ]
 }

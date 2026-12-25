@@ -138,6 +138,8 @@ void StateTests::convertsAndResizes()
 
     const ConvertOptions options{jpeg, 85, QSize(40, 0), {}};
     const auto result = Converter::run({input}, options);
+    QCOMPARE(result.items.size(), 1);
+    QVERIFY2(result.items.constFirst().ok, qPrintable(result.items.constFirst().error));
     QCOMPARE(result.succeeded, 1);
     QCOMPARE(result.failed, 0);
     QVERIFY(!result.cancelled);
@@ -163,10 +165,10 @@ void StateTests::convertsAndResizes()
 void StateTests::namesOutputs()
 {
     const ConvertOptions options{QStringLiteral("png"), -1, {}, {}};
-    QCOMPARE(Converter::outputPathFor(QStringLiteral("/tmp/field.notes.v2.png"), options),
-             QStringLiteral("/tmp/field.notes.v2.png"));
-    QCOMPARE(Converter::outputPathFor(QStringLiteral("/tmp/航海 # copy.png"), options),
-             QStringLiteral("/tmp/航海 # copy.png"));
+    // Windows absolute paths carry a drive.
+    const QDir root(QDir::rootPath());
+    for (const auto &name : {QStringLiteral("tmp/field.notes.v2.png"), QStringLiteral("tmp/航海 # copy.png")})
+        QCOMPARE(Converter::outputPathFor(root.filePath(name), options), root.filePath(name));
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
     const ConvertOptions target{QStringLiteral("webp"), -1, {}, directory.path()};

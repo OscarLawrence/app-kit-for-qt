@@ -286,14 +286,27 @@ void FocusTimer::persist()
         setStorageError(tr("Could not save timer state (%1).").arg(error));
 }
 
-void FocusTimer::deliverNotification(Phase completed)
+void FocusTimer::refreshNotificationAvailability()
 {
     const bool available = notifier_.available();
-    if (available != notificationsAvailable_) {
-        notificationsAvailable_ = available;
-        emit notificationsAvailableChanged();
-    }
-    if (!available)
+    if (available == notificationsAvailable_)
+        return;
+    notificationsAvailable_ = available;
+    emit notificationsAvailableChanged();
+}
+
+void FocusTimer::reportNotificationError(const QString &error)
+{
+    if (notificationError_ == error)
+        return;
+    notificationError_ = error;
+    emit notificationErrorChanged();
+}
+
+void FocusTimer::deliverNotification(Phase completed)
+{
+    refreshNotificationAvailability();
+    if (!notificationsAvailable_)
         return;
     const QString title = completed == Phase::Focus
         ? tr("Focus complete") : tr("Break complete");

@@ -1,3 +1,7 @@
+# No .ui files are used; AUTOUIC would treat ui_language.h as a uic header when
+# cross-building, so consumers must not have to know this.
+set(CMAKE_AUTOUIC OFF)
+
 function(nak_cxx target)
     target_compile_features(${target} PRIVATE cxx_std_20)
     set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF)

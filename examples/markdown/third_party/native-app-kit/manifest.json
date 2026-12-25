@@ -1,9 +1,9 @@
 {
-  "archive_sha256": "77f16e40982b0bb71d3ee063e7c1dfa683cd5d18a07a5c0ff66c05cc3a47d5a8",
-  "commit": "de42a2220e99612883c98e27d7eedba20c5de619",
+  "archive_sha256": "2badc1e633268b0753344e643ac476f31350aa9770edb464611c8e7f32571074",
+  "commit": "9fc5180ceaa80cde0da55cd2e3ef54e7644fa45f",
   "files": {
     "LICENSE": "e4f89352606a47b3eed79ac1454e8a79dfca36ae8dba2639db4e78672829e217",
-    "kit/CMakeLists.txt": "eccc311c48c84317502843908731e83e45bd6de0c509199a874a5f063b4e0ed5",
+    "kit/CMakeLists.txt": "b4ca102379ef25f657e1a1c183385e5f6f983f0c36390c2969c427850242c617",
     "kit/core/application.cpp": "ae9dd2c041c642bbc2be2cbb94e4ce81a8e562809af60d34061fa61b48a44524",
     "kit/core/application.h": "5abd3d6ff4313b7167c6c3c37bf586b6dff9fb04ae808e5e472ab187d897fcf9",
     "kit/core/document.cpp": "4d26666d6627d822d7ee59cb4b0793735d1f27d1b6c429c037af30d9c3dfc218",
@@ -11,7 +11,7 @@
     "kit/core/preferences.cpp": "56131ac59f90fe9c09b74b12cbc3447c69d31341d9fcb31047881f7a8a44018b",
     "kit/core/preferences.h": "0ebe0c2fef9ce90dc8b11b0c72353e484622ca15476c7871e29adb13d8a5278e",
     "kit/platform/android/java/dev/nativeappkit/kit/NotificationReceiver.java": "c3e46b29ddf8c022822c4c765077100def7f40a78f1efd14a020157689d3cdd6",
-    "kit/platform/android/java/dev/nativeappkit/kit/Notifications.java": "c38ada2ec6ae9c035423affaea63dfc2e58516831e5425b27e53f3292f63e098",
+    "kit/platform/android/java/dev/nativeappkit/kit/Notifications.java": "7544ea7b79e1bc0147dc833f7f28558f6e72c0885e425b09303a28732043b095",
     "kit/platform/desktop.cpp": "8d34eee3832eb867e36367f889102ae7994820669d71ae16c94e0db97aafc85f",
     "kit/platform/desktop.h": "c2d72340527e3b61436baba6417fd6593f79a1ae75ce972f8330a3ebc1564f86",
     "kit/platform/notifications.h": "ea90356128bf533c91d781694cda764af6109c660da0903a2607491fb80e3590",
@@ -37,5 +37,5 @@
     "kit/qml/ui_language.h": "4a0f0c7c297fea60c2ac9321c72cf38569443a41eaff5fa2f9f70de48a674918"
   },
   "format": 1,
-  "version": "0.1.0-git.de42a22"
+  "version": "0.1.0-git.9fc5180"
 }
