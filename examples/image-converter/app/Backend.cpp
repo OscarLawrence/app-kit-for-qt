@@ -1,8 +1,15 @@
 #include "Backend.h"
+#include "application.h"
+#include "document.h"
 
+#include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
-#include <QJsonValue>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSet>
 #include <QLocale>
 #include <QtConcurrentRun>
 
@@ -52,6 +59,8 @@ Backend::~Backend()
     if (job_.isRunning() && cancel_)
         cancel_->store(true);
     job_.waitForFinished();
+    import_.waitForFinished();
+    export_.waitForFinished();
 }
 
 QStringList Backend::formats() const
@@ -119,7 +128,7 @@ bool Backend::hasResults() const
 
 bool Backend::canConvert() const
 {
-    return !busy_ && hasPending();
+    return !busy_ && !transferring_ && hasPending();
 }
 
 QString Backend::actionText() const
@@ -169,8 +178,12 @@ void Backend::setMaxHeight(int height)
 
 void Backend::addUrls(const QList<QUrl> &urls)
 {
-    if (busy_)
+    if (busy_ || transferring_)
         return;
+    if (privateOutput()) {
+        importDocuments(urls);
+        return;
+    }
     QString problem;
     bool added = false;
     for (const auto &url : urls) {
@@ -239,8 +252,16 @@ void Backend::clearOutputDirectory()
 
 void Backend::clearInputs()
 {
-    if (busy_)
+    if (busy_ || transferring_)
         return;
+    // Only the private copies and results; picked originals are never touched.
+    if (privateOutput()) {
+        for (const auto &input : std::as_const(inputs_)) {
+            QFile::remove(input.path);
+            if (!input.output.isEmpty())
+                QFile::remove(input.output);
+        }
+    }
     inputs_.clear();
     clearResults();
     updatePreview();
@@ -254,6 +275,7 @@ void Backend::resetStatuses()
         input.status = QStringLiteral("pending");
         input.detail.clear();
         input.output.clear();
+        input.exported = false;
     }
     if (inputs_.isEmpty())
         return;
@@ -293,7 +315,7 @@ void Backend::updatePreview()
 
 void Backend::start()
 {
-    if (busy_ || inputs_.isEmpty())
+    if (busy_ || transferring_ || inputs_.isEmpty())
         return;
     const ConvertOptions options{format_, quality_, QSize(maxWidth_, maxHeight_), outputDir_};
     if (const auto error = Converter::validateOptions(options); !error.isEmpty()) {
@@ -305,6 +327,9 @@ void Backend::start()
     for (int i = 0; i < inputs_.size(); ++i) {
         if (inputs_.at(i).status != QStringLiteral("done")) {
             paths.append(inputs_.at(i).path);
+            // A leftover of an interrupted run; private, and about to be rewritten.
+            if (privateOutput())
+                QFile::remove(Converter::outputPathFor(inputs_.at(i).path, options));
             jobIndices_.append(i);
         }
     }
@@ -348,6 +373,212 @@ void Backend::cancel()
 {
     if (busy_ && cancel_)
         cancel_->store(true);
+}
+
+namespace {
+QString pickedName(const QUrl &url)
+{
+    // Qt's content file engine reports the provider's display name.
+    auto name = url.isLocalFile() ? url.fileName() : QFileInfo(url.toString(QUrl::FullyEncoded)).fileName();
+    name.replace(u'/', u'_');
+    name.replace(u'\\', u'_');
+    while (name.startsWith(u'.'))
+        name.remove(0, 1);
+    if (name.size() > 100)
+        name = name.right(100);
+    return name.isEmpty() ? QStringLiteral("image") : name;
+}
+}
+
+void Backend::useSession(const QString &directory)
+{
+    session_ = directory;
+    const QDir session(session_);
+    if (!session.mkpath(QStringLiteral("in")) || !session.mkpath(QStringLiteral("out"))) {
+        setError(tr("The private image folder could not be created."));
+        return;
+    }
+    outputDir_ = session.filePath(QStringLiteral("out"));
+    connect(&import_, &QFutureWatcher<Import>::finished, this, [this] {
+        const auto result = import_.result();
+        for (const auto &path : result.paths)
+            inputs_.append(Input{path, QStringLiteral("pending"), {}, {}});
+        setTransferring(false);
+        if (!result.paths.isEmpty()) {
+            clearResults();
+            if (!previewUrl_.isLocalFile())
+                updatePreview();
+            emit inputsChanged();
+            emit stateChanged();
+        }
+        setError(result.error);
+    });
+    connect(&export_, &QFutureWatcher<Export>::finished, this, [this] {
+        const auto result = export_.result();
+        setTransferring(false);
+        if (!result.error.isEmpty()) {
+            setError(tr("Export failed: %1").arg(result.error));
+            return;
+        }
+        for (auto &input : inputs_) {
+            if (input.output == result.output && !input.exported) {
+                input.exported = true;
+                input.detail = tr("%1 · Exported").arg(input.detail);
+            }
+        }
+        setError({});
+        emit inputsChanged();
+    });
+
+    QFile file(session.filePath(QStringLiteral("session.json")));
+    QJsonObject stored;
+    if (file.exists()) {
+        if (file.open(QIODevice::ReadOnly))
+            stored = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        if (!stored.value(u"inputs").isArray()) {
+            // Keep the files and the unreadable list; start an empty one.
+            sessionWritable_ = file.rename(file.fileName()
+                + QStringLiteral(".damaged-%1").arg(QDateTime::currentMSecsSinceEpoch()));
+            setError(tr("The previous image list could not be read."));
+        } else {
+            sessionWritable_ = true;
+        }
+    } else {
+        sessionWritable_ = true;
+    }
+
+    // Names only: the container path can change between launches (iOS).
+    const auto entries = stored.value(u"inputs").toArray();
+    for (const auto &entry : entries) {
+        const auto object = entry.toObject();
+        const auto name = QFileInfo(object.value(u"file").toString()).fileName();
+        const auto path = session.filePath(QStringLiteral("in/") + name);
+        if (name.isEmpty() || !QFileInfo(path).isFile())
+            continue;
+        Input input{path, object.value(u"status").toString(), object.value(u"detail").toString(), {}};
+        input.exported = object.value(u"exported").toBool();
+        const auto output = QFileInfo(object.value(u"output").toString()).fileName();
+        if (!output.isEmpty())
+            input.output = QDir(outputDir_).filePath(output);
+        const bool finished = input.status == QStringLiteral("failed")
+            || (input.status == QStringLiteral("done") && QFileInfo(input.output).isFile());
+        if (!finished) {
+            input.status = QStringLiteral("pending");
+            input.detail.clear();
+            input.output.clear();
+            input.exported = false;
+        }
+        inputs_.append(input);
+    }
+    const auto writable = Converter::writableFormats();
+    if (const auto format = stored.value(u"format").toString(); writable.contains(format))
+        format_ = format;
+    quality_ = qBound(0, stored.value(u"quality").toInt(quality_), 100);
+    maxWidth_ = qBound(0, stored.value(u"maxWidth").toInt(), 20000);
+    maxHeight_ = qBound(0, stored.value(u"maxHeight").toInt(), 20000);
+    updatePreview();
+
+    connect(this, &Backend::inputsChanged, this, &Backend::persist);
+    connect(this, &Backend::formatChanged, this, &Backend::persist);
+    connect(this, &Backend::qualityChanged, this, &Backend::persist);
+    connect(this, &Backend::resizeChanged, this, &Backend::persist);
+}
+
+void Backend::persist()
+{
+    if (!sessionWritable_)
+        return;
+    QJsonArray entries;
+    for (const auto &input : std::as_const(inputs_)) {
+        entries.append(QJsonObject{{QStringLiteral("file"), QFileInfo(input.path).fileName()},
+                                   {QStringLiteral("status"), input.status},
+                                   {QStringLiteral("detail"), input.detail},
+                                   {QStringLiteral("output"), QFileInfo(input.output).fileName()},
+                                   {QStringLiteral("exported"), input.exported}});
+    }
+    const QJsonObject stored{{QStringLiteral("inputs"), entries}, {QStringLiteral("format"), format_},
+                             {QStringLiteral("quality"), quality_}, {QStringLiteral("maxWidth"), maxWidth_},
+                             {QStringLiteral("maxHeight"), maxHeight_}};
+    const auto path = QDir(session_).filePath(QStringLiteral("session.json"));
+    if (const auto error = nak::atomicSave(path, QJsonDocument(stored).toJson(QJsonDocument::Compact));
+        !error.isEmpty())
+        setError(tr("The image list could not be saved: %1").arg(error));
+}
+
+void Backend::importDocuments(const QList<QUrl> &urls)
+{
+    if (urls.isEmpty())
+        return;
+    // Output names derive from the base name, so keep base names unique.
+    QSet<QString> used;
+    for (const auto &input : std::as_const(inputs_))
+        used.insert(QFileInfo(input.path).completeBaseName().toLower());
+    setError({});
+    setTransferring(true);
+    import_.setFuture(QtConcurrent::run([urls, used, folder = QDir(session_).filePath(QStringLiteral("in"))]() mutable {
+        Import result;
+        for (const auto &url : urls) {
+            const auto read = nak::readDocument(url, Converter::maxInputBytes);
+            const auto picked = QFileInfo(pickedName(url));
+            if (!read.error.isEmpty()) {
+                result.error = Backend::tr("Could not import %1: %2").arg(picked.fileName(), read.error);
+                continue;
+            }
+            const auto stem = picked.completeBaseName().isEmpty() ? QStringLiteral("image")
+                                                                  : picked.completeBaseName();
+            auto base = stem;
+            for (int n = 2; used.contains(base.toLower()); ++n)
+                base = QStringLiteral("%1-%2").arg(stem).arg(n);
+            const auto suffix = picked.suffix().isEmpty() ? QString() : u'.' + picked.suffix();
+            const auto path = QDir(folder).filePath(base + suffix);
+            if (const auto error = nak::atomicSave(path, read.bytes); !error.isEmpty()) {
+                result.error = Backend::tr("Could not import %1: %2").arg(picked.fileName(), error);
+                continue;
+            }
+            used.insert(base.toLower());
+            result.paths.append(path);
+        }
+        return result;
+    }));
+}
+
+void Backend::exportOutput(int row, const QUrl &destination)
+{
+    if (busy_ || transferring_ || row < 0 || row >= inputs_.size() || inputs_.at(row).output.isEmpty())
+        return;
+    setError({});
+    setTransferring(true);
+    export_.setFuture(QtConcurrent::run([output = inputs_.at(row).output, destination] {
+        QFile file(output);
+        if (!file.open(QIODevice::ReadOnly))
+            return Export{output, file.errorString()};
+        const auto bytes = file.readAll();
+        if (file.error() != QFileDevice::NoError)
+            return Export{output, file.errorString()};
+        return Export{output, nak::exportDocument(destination, bytes)};
+    }));
+}
+
+QString Backend::outputName(int row) const
+{
+    return row < 0 || row >= inputs_.size() ? QString() : QFileInfo(inputs_.at(row).output).fileName();
+}
+
+bool Backend::hasUnexported() const
+{
+    return privateOutput() && std::any_of(inputs_.cbegin(), inputs_.cend(), [](const Input &input) {
+        return input.status == QStringLiteral("done") && !input.exported;
+    });
+}
+
+void Backend::setTransferring(bool transferring)
+{
+    if (transferring_ == transferring)
+        return;
+    transferring_ = transferring;
+    emit transferringChanged();
+    emit stateChanged();
 }
 
 void Backend::setBusy(bool busy)

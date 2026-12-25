@@ -16,15 +16,44 @@ ThemedWindow {
     property bool reading: false
     property bool allowClose: false
 
-    width: 960
-    height: 640
-    minimumWidth: 320
-    minimumHeight: 300
+    minimumWidth: mobile ? 0 : 320
+    minimumHeight: mobile ? 0 : 300
     visible: true
     title: backend.dirty ? qsTr("%1 • — Markdown").arg(backend.name)
                          : qsTr("%1 — Markdown").arg(backend.name)
 
+    Binding on width {
+        when: !window.mobile
+        value: 960
+    }
+    Binding on height {
+        when: !window.mobile
+        value: 640
+    }
+
+    // Height of the window hidden behind the on-screen keyboard.
+    readonly property var inputMethod: Qt.inputMethod
+    readonly property real keyboardOverlap: {
+        const keyboard = inputMethod.keyboardRectangle
+        if (!mobile || !inputMethod.visible || keyboard.height <= 0)
+            return 0
+        // Qt 6.12 reports physical pixels on Android, and shifts the iOS
+        // rectangle while it pans the window.
+        const top = Qt.platform.os === "ios" ? height - keyboard.height
+                                             : keyboard.y / Screen.devicePixelRatio
+        return Math.max(0, height - top - SafeArea.margins.bottom)
+    }
+
     onClosing: close => {
+        // Mobile: the system Back action. The draft is kept, so leaving is safe.
+        if (mobile) {
+            close.accepted = !reading && !searchBar.visible
+            if (searchBar.visible)
+                hideFind()
+            else if (reading)
+                showEditor()
+            return
+        }
         close.accepted = allowClose
         if (!allowClose)
             backend.requestClose()
@@ -74,7 +103,8 @@ ThemedWindow {
         focusPolicy: Qt.StrongFocus
         horizontalPadding: window.compact ? 4 : 12
         implicitWidth: Math.max(44, implicitContentWidth + leftPadding + rightPadding)
-        Layout.minimumHeight: Math.max(window.theme.metrics.controlHeight, implicitHeight)
+        Layout.minimumHeight: Math.max(window.mobile ? window.theme.metrics.touchTarget
+                                                     : window.theme.metrics.controlHeight, implicitHeight)
         readonly property bool emphasized: enabled && (checked || highlighted)
         palette.buttonText: !enabled ? window.theme.colors.mutedForeground
                                      : down ? window.theme.colors.selectionForeground
@@ -144,12 +174,15 @@ ThemedWindow {
         sourceComponent: QtPicker {
             picker: window.picker
             parentWindow: window
+            mobile: window.mobile
+            documentName: window.backend.name
         }
     }
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: window.theme.metrics.spaceMd
+        anchors.bottomMargin: window.theme.metrics.spaceMd + window.keyboardOverlap
         spacing: window.theme.metrics.spaceSm
 
         RowLayout {
@@ -172,14 +205,15 @@ ThemedWindow {
                 elide: Text.ElideMiddle
                 font.pixelSize: window.theme.titleSize
                 font.weight: Font.DemiBold
-                ToolTip.visible: pathHover.hovered && window.backend.path.length > 0
+                ToolTip.visible: !window.mobile && pathHover.hovered && window.backend.path.length > 0
                 ToolTip.text: window.backend.path
                 HoverHandler { id: pathHover }
             }
             Label {
                 text: window.backend.busy ? qsTr("Working…")
-                      : window.backend.dirty ? qsTr("Unsaved")
-                      : window.backend.path.length > 0 ? qsTr("Saved") : ""
+                      : window.backend.dirty ? (window.mobile ? qsTr("Not exported") : qsTr("Unsaved"))
+                      : window.backend.path.length === 0 ? ""
+                      : window.mobile ? qsTr("Exported") : qsTr("Saved")
                 textFormat: Text.PlainText
                 color: window.theme.colors.mutedForeground
                 font.pixelSize: window.theme.secondarySize
@@ -197,7 +231,12 @@ ThemedWindow {
                     id: fileMenu
                     y: parent.height
                     MenuItem { text: qsTr("New"); onTriggered: window.backend.requestNew() }
-                    MenuItem { text: qsTr("Save As…"); onTriggered: window.backend.saveAs() }
+                    MenuItem {
+                        text: qsTr("Save As…")
+                        visible: !window.mobile
+                        height: visible ? implicitHeight : 0
+                        onTriggered: window.backend.saveAs()
+                    }
                     MenuItem {
                         text: qsTr("Undo")
                         visible: !window.inlineHistory
@@ -216,8 +255,8 @@ ThemedWindow {
                     MenuItem { text: qsTr("Close"); onTriggered: window.close() }
                 }
             }
-            ActionButton { text: qsTr("Open"); onClicked: window.backend.requestOpen() }
-            ActionButton { text: qsTr("Save"); highlighted: true; onClicked: window.backend.save() }
+            ActionButton { text: window.mobile ? qsTr("Import") : qsTr("Open"); onClicked: window.backend.requestOpen() }
+            ActionButton { text: window.mobile ? qsTr("Export") : qsTr("Save"); highlighted: true; onClicked: window.backend.save() }
             Item { Layout.fillWidth: true }
             ActionButton {
                 objectName: "undoButton"
@@ -415,7 +454,8 @@ ThemedWindow {
             spacing: window.theme.metrics.spaceMd
             Label {
                 Layout.fillWidth: true
-                text: qsTr("Save your changes to %1 before continuing?").arg(window.backend.name)
+                text: (window.mobile ? qsTr("Export your changes to %1 before continuing?")
+                                     : qsTr("Save your changes to %1 before continuing?")).arg(window.backend.name)
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
@@ -437,7 +477,7 @@ ThemedWindow {
                 }
                 ActionButton {
                     objectName: "saveBeforeDismissal"
-                    text: qsTr("Save")
+                    text: window.mobile ? qsTr("Export") : qsTr("Save")
                     onClicked: { dismissal.close(); window.backend.saveAndContinue() }
                 }
             }

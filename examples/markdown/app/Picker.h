@@ -13,7 +13,9 @@ class Picker final : public QObject
     Q_PROPERTY(bool active READ active NOTIFY activeChanged FINAL)
 
 public:
-    explicit Picker(bool useDialogs = true) : useDialogs_(useDialogs) {}
+    // documentUrls: select picked document URLs (mobile) instead of local paths.
+    explicit Picker(bool useDialogs = true, bool documentUrls = false)
+        : useDialogs_(useDialogs), documentUrls_(documentUrls) {}
 
     bool useDialogs() const { return useDialogs_; }
     bool active() const { return active_; }
@@ -30,5 +32,6 @@ signals:
 
 private:
     bool useDialogs_;
+    bool documentUrls_;
     bool active_ = false;
 };

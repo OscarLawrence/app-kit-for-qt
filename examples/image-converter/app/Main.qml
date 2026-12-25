@@ -16,12 +16,28 @@ ThemedWindow {
             || previewImage.status === Image.Ready
             || previewImage.status === Image.Error)
 
-    width: 960
-    height: 640
-    minimumWidth: 320
-    minimumHeight: 300
+    minimumWidth: mobile ? 0 : 320
+    minimumHeight: mobile ? 0 : 300
     visible: true
     title: qsTr("Image Converter")
+
+    Binding on width {
+        when: !window.mobile
+        value: 960
+    }
+    Binding on height {
+        when: !window.mobile
+        value: 640
+    }
+
+    // Mobile: the system Back action returns from the preview first.
+    onClosing: close => {
+        close.accepted = !(mobile && compact && previewPage)
+        if (!close.accepted)
+            previewPage = false
+    }
+
+    property int exportRow: -1
 
     function statusText(status: string): string {
         if (status === "converting")
@@ -38,7 +54,10 @@ ThemedWindow {
     component OptionSpinBox: SpinBox {
         id: spin
 
-        width: window.compact ? 108 : implicitWidth
+        width: window.mobile ? 120 : window.compact ? 108 : implicitWidth
+        height: window.mobile ? window.theme.metrics.touchTarget : implicitHeight
+        // The style draws a disabled step arrow with `mid`, which is the accent here.
+        palette.mid: window.theme.colors.border
         palette.disabled.button: window.theme.colors.surface
         palette.disabled.text: window.theme.colors.mutedForeground
         palette.disabled.mid: window.theme.colors.border
@@ -46,13 +65,13 @@ ThemedWindow {
         Binding {
             target: spin.up.indicator
             property: "width"
-            value: 24
+            value: window.mobile ? 40 : 24
             when: window.compact
         }
         Binding {
             target: spin.down.indicator
             property: "width"
-            value: 24
+            value: window.mobile ? 40 : 24
             when: window.compact
         }
     }
@@ -74,7 +93,10 @@ ThemedWindow {
         focusPolicy: Qt.StrongFocus
         horizontalPadding: window.compact ? 4 : 12
         implicitWidth: Math.max(44, implicitContentWidth + leftPadding + rightPadding)
-        Layout.minimumHeight: Math.max(window.theme.metrics.controlHeight, implicitHeight)
+        Layout.minimumHeight: Math.max(window.mobile ? window.theme.metrics.touchTarget
+                                                     : window.theme.metrics.controlHeight, implicitHeight)
+        // Row and ListView delegates do not apply the layout hint.
+        height: Math.max(window.mobile ? window.theme.metrics.touchTarget : implicitHeight, implicitHeight)
         readonly property bool emphasized: enabled && (checked || highlighted)
         palette.buttonText: !enabled ? window.theme.colors.mutedForeground
                                      : down ? window.theme.colors.selectionForeground
@@ -113,6 +135,41 @@ ThemedWindow {
         fileMode: FileDialog.OpenFiles
         nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.tif *.tiff)"), qsTr("All files (*)")]
         onAccepted: window.backend.addUrls(selectedFiles)
+    }
+
+    FileDialog {
+        id: exportDialog
+        objectName: "exportDialog"
+        fileMode: FileDialog.SaveFile
+        onAccepted: window.backend.exportOutput(window.exportRow, selectedFile)
+    }
+
+    function chooseExport(row: int) {
+        exportRow = row
+        // Android and iOS pre-fill the document name from the selected file.
+        exportDialog.selectedFile = "file:///" + encodeURIComponent(backend.outputName(row))
+        exportDialog.open()
+    }
+
+    Dialog {
+        id: clearDialog
+        objectName: "clearDialog"
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(window.width - 24, 420)
+        modal: true
+        title: qsTr("Discard results?")
+        standardButtons: Dialog.Cancel | Dialog.Discard
+        onDiscarded: {
+            window.backend.clearInputs()
+            clearDialog.close()
+        }
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Some converted images have not been exported. Originals are not affected.")
+                wrapMode: Text.Wrap
+            }
+        }
     }
 
     FolderDialog {
@@ -173,7 +230,7 @@ ThemedWindow {
             ActionButton {
                 objectName: "openButton"
                 text: qsTr("Open")
-                enabled: !window.backend.busy
+                enabled: !window.backend.busy && !window.backend.transferring
                 Accessible.name: qsTr("Open images")
                 onClicked: openDialog.open()
             }
@@ -183,6 +240,13 @@ ThemedWindow {
                 highlighted: true
                 enabled: window.backend.canConvert
                 onClicked: window.backend.start()
+            }
+            ActionButton {
+                objectName: "clearButton"
+                text: qsTr("Clear")
+                visible: window.backend.privateOutput && !window.backend.busy && window.backend.hasInputs
+                enabled: !window.backend.transferring
+                onClicked: window.backend.hasUnexported ? clearDialog.open() : window.backend.clearInputs()
             }
             ActionButton {
                 objectName: "cancelButton"
@@ -238,7 +302,8 @@ ThemedWindow {
                 ComboBox {
                     id: formatCombo
                     objectName: "formatCombo"
-                    width: window.compact ? 76 : Math.max(96, implicitWidth)
+                    width: window.mobile ? 100 : window.compact ? 76 : Math.max(96, implicitWidth)
+                    height: window.mobile ? window.theme.metrics.touchTarget : implicitHeight
                     model: window.backend.formats
                     currentIndex: window.backend.formats.indexOf(window.backend.format)
                     palette.disabled.button: window.theme.colors.surface
@@ -301,6 +366,7 @@ ThemedWindow {
             }
 
             Row {
+                visible: !window.backend.privateOutput
                 spacing: window.theme.metrics.spaceXs
                 ActionButton {
                     objectName: "outputButton"
@@ -387,6 +453,7 @@ ThemedWindow {
                     delegate: Rectangle {
                         id: inputRow
                         required property var modelData
+                        required property int index
                         width: inputsList.width
                         height: layout.implicitHeight + 2 * window.theme.metrics.spaceXs
                         color: window.theme.colors.surface
@@ -412,6 +479,14 @@ ThemedWindow {
                                     text: inputRow.modelData.name
                                     textFormat: Text.PlainText
                                     elide: Text.ElideMiddle
+                                }
+                                ActionButton {
+                                    objectName: "exportButton"
+                                    visible: window.backend.privateOutput && inputRow.modelData.status === "done"
+                                    enabled: !window.backend.busy && !window.backend.transferring
+                                    text: qsTr("Export")
+                                    Accessible.name: qsTr("Export %1").arg(inputRow.modelData.name)
+                                    onClicked: window.chooseExport(inputRow.index)
                                 }
                                 Label {
                                     text: window.statusText(inputRow.modelData.status)
@@ -442,7 +517,7 @@ ThemedWindow {
                     visible: window.backend.inputs.length === 0
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: qsTr("Drop images here, or choose Open.")
+                    text: window.mobile ? qsTr("Choose Open to add images.") : qsTr("Drop images here, or choose Open.")
                     color: window.theme.colors.mutedForeground
                 }
             }

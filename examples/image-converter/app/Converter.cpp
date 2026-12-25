@@ -117,8 +117,7 @@ bool convertOne(ItemResult &item, const ConvertOptions &options, const std::atom
         item.error = message("The output folder does not exist.");
         return false;
     }
-    // A private directory, so no handle to the file stays open across the rename
-    // (Windows refuses to rename an open file). It is removed on every path.
+    // A private directory for the partial file, removed on every path.
     QTemporaryDir temporary(directory.filePath(QStringLiteral(".image-converter-XXXXXX")));
     if (!temporary.isValid()) {
         item.error = message("Could not create a temporary file: %1", temporary.errorString());
@@ -126,12 +125,16 @@ bool convertOne(ItemResult &item, const ConvertOptions &options, const std::atom
     }
     const auto temporaryPath = temporary.filePath(QStringLiteral("output"));
 
-    QImageWriter writer(temporaryPath, options.format.toLower().toLatin1());
-    if (options.quality >= 0)
-        writer.setQuality(options.quality);
-    if (!writer.write(image)) {
-        item.error = message("Could not write the image: %1", writer.errorString());
-        return false;
+    // Scoped: the writer holds the file open until destroyed, and Windows cannot
+    // rename an open file.
+    {
+        QImageWriter writer(temporaryPath, options.format.toLower().toLatin1());
+        if (options.quality >= 0)
+            writer.setQuality(options.quality);
+        if (!writer.write(image)) {
+            item.error = message("Could not write the image: %1", writer.errorString());
+            return false;
+        }
     }
     // This rename refuses an existing destination, so another file cannot be lost.
     QFile written(temporaryPath);

@@ -31,7 +31,7 @@ qt_add_qml_module(starter_module
 )
 target_include_directories(starter_module PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/app")
 target_link_libraries(starter_module PRIVATE
-    image_converter_core Qt6::Concurrent Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 nak_controls)
+    image_converter_core Qt6::Concurrent Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 nak_core nak_controls)
 nak_cxx(starter_module)
 
 if(ANDROID OR IOS)

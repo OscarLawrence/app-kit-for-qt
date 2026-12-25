@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Document.h"
+#include "DocumentFiles.h"
 #include "Picker.h"
 
 #include <QFutureWatcher>
@@ -20,7 +21,13 @@ class Backend final : public QObject
     Q_PROPERTY(bool opening READ opening NOTIFY busyChanged FINAL)
 
 public:
-    explicit Backend(Picker &picker);
+    struct Draft { QString text; QByteArray savedBytes; QString location; QString name; };
+
+    explicit Backend(Picker &picker, DocumentFiles files = desktopFiles());
+
+    Draft draft() const;
+    [[nodiscard]] bool restoreDraft(const Draft &draft);
+    void reportError(const QString &error) { setError(error); }
 
     QString path() const { return path_; }
     QString name() const;
@@ -66,6 +73,8 @@ private:
     QString editorText() const;
 
     Picker &picker_;
+    DocumentFiles files_;
+    QString name_;
     QPointer<QTextDocument> editor_;
     Document saved_;
     QString path_;

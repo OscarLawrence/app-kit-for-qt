@@ -27,13 +27,14 @@ qt_add_qml_module(starter_module
     CLASS_NAME StarterPlugin
     OUTPUT_DIRECTORY "${QT_QML_OUTPUT_DIRECTORY}/Markdown/App"
     IMPORTS NativeAppKit.Controls
-    SOURCES app/Backend.h app/Backend.cpp app/Picker.h app/Picker.cpp app/Preview.h app/Preview.cpp
+    SOURCES app/Backend.h app/Backend.cpp app/DocumentFiles.h app/DocumentFiles.cpp
+        app/DraftKeeper.h app/DraftKeeper.cpp app/Picker.h app/Picker.cpp app/Preview.h app/Preview.cpp
     QML_FILES app/Main.qml app/QtPicker.qml
     RESOURCES app/icon.svg
 )
 target_include_directories(starter_module PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/app")
 target_link_libraries(starter_module PRIVATE
-    markdown_document Qt6::Concurrent Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 nak_controls)
+    markdown_document Qt6::Concurrent Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 nak_core nak_controls)
 nak_cxx(starter_module)
 
 if(ANDROID OR IOS)

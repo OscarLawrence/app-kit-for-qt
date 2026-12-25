@@ -34,6 +34,9 @@ class Backend final : public QObject
     Q_PROPERTY(QString progressText READ progressText NOTIFY progressChanged FINAL)
     Q_PROPERTY(QString summary READ summary NOTIFY summaryChanged FINAL)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged FINAL)
+    Q_PROPERTY(bool privateOutput READ privateOutput CONSTANT FINAL)
+    Q_PROPERTY(bool transferring READ transferring NOTIFY transferringChanged FINAL)
+    Q_PROPERTY(bool hasUnexported READ hasUnexported NOTIFY inputsChanged FINAL)
 
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -57,6 +60,16 @@ public:
     QString progressText() const { return progressText_; }
     QString summary() const { return summary_; }
     QString error() const { return error_; }
+    bool privateOutput() const { return !session_.isEmpty(); }
+    bool transferring() const { return transferring_; }
+    bool hasUnexported() const;
+
+    // Mobile: picked images are copied into `directory`, converted there and
+    // exported one at a time. Restores what an earlier process left there.
+    // Call before the UI is loaded.
+    void useSession(const QString &directory);
+    Q_INVOKABLE void exportOutput(int row, const QUrl &destination);
+    Q_INVOKABLE QString outputName(int row) const;
 
     void setFormat(const QString &format);
     void setQuality(int quality);
@@ -82,6 +95,7 @@ signals:
     void progressChanged();
     void summaryChanged();
     void errorChanged();
+    void transferringChanged();
 
 private:
     struct Input {
@@ -89,6 +103,7 @@ private:
         QString status; // pending, converting, done, failed, skipped
         QString detail;
         QString output;
+        bool exported = false;
     };
 
     void applyResult(Input &input, const ItemResult &item);
@@ -101,8 +116,19 @@ private:
     void setError(QString error);
     bool hasPending() const;
     bool hasResults() const;
+    void importDocuments(const QList<QUrl> &urls);
+    void setTransferring(bool transferring);
+    void persist();
+
+    struct Import { QStringList paths; QString error; };
+    struct Export { QString output; QString error; };
 
     QList<Input> inputs_;
+    QString session_;
+    bool sessionWritable_ = false;
+    bool transferring_ = false;
+    QFutureWatcher<Import> import_;
+    QFutureWatcher<Export> export_;
     QString format_;
     int quality_ = 90;
     int maxWidth_ = 0;

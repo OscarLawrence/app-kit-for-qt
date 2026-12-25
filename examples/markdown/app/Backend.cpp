@@ -1,14 +1,12 @@
 #include "Backend.h"
-#include "DesktopFiles.h"
 #include "Preview.h"
 
-#include <QFileInfo>
 #include <QtConcurrentRun>
 
 #include <algorithm>
 #include <utility>
 
-Backend::Backend(Picker &picker) : picker_(picker)
+Backend::Backend(Picker &picker, DocumentFiles files) : picker_(picker), files_(std::move(files))
 {
     connect(&picker_, &Picker::selected, this, [this](const QString &path) {
         if (pickingSave_)
@@ -34,6 +32,7 @@ Backend::Backend(Picker &picker) : picker_(picker)
             saved_ = std::move(*result.document);
             if (path_ != result.path) {
                 path_ = std::move(result.path);
+                name_ = files_.name(path_);
                 emit pathChanged();
             }
             updateDirty();
@@ -50,7 +49,7 @@ Backend::Backend(Picker &picker) : picker_(picker)
 
 QString Backend::name() const
 {
-    return path_.isEmpty() ? tr("Untitled.md") : QFileInfo(path_).fileName();
+    return name_.isEmpty() ? tr("Untitled.md") : name_;
 }
 
 void Backend::attach(QQuickTextDocument *editor)
@@ -72,6 +71,7 @@ void Backend::replaceDocument(Document document, const QString &path)
 {
     saved_ = std::move(document);
     path_ = path;
+    name_ = path_.isEmpty() ? QString() : files_.name(path_);
     if (editor_) {
         // Reset the edit buffer and its undo history on document replacement.
         editor_->setPlainText(saved_.savedText());
@@ -128,9 +128,9 @@ void Backend::openPath(const QString &path)
     writing_ = false;
     setError({});
     setBusy(true);
-    job_.setFuture(QtConcurrent::run([path] {
+    job_.setFuture(QtConcurrent::run([path, read = files_.read] {
         Result result{path, std::nullopt, {}};
-        if (auto bytes = desktop::read(path, result.error))
+        if (auto bytes = read(path, result.error))
             result.document = Document::decode(std::move(*bytes), result.error);
         return result;
     }));
@@ -140,7 +140,7 @@ void Backend::save()
 {
     if (busy_ || picker_.active())
         return;
-    if (path_.isEmpty())
+    if (path_.isEmpty() || files_.exportOnly)
         saveAs();
     else
         writePath(path_, true);
@@ -160,7 +160,7 @@ void Backend::writePath(const QString &path, bool replacing)
     setError({});
     setBusy(true);
     const auto text = editorText();
-    job_.setFuture(QtConcurrent::run([path, replacing, text, saved = saved_] {
+    job_.setFuture(QtConcurrent::run([path, replacing, text, saved = saved_, write = files_.write] {
         Result result{path, std::nullopt, {}};
         auto bytes = saved.encode(text, result.error);
         if (!bytes)
@@ -169,11 +169,33 @@ void Backend::writePath(const QString &path, bool replacing)
         if (!snapshot)
             return result;
         const auto expected = replacing ? std::optional(saved.savedBytes()) : std::nullopt;
-        result.error = desktop::save(path, *bytes, expected);
+        result.error = write(path, *bytes, expected);
         if (result.error.isEmpty())
             result.document = std::move(snapshot);
         return result;
     }));
+}
+
+Backend::Draft Backend::draft() const
+{
+    return {editorText(), saved_.savedBytes(), path_, name_};
+}
+
+bool Backend::restoreDraft(const Draft &draft)
+{
+    QString error;
+    auto saved = Document::decode(draft.savedBytes, error);
+    if (!saved || !editor_)
+        return false;
+    saved_ = std::move(*saved);
+    path_ = draft.location;
+    name_ = draft.name;
+    editor_->setPlainText(draft.text);
+    editor_->clearUndoRedoStacks();
+    emit pathChanged();
+    updateDirty();
+    emit documentReplaced();
+    return true;
 }
 
 int Backend::find(const QString &query, int start, bool backwards) const

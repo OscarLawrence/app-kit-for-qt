@@ -291,7 +291,7 @@ ThemedWindow {
                     palette.button: enabled ? window.theme.colors.accent : window.theme.colors.surface
                     palette.buttonText: window.theme.colors.accentForeground
                     palette.text: enabled ? window.theme.colors.foreground : window.theme.colors.mutedForeground
-                    palette.mid: enabled ? window.theme.colors.accent : window.theme.colors.mutedForeground
+                    palette.mid: enabled ? window.theme.colors.border : window.theme.colors.mutedForeground
                     palette.highlight: window.theme.colors.selection
                     palette.highlightedText: window.theme.colors.selectionForeground
                     from: window.timer.minimumMinutes
@@ -332,7 +332,7 @@ ThemedWindow {
                     palette.button: enabled ? window.theme.colors.accent : window.theme.colors.surface
                     palette.buttonText: window.theme.colors.accentForeground
                     palette.text: enabled ? window.theme.colors.foreground : window.theme.colors.mutedForeground
-                    palette.mid: enabled ? window.theme.colors.accent : window.theme.colors.mutedForeground
+                    palette.mid: enabled ? window.theme.colors.border : window.theme.colors.mutedForeground
                     palette.highlight: window.theme.colors.selection
                     palette.highlightedText: window.theme.colors.selectionForeground
                     from: window.timer.minimumMinutes

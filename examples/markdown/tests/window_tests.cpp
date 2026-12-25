@@ -1,4 +1,5 @@
 #include "Backend.h"
+#include "DraftKeeper.h"
 #include "DesktopFiles.h"
 #include "Preview.h"
 #include "theme.h"
@@ -6,6 +7,9 @@
 
 #include <QDir>
 #include <QGuiApplication>
+#include <QQmlComponent>
+#include <QTextCursor>
+#include <QTextDocument>
 #include <QKeySequence>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -98,6 +102,7 @@ private slots:
     void findAndRenderAtCompactWidth();
     void previewOmitsAssets();
     void showsTheQtPicker();
+    void mobileDraftSurvivesAndExports();
 };
 
 void WindowTests::init()
@@ -345,6 +350,89 @@ void WindowTests::showsTheQtPicker()
     QTRY_VERIFY(!fixture.picker.active());
     QVERIFY(fixture.backend.error().isEmpty());
     QCOMPARE(fixture.warnings.count(), 0);
+}
+
+void WindowTests::mobileDraftSurvivesAndExports()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto draftPath = directory.filePath(QStringLiteral("data/draft.json"));
+    const auto source = directory.filePath(QStringLiteral("source.md"));
+    const auto target = directory.filePath(QStringLiteral("copy.md"));
+    const QByteArray original("# One\r\ntwo\r\n");
+    QVERIFY(desktop::save(source, original, std::nullopt).isEmpty());
+    const auto location = [](const QString &path) {
+        return QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
+    };
+
+    const auto session = [&](auto &&body) {
+        Picker picker(false, true);
+        Backend backend(picker, pickedDocuments());
+        DraftKeeper keeper(backend, draftPath);
+        QQuickTextDocument *editor = nullptr;
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData("import QtQuick\nTextEdit {}", {});
+        std::unique_ptr<QObject> item(component.create());
+        QVERIFY(item);
+        editor = item->property("textDocument").value<QQuickTextDocument *>();
+        QVERIFY(editor);
+        backend.attach(editor);
+        keeper.restore();
+        body(picker, backend, keeper, *editor->textDocument());
+    };
+
+    session([&](Picker &picker, Backend &backend, DraftKeeper &keeper, QTextDocument &text) {
+        backend.requestOpen();
+        picker.resolve(QUrl::fromLocalFile(source));
+        QTRY_VERIFY(!backend.busy());
+        QCOMPARE(backend.name(), QStringLiteral("source.md"));
+        QTextCursor cursor(&text);
+        cursor.movePosition(QTextCursor::End);
+        cursor.insertText(QStringLiteral("edited"));
+        QVERIFY(backend.dirty());
+        keeper.commit();
+    });
+    // The process ended: the edit is restored and still counts as not exported.
+    session([&](Picker &picker, Backend &backend, DraftKeeper &, QTextDocument &text) {
+        QVERIFY(backend.dirty());
+        QCOMPARE(text.toPlainText(), QStringLiteral("# One\ntwo\nedited"));
+        QCOMPARE(backend.name(), QStringLiteral("source.md"));
+        QCOMPARE(backend.path(), location(source));
+
+        // Save is an export: it asks for a destination; a failure keeps the draft.
+        backend.save();
+        QVERIFY(picker.active());
+        picker.resolve(QUrl::fromLocalFile(directory.filePath(QStringLiteral("missing/x.md"))));
+        QTRY_VERIFY(!backend.busy());
+        QVERIFY(!backend.error().isEmpty());
+        QVERIFY(backend.dirty());
+
+        backend.save();
+        picker.resolve(QUrl::fromLocalFile(target));
+        QTRY_VERIFY(!backend.busy());
+        QVERIFY2(backend.error().isEmpty(), qPrintable(backend.error()));
+        QVERIFY(!backend.dirty());
+    });
+    QFile exported(target);
+    QVERIFY(exported.open(QIODevice::ReadOnly));
+    QCOMPARE(exported.readAll(), QByteArray("# One\r\ntwo\r\nedited"));
+    QFile untouched(source);
+    QVERIFY(untouched.open(QIODevice::ReadOnly));
+    QCOMPARE(untouched.readAll(), original);
+
+    // A damaged draft is set aside, not overwritten.
+    QFile damaged(draftPath);
+    QVERIFY(damaged.open(QIODevice::WriteOnly));
+    damaged.write("not json");
+    damaged.close();
+    session([&](Picker &, Backend &backend, DraftKeeper &keeper, QTextDocument &) {
+        QVERIFY(!backend.error().isEmpty());
+        keeper.commit();
+    });
+    const auto aside = QDir(directory.filePath(QStringLiteral("data")))
+        .entryList({QStringLiteral("draft.json.damaged-*")}, QDir::Files);
+    QCOMPARE(aside.size(), 1);
 }
 
 QTEST_MAIN(WindowTests)

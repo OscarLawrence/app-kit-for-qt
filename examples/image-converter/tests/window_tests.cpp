@@ -128,6 +128,7 @@ private slots:
     void switchesCompactPreviewAndFiles();
     void browsesBatchWithKeyboard();
     void showsTheOpenDialog();
+    void mobileSessionImportsExportsAndRestores();
 };
 
 void WindowTests::init()
@@ -405,6 +406,70 @@ void WindowTests::showsTheOpenDialog()
     QVERIFY(fixture.object("folderDialog"));
     QCOMPARE(fixture.warnings.count(), 0);
 }
+void WindowTests::mobileSessionImportsExportsAndRestores()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto session = directory.filePath(QStringLiteral("session"));
+    const auto source = directory.filePath(QStringLiteral("photo.png"));
+    QVERIFY(writeImage(source, QSize(40, 30)));
+    const auto original = readAll(source);
+    const auto jpeg = jpegFormat();
+    QVERIFY(!jpeg.isEmpty());
+    const auto url = QUrl::fromLocalFile(source);
+    const auto status = [](const Backend &backend, int row, const char *key) {
+        return backend.inputs().at(row).toMap().value(QString::fromLatin1(key)).toString();
+    };
+    {
+        Backend backend;
+        backend.useSession(session);
+        backend.setFormat(jpeg);
+        // Two documents with one name keep separate outputs.
+        backend.addUrls({url, url});
+        QTRY_VERIFY(!backend.transferring());
+        QCOMPARE(backend.inputs().size(), 2);
+        QCOMPARE(status(backend, 1, "name"), QStringLiteral("photo-2.png"));
+        backend.start();
+        QTRY_VERIFY(!backend.busy());
+        QCOMPARE(status(backend, 1, "status"), QStringLiteral("done"));
+        QVERIFY(backend.hasUnexported());
+
+        backend.exportOutput(0, QUrl::fromLocalFile(directory.filePath(QStringLiteral("no/such/x.jpg"))));
+        QTRY_VERIFY(!backend.transferring());
+        QVERIFY(!backend.error().isEmpty());
+        const auto target = directory.filePath(QStringLiteral("saved.") + jpeg);
+        backend.exportOutput(0, QUrl::fromLocalFile(target));
+        QTRY_VERIFY(!backend.transferring());
+        QVERIFY2(backend.error().isEmpty(), qPrintable(backend.error()));
+        QVERIFY(QImage(target).size() == QSize(40, 30));
+    }
+    // A new process finds the results, including the one not yet exported.
+    {
+        Backend backend;
+        backend.useSession(session);
+        QCOMPARE(backend.inputs().size(), 2);
+        QCOMPARE(backend.format(), jpeg);
+        QCOMPARE(status(backend, 1, "status"), QStringLiteral("done"));
+        QVERIFY(backend.hasUnexported());
+        QVERIFY(status(backend, 0, "detail").contains(QStringLiteral("Exported")));
+
+        // A lost output means converting again, not a refusal.
+        QVERIFY(QFile::remove(session + QStringLiteral("/out/photo-2.") + jpeg));
+    }
+    {
+        Backend backend;
+        backend.useSession(session);
+        QCOMPARE(status(backend, 1, "status"), QStringLiteral("pending"));
+        backend.start();
+        QTRY_VERIFY(!backend.busy());
+        QCOMPARE(status(backend, 1, "status"), QStringLiteral("done"));
+        backend.clearInputs();
+        QVERIFY(QDir(session + QStringLiteral("/in")).isEmpty());
+        QVERIFY(QDir(session + QStringLiteral("/out")).isEmpty());
+    }
+    QCOMPARE(readAll(source), original);
+}
+
 
 QTEST_MAIN(WindowTests)
 #include "window_tests.moc"
