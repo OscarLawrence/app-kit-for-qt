@@ -89,6 +89,44 @@ func (r *report) tool(env Environment, required bool, label, fix string, names .
 	return "", false
 }
 
+// findQt returns the version and tool of the Qt that a build would likely use:
+// the one CMAKE_PREFIX_PATH names, then PATH, then the Linux distribution's.
+func findQt(env Environment) (version, tool string) {
+	var candidates []string
+	for _, prefix := range filepath.SplitList(env.Getenv("CMAKE_PREFIX_PATH")) {
+		candidates = append(candidates, filepath.Join(prefix, "bin", "qtpaths"), filepath.Join(prefix, "bin", "qmake"))
+	}
+	candidates = append(candidates, "qtpaths6", "qtpaths", "qmake6")
+	if env.OS == "linux" {
+		candidates = append(candidates, "/usr/lib/qt6/bin/qtpaths", "/usr/lib64/qt6/bin/qtpaths")
+	}
+	for _, name := range candidates {
+		path, err := env.Look(name)
+		if err != nil {
+			continue
+		}
+		args := []string{"--qt-version"}
+		if strings.HasPrefix(filepath.Base(path), "qmake") {
+			args = []string{"-query", "QT_VERSION"}
+		}
+		if output, err := env.Output(path, args...); err == nil {
+			return output, path
+		}
+	}
+	return "", ""
+}
+
+func (r *report) qt(env Environment) {
+	fix := "Install Qt 6.8 or newer. For a Qt outside the system paths, set the CMAKE_PREFIX_PATH environment variable."
+	output, path := findQt(env)
+	if path == "" {
+		r.line(false, true, "Qt 6.8+", "not found", fix)
+		return
+	}
+	version, ok := atLeast(output, 6, 8)
+	r.line(ok, true, "Qt 6.8+", version+" at "+path, fix)
+}
+
 func (r *report) desktop(env Environment) {
 	fmt.Fprintln(r.out, "desktop")
 	if path, err := env.Look("cmake"); err != nil {
@@ -109,24 +147,7 @@ func (r *report) desktop(env Environment) {
 		fix = "Install the Xcode command line tools."
 	}
 	r.tool(env, true, "C++20 compiler", fix, compilers...)
-	fix = "Install Qt 6.8 or newer and put its bin directory on PATH, or set CMAKE_PREFIX_PATH in CMakeUserPresets.json."
-	found := false
-	for _, name := range []string{"qtpaths6", "qtpaths"} {
-		path, err := env.Look(name)
-		if err != nil {
-			continue
-		}
-		output, err := env.Output(path, "--qt-version")
-		version, ok := atLeast(output, 6, 8)
-		if err == nil {
-			found = true
-			r.line(ok, true, "Qt 6.8+", version+" at "+path, fix)
-			break
-		}
-	}
-	if !found {
-		r.line(false, true, "Qt 6.8+", "qtpaths not on PATH", fix)
-	}
+	r.qt(env)
 	switch env.OS {
 	case "linux":
 		r.tool(env, false, "desktop-file-validate (package check)", "Install desktop-file-utils.", "desktop-file-validate")

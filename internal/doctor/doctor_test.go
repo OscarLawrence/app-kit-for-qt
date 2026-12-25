@@ -68,3 +68,17 @@ func TestOldVersionsAreRejected(t *testing.T) {
 		t.Errorf("old tools passed:\n%s", out.String())
 	}
 }
+
+func TestQtOutsidePath(t *testing.T) {
+	env := host("linux", true)
+	env.Look = func(name string) (string, error) {
+		if name == "qtpaths6" || name == "qtpaths" || name == "qmake6" {
+			return "", errors.New("not on PATH")
+		}
+		return name, nil
+	}
+	env.Getenv = func(string) string { return "" }
+	if _, tool := findQt(env); tool != "/usr/lib/qt6/bin/qtpaths" {
+		t.Errorf("found %q", tool)
+	}
+}
