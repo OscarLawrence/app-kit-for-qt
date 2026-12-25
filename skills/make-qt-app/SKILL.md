@@ -8,13 +8,24 @@ description: Scaffold and build a local-first, compiled C++20 and Qt Quick deskt
 1. Establish the app's job, primary workflow, target platforms, and any local
    files or OS capabilities it needs. Keep essential data local. Agree on a
    stable executable slug, reverse-DNS app ID, QML URI and destination.
-2. Locate `bundle/tools/scaffold/app-kit-for-qt` relative to this installed
-   skill. If using the skill directly from the kit checkout, use
-   `tools/scaffold/app-kit-for-qt` from the repository root instead. Run it
-   with Python 3.10+ and an existing project parent:
+2. Use the CLI installed with this skill: `bin/app-kit-for-qt` (on Windows
+   `bin\app-kit-for-qt.exe`), relative to the directory holding this file. It
+   carries the templates and pinned toolkit and needs no checkout or network.
+   If using the skill directly from a kit checkout, run
+   `tools/scaffold/app-kit-for-qt` from the repository root instead (needs Go;
+   on Windows use `go run ./cmd/app-kit-for-qt`).
+
+   Check the host first, naming the targets the brief needs:
 
    ```sh
-   python3 /path/to/app-kit-for-qt new example-tool --display-name "Example Tool" \
+   app-kit-for-qt doctor --platforms desktop
+   ```
+
+   Report anything missing and ask before installing it. Then generate into an
+   existing parent directory:
+
+   ```sh
+   app-kit-for-qt new example-tool --display-name "Example Tool" \
      --app-id com.example.ExampleTool --qml-uri Example.Tool --parent /path/to/projects
    ```
 
@@ -38,15 +49,16 @@ description: Scaffold and build a local-first, compiled C++20 and Qt Quick deskt
    Run the README's `--capture` command and inspect compact, normal, light and
    dark layouts and keyboard focus; record what you could verify.
 5. Follow the generated README to stage with the `package` preset and exercise
-   the staged app with `packaging/check.py`. It includes Arch, unsigned macOS
-   DMG and unsigned Windows ZIP/installer commands and a native CI matrix.
-   Record actual platforms and artifacts verified, and review the notices
-   before redistribution.
+   the staged app with `cmake -P packaging/check.cmake`. It includes Arch,
+   unsigned macOS DMG and unsigned Windows ZIP/installer commands and a native
+   CI matrix. Record actual platforms and artifacts verified, and review the
+   notices before redistribution.
    New apps are proprietary by default. Ask who holds the copyright and which
    license the app has (`--copyright-holder`, `--license mit|proprietary`); do
    not choose for the user. Keep `licensing/licensing.json` and
-   `THIRD_PARTY.md` current, and run `packaging/licenses.py check <stage>
-   --release` before any distribution. A pass is not legal clearance.
+   `THIRD_PARTY.md` current, and run
+   `cmake -P packaging/licenses.cmake -- check <stage> --release` before any
+   distribution. A pass is not legal clearance.
    If the user asks for a real local install, confirm the destination and use
    the verified build with `cmake --install out/build/dev --prefix <approved-prefix>`.
    Ask before installing dependencies or changing desktop settings. Commit,

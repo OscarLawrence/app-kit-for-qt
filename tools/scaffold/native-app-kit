@@ -1,7 +1,3 @@
-#!/usr/bin/env python3
-"""Compatibility entry point: the tool is now named app-kit-for-qt."""
-
-from pathlib import Path
-import runpy
-
-runpy.run_path(str(Path(__file__).with_name("app-kit-for-qt")), run_name="__main__")
+#!/bin/sh
+# Compatibility entry point: the tool is now named app-kit-for-qt.
+exec "$(dirname -- "$0")/app-kit-for-qt" "$@"

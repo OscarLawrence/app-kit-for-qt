@@ -11,7 +11,6 @@ permissions:
   contents: read
 
 env:
-  PYTHONUTF8: '1'
   QT_SDK_VERSION: '6.12.1'
   XCODEGEN_VERSION: '2.49.1'
   XCODEGEN_SHA256: '85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b'
@@ -27,19 +26,31 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - name: Provision Qt for the macOS host
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          python-version: '3.12'
-      - name: Provision Qt for macOS host and iOS Simulator
+          version: ${{ env.QT_SDK_VERSION }}
+          host: mac
+          target: desktop
+          arch: clang_64
+          dir: ${{ github.workspace }}/out/qt
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
+      - name: Provision Qt for iOS
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_SDK_VERSION }}
+          host: mac
+          target: ios
+          arch: ios_simulator_arm64
+          dir: ${{ github.workspace }}/out/qt
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
+      - name: Record the toolchain
         run: |
           sw_vers
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
-          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
-          python -m aqt install-qt mac desktop "$QT_SDK_VERSION" clang_64 -O out/qt
-          python -m aqt install-qt mac ios "$QT_SDK_VERSION" ios_simulator_arm64 -O out/qt
-          test -f "out/qt/$QT_SDK_VERSION/ios_simulator_arm64/lib/cmake/Qt6/qt.toolchain.cmake"
-          echo "NAK_IOS_QT=$PWD/out/qt/$QT_SDK_VERSION" >> "$GITHUB_ENV"
+          test -f "out/qt/Qt/$QT_SDK_VERSION/ios_simulator_arm64/lib/cmake/Qt6/qt.toolchain.cmake"
+          echo "NAK_IOS_QT=$PWD/out/qt/Qt/$QT_SDK_VERSION" >> "$GITHUB_ENV"
       - name: Configure and build Counter for iOS Simulator
         run: |
           cmake --version
@@ -55,15 +66,9 @@ jobs:
           plutil -p "$app/Info.plist" | tee out/ios-info.plist.txt
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = "Counter"
-          python3 - "$app/Info.plist" <<'PY'
-          import plistlib, sys
-          with open(sys.argv[1], "rb") as handle:
-              data = plistlib.load(handle)
-          locales = data.get("CFBundleLocalizations", [])
-          print("CFBundleLocalizations:", locales)
-          assert "de" in locales and "ar" in locales, locales
-          assert data.get("CFBundleDevelopmentRegion") == "en", data.get("CFBundleDevelopmentRegion")
-          PY
+          plutil -extract CFBundleLocalizations json -o - "$app/Info.plist" |
+            jq -ce 'if index("de") and index("ar") then . else error("missing localizations: \(.)") end'
+          test "$(plutil -extract CFBundleDevelopmentRegion raw "$app/Info.plist")" = "en"
           test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
           test -s "$app/Assets.car"
           ls -la "$app" | tee out/ios-app-contents.txt
@@ -75,18 +80,10 @@ jobs:
           test "$(cat out/ios-simulator-arch.txt)" = "arm64"
       - name: Install, launch, background and relaunch on Simulator
         run: |
-          udid=$(python3 - <<'PY'
-          import json, subprocess
-          data = json.loads(subprocess.check_output(
-              ["xcrun", "simctl", "list", "devices", "available", "-j"], text=True))
-          for runtime in sorted(data["devices"], reverse=True):
-              for device in data["devices"][runtime]:
-                  if device.get("isAvailable") and "iPhone" in device.get("name", ""):
-                      print(device["udid"])
-                      raise SystemExit
-          raise SystemExit("no available iPhone simulator")
-          PY
-          )
+          udid=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries | sort_by(.key) | reverse[] | .value[]
+             | select(.isAvailable and (.name | contains("iPhone")))][0].udid // empty')
+          test -n "$udid" || { echo "no available iPhone simulator"; exit 1; }
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
           wait_for_app() {
             for _ in $(seq 1 30); do
@@ -249,26 +246,23 @@ jobs:
             xcrun xcresulttool export attachments \
               --path "$bundle" --output-path "$destination"
           done
-          python3 - <<'PY'
-          import json, pathlib, shutil
-          for directory in sorted(pathlib.Path("out").glob("uitest-*-attachments")):
-              manifest = directory / "manifest.json"
-              if not manifest.exists():
-                  continue
-              data = json.loads(manifest.read_text())
-              tests = data if isinstance(data, list) else data.get("tests", [])
-              for test in tests:
-                  for attachment in test.get("attachments", []):
-                      name = (attachment.get("suggestedHumanReadableName")
-                              or attachment.get("name") or "attachment")
-                      name = name.split("_0_")[0]
-                      safe = "".join(ch if ch.isalnum() or ch in "-_." else "-" for ch in name)
-                      source = directory / attachment["exportedFileName"]
-                      if source.exists() and source.suffix.lower() in (".png", ".jpg", ".jpeg"):
-                          destination = pathlib.Path("out") / f"ios-{safe}.png"
-                          shutil.copyfile(source, destination)
-                          print("Copied", source, "->", destination)
-          PY
+          for manifest in out/uitest-*-attachments/manifest.json; do
+            test -f "$manifest" || continue
+            directory=$(dirname "$manifest")
+            jq -r '(if type == "array" then . else .tests // [] end)[] | (.attachments // [])[]
+                | [.exportedFileName, (.suggestedHumanReadableName // .name // "attachment" | split("_0_")[0])]
+                | @tsv' "$manifest" |
+              while IFS=$'\t' read -r file name; do
+                safe=$(printf '%s' "$name" | tr -c '[:alnum:]._-' '-')
+                case "$file" in
+                  *.[Pp][Nn][Gg] | *.[Jj][Pp][Gg] | *.[Jj][Pp][Ee][Gg])
+                    if [[ -f "$directory/$file" ]]; then
+                      cp "$directory/$file" "out/ios-$safe.png"
+                      echo "Copied $directory/$file -> out/ios-$safe.png"
+                    fi ;;
+                esac
+              done
+          done
           if [ -n "${SIMULATOR_UDID:-}" ]; then
             xcrun simctl shutdown "$SIMULATOR_UDID" || true
           fi
@@ -302,18 +296,30 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - name: Provision Qt for the macOS host
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          python-version: '3.12'
-      - name: Provision Qt for macOS host and iOS device
+          version: ${{ env.QT_SDK_VERSION }}
+          host: mac
+          target: desktop
+          arch: clang_64
+          dir: ${{ github.workspace }}/out/qt
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
+      - name: Provision Qt for iOS
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_SDK_VERSION }}
+          host: mac
+          target: ios
+          arch: ios_device
+          dir: ${{ github.workspace }}/out/qt
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
+      - name: Record the toolchain
         run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
-          python -m pip install 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4'
-          python -m aqt install-qt mac desktop "$QT_SDK_VERSION" clang_64 -O out/qt
-          python -m aqt install-qt mac ios "$QT_SDK_VERSION" ios_device -O out/qt
-          test -f "out/qt/$QT_SDK_VERSION/ios_device/lib/cmake/Qt6/qt.toolchain.cmake"
-          echo "NAK_IOS_QT=$PWD/out/qt/$QT_SDK_VERSION" >> "$GITHUB_ENV"
+          test -f "out/qt/Qt/$QT_SDK_VERSION/ios_device/lib/cmake/Qt6/qt.toolchain.cmake"
+          echo "NAK_IOS_QT=$PWD/out/qt/Qt/$QT_SDK_VERSION" >> "$GITHUB_ENV"
       - name: Configure and unsigned-build Counter for iOS device
         run: |
           cmake --preset ios-device -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
@@ -327,15 +333,9 @@ jobs:
           plutil -p "$app/Info.plist" | tee out/ios-device-info.plist.txt
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "dev.nativeappkit.Counter"
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = "Counter"
-          python3 - "$app/Info.plist" <<'PY'
-          import plistlib, sys
-          with open(sys.argv[1], "rb") as handle:
-              data = plistlib.load(handle)
-          locales = data.get("CFBundleLocalizations", [])
-          print("CFBundleLocalizations:", locales)
-          assert "de" in locales and "ar" in locales, locales
-          assert data.get("CFBundleDevelopmentRegion") == "en", data.get("CFBundleDevelopmentRegion")
-          PY
+          plutil -extract CFBundleLocalizations json -o - "$app/Info.plist" |
+            jq -ce 'if index("de") and index("ar") then . else error("missing localizations: \(.)") end'
+          test "$(plutil -extract CFBundleDevelopmentRegion raw "$app/Info.plist")" = "en"
           test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = "AppIcon"
           test -s "$app/Assets.car"
           test -d "$(find out/build/ios-device -maxdepth 6 -name 'Probe.app' -type d | head -n 1)"

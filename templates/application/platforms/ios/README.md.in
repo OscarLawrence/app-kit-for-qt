@@ -13,7 +13,7 @@ entry point. You need macOS with Xcode, and Qt 6.12.1 `macos` and
 cmake --preset ios-simulator
 cmake --build --preset ios-simulator
 xcrun simctl boot "iPhone 17 Pro"   # any installed iPhone simulator
-python3 platforms/smoke.py ios \
+cmake -P platforms/smoke.cmake -- ios \
   "$(find out/build/ios-simulator -name '@NAK_SLUG@.app' -type d | head -n 1)" out/ios.png
 ```
 

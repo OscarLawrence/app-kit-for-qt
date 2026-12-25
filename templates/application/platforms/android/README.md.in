@@ -16,7 +16,7 @@ first build.
 ```sh
 cmake --preset android-debug
 cmake --build --preset android-debug --target apk
-python3 platforms/smoke.py android \
+cmake -P platforms/smoke.cmake -- android \
   out/build/android-debug/android-build/starter_app.apk out/android.png
 ```
 

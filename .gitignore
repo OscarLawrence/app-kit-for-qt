@@ -3,9 +3,6 @@
 /dist/
 /stage/
 CMakeUserPresets.json
-__pycache__/
-*.py[cod]
-.venv/
 .env
 .env.*
 !.env.example

@@ -67,10 +67,10 @@ cmake --preset package
 cmake --build --preset package
 ctest --preset package --output-on-failure --no-tests=error
 cmake --install out/build/package --prefix out/stage
-python packaging/check.py stage out/stage out/stage.png
+cmake -P packaging/check.cmake -- stage out/stage out/stage.png
 ```
 
-Use Python 3.10+ (`python3` if needed). The smoke command starts the staged app
+The smoke command starts the staged app
 with only system paths and checks UI rendering. It uses offscreen QPA on Linux
 and native Cocoa or Windows QPA on the other platforms. For development, run
 the app with `--capture out/starter.png --theme dark --size 320x420` in an
@@ -100,11 +100,11 @@ with its SHA-256 into a new directory. Run `makepkg` as a regular user with
 `base-devel`, CMake, Git, and the recipe's dependencies already installed:
 
 ```sh
-python packaging/check.py prepare-arch out/arch
+cmake -P packaging/check.cmake -- prepare-arch out/arch
 (cd out/arch && makepkg --noconfirm)
 mkdir -p out/arch-unpacked
 bsdtar -xf out/arch/image-converter-0.1.0-1-x86_64.pkg.tar.zst -C out/arch-unpacked
-python packaging/check.py stage out/arch-unpacked/usr out/arch.png
+cmake -P packaging/check.cmake -- stage out/arch-unpacked/usr out/arch.png
 ```
 
 The recipe runs CTest during `check()` and stages `/usr` using `DESTDIR`.
@@ -119,7 +119,7 @@ CPack uses `hdiutil` through DragNDrop to create a DMG:
 
 ```sh
 cpack --config out/build/package/CPackConfig.cmake -B out/packages
-python packaging/check.py dmg out/packages/*.dmg out/dmg.png
+cmake -P packaging/check.cmake -- dmg out/packages/*.dmg out/dmg.png
 ```
 
 This mounts the DMG read-only under `out/`, runs the contained app, and
@@ -135,14 +135,14 @@ output directory:
 ```powershell
 cpack --config out/build/package/CPackConfig.cmake -B out/packages
 $zip = (Get-ChildItem out/packages/*.zip).FullName
-python packaging/check.py zip $zip out/zip.png
-python packaging/check.py make-installer out/stage out/packages/image-converter-setup.exe 0.1.0
+cmake -P packaging/check.cmake -- zip $zip out/zip.png
+cmake -P packaging/check.cmake -- make-installer out/stage out/packages/image-converter-setup.exe 0.1.0
 ```
 
 The unsigned NSIS installer is per-user. It adds a Start Menu shortcut and an
 uninstall entry, and leaves app settings in place on uninstall. On a
 disposable Windows user only, verify installation, startup and removal with
-`python packaging/check.py test-installer out/packages/image-converter-setup.exe out/installer.png`.
+`cmake -P packaging/check.cmake -- test-installer out/packages/image-converter-setup.exe out/installer.png`.
 This temporarily writes to the user profile and registry.
 
 ## Mobile builds

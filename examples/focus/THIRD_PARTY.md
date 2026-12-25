@@ -21,8 +21,8 @@ separately. In staged packages the toolkit license and manifest are named
 ## Checking a package
 
 ```sh
-python packaging/licenses.py check out/stage --sbom out/sbom.spdx.json
-python packaging/licenses.py check out/stage --release
+cmake -P packaging/licenses.cmake -- check out/stage --sbom out/sbom.spdx.json
+cmake -P packaging/licenses.cmake -- check out/stage --release
 ```
 
 The first command inventories the package, fails on unknown or GPL-only
