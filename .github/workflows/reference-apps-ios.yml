@@ -14,7 +14,7 @@ env:
 jobs:
   reference-apps:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -73,6 +73,12 @@ jobs:
           run_test() {
             local app="$1" name="$2" class="$3" test="$4"
             local id="dev.nativeappkit.$name"
+            local label="$test${LABEL:-}"
+            local shared="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Shared/AppGroup"
+            # Exports outlive the app, so an earlier test's file would turn Save into Replace.
+            if [[ -z "${KEEP_EXPORTS:-}" && -d "$shared" ]]; then
+              find "$shared" -path '*File Provider Storage*' -type f -delete || true
+            fi
             local bundle
             bundle=$(find "examples/$app/out/build/ios-simulator" -maxdepth 4 -name "$name.app" -type d | head -n 1)
             test -n "$bundle"
@@ -95,26 +101,29 @@ jobs:
               -scheme ReferenceAppsUITests \
               -destination "platform=iOS Simulator,id=$udid" \
               -derivedDataPath "$PWD/out/build/ios-ui-derived" \
-              -resultBundlePath "$PWD/out/uitest-$test.xcresult" \
+              -resultBundlePath "$PWD/out/uitest-$label.xcresult" \
               -only-testing:"ReferenceAppsUITests/$class/$test" \
               CODE_SIGNING_ALLOWED=NO \
-              | tee "out/ios-uitest-$test.log" || failed=1
+              | tee "out/ios-uitest-$label.log" || failed=1
             # What reached "On My iPhone", compared with the private result.
-            local shared="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Shared/AppGroup"
             find "$shared" -path '*File Provider Storage*' -type f \( -name '*.png' -o -name '*.md' \) \
-              -exec shasum -a 256 {} + | tee "out/ios-exports-$test.txt" || true
+              -exec shasum -a 256 {} + | tee "out/ios-exports-$label.txt" || true
             if [[ "$app" == image-converter ]]; then
               local expected
               expected=$(shasum -a 256 "$data/Library/Application Support/nativeappkit.dev/image-converter/session/out/sample.png" | cut -d' ' -f1)
-              if grep -q "^$expected " "out/ios-exports-$test.txt"; then
+              if grep -q "^$expected " "out/ios-exports-$label.txt"; then
                 echo "export matches the private result"
               else
                 echo "::error::no exported file matches the converted image"
                 failed=1
               fi
             fi
+            # What the picker and file provider logged during the test.
+            xcrun simctl spawn "$udid" log show --last 3m --style compact \
+              --predicate 'process CONTAINS[c] "Markdown" OR process CONTAINS[c] "DocumentManager" OR process CONTAINS[c] "fileprovider"' \
+              > "out/ios-syslog-$label.txt" || true
             # Private state after the test, as evidence.
-            find "$data/Library" -type f | sed "s|$data/||" > "out/ios-files-$test.txt" || true
+            find "$data/Library" -type f | sed "s|$data/||" > "out/ios-files-$label.txt" || true
           }
           # Run every test even after a failure: hosted minutes are limited.
           run_test focus Focus FocusUITests testReminderArrivesInBackgroundAndStateResumes
@@ -123,6 +132,21 @@ jobs:
           run_test markdown Markdown MarkdownUITests testExportCancelAndImport
           run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
           run_test image-converter ImageConverter ImageConverterUITests testConvertExportImportAndRestore
+          # Diagnostics: the same import with one picker setting changed at a time.
+          qml=examples/markdown/app/QtPicker.qml
+          variant() {
+            LABEL="-$1"
+            perl -pi -e "$2" "$qml"
+            if git diff --quiet -- "$qml"; then echo "::error::variant did not apply"; failed=1; return; fi
+            (cd examples/markdown && cmake --build --preset ios-simulator)
+            run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
+            git checkout -- "$qml"
+          }
+          variant multiple 's/: FileDialog\.OpenFile$/: (dialog.mobile ? FileDialog.OpenFiles : FileDialog.OpenFile)/'
+          variant typed 's/mobile \? \[qsTr\("All files \(\*\)"\)\]/mobile ? [qsTr("Markdown (*.md)")]/'
+          # And the Replace case on the unchanged app, over the file just exported.
+          (cd examples/markdown && cmake --build --preset ios-simulator)
+          LABEL=-replace KEEP_EXPORTS=1 run_test markdown Markdown MarkdownUITests testImportAfterRelaunch
           exit "$failed"
       - name: Export simulator UI test attachments
         if: always()
