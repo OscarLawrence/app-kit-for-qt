@@ -5,10 +5,12 @@
   approved.
 - **M17:** [verified](DEVELOPMENT.md#milestone-17-verification) locally and in
   three hosted runs. Private vulnerability reporting is enabled.
-- **Next:** only if the owner asks, release `0.1.0` following
-  [releasing](RELEASING.md). It needs the owner's decision on
-  [ADR 0022](decisions/0022-first-public-release-scope.md), then approval to
-  tag, push the tag and publish. Build with Go 1.26.0, as `cli.yml` did.
+- **Release 0.1.0:** ADR 0022 is accepted and `2ad80b4` passed the
+  [release checks](DEVELOPMENT.md#010-release-verification). The `v0.1.0` tag
+  on that commit and the files in `out/dist` and `out/notices.tar.gz` are local.
+- **Next:** push the tag and publish the GitHub release (step 6 of
+  [releasing](RELEASING.md)). The owner approved this; the harness permission
+  check blocked the command.
 - **Watch:** other window tests also fail on any Qt warning and could hit the
   animation timer message seen in Image Converter. `document.h` collides with an
   app's `Document.h` on macOS and Windows. Pinned actions target Node.js 20. The

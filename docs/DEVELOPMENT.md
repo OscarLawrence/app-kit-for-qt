@@ -24,6 +24,27 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `go run ./cmd/pack-snapshot --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `tools/scaffold/app-kit-for-qt verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## 0.1.0 release verification
+
+2026-12-26, Omarchy x86-64, release commit `2ad80b4`.
+
+- **Fresh clone** of `f243f3e`, before the release document edits:
+  `go test ./...`, `verify-snapshot`, `dev` configure, build, CTest 4/4, lint
+  and install passed without warnings. Focus, Markdown and Image Converter
+  passed the `package` preset, CTest 2/2, lint, install and stage check; their
+  captures were inspected. `go test ./...` passed again after the edits.
+- **Hosted runs** on `2ad80b4`, approved, all passed:
+  [`build.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51924094858),
+  [`cli.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51924094238)
+  and
+  [`reference-apps.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51924096489).
+  With Go 1.26.0 the three hosts and a local build gave identical checksums.
+  One Focus state test is skipped on Windows (Unix directory permissions).
+  Warnings: MSVC C4702 in Qt headers, `qmltooling` debugging plugins in Windows
+  packages, Node.js deprecation and CRLF notices. All 22 captures were inspected.
+- **Tagged build:** `tools/build-cli.sh out/dist v0.1.0` with Go 1.26.0 gave
+  identical files from the checkout and a fresh clone of the tag.
+
 ## Milestone 17 verification
 
 2026-12-26, Omarchy x86-64, Go 1.27.5, CMake 4.5.1, Qt 6.12.1, Ninja 1.13.2 from
