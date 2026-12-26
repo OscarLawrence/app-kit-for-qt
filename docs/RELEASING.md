@@ -42,6 +42,12 @@ The checksums detect corruption; the executables are not signed or notarized.
    The same commit, version argument and Go toolchain give identical bytes.
    Compare a second build in a fresh clone before uploading.
 6. With approval, push the tag and create the GitHub release from `out/dist`.
+   Release assets have no directories, so upload the three executables,
+   `SHA256SUMS` and the notices as one archive:
+
+   ```sh
+   tar -czf out/notices.tar.gz -C out/dist notices
+   ```
 
 ## Fixing a bad release
 

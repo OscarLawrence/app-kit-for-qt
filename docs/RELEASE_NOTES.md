@@ -1,4 +1,4 @@
-# App Kit for Qt 0.1.0 (draft, unreleased)
+# App Kit for Qt 0.1.0
 
 A development kit that turns an application brief into a tested C++20 and Qt
 Quick project. This first version is for people who build apps with their own
@@ -37,9 +37,12 @@ architectures are untested. See the
 
 ## Installing, upgrading, removing
 
-Download the executable for your host and check it against `SHA256SUMS`, or run
-the CLI from a checkout. The executables are not signed, so macOS and Windows
-may warn or block them.
+Download the executable for your host, `SHA256SUMS` and `notices.tar.gz` into
+one directory, or run the CLI from a checkout. Check the download with
+`sha256sum --check --ignore-missing SHA256SUMS` after extracting the notices, or
+compare the SHA-256 by hand. On Linux and macOS, make the file executable with
+`chmod +x`. The executables are not signed, so macOS and Windows may warn or
+block them.
 
 - **Skill:** `install-skill` never overwrites. To upgrade, remove the
   `make-qt-app` directory and install again. To remove it, delete the directory.

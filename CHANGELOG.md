@@ -3,7 +3,7 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning rules are in [Releasing](docs/RELEASING.md#versioning).
 
-## 0.1.0 (unreleased)
+## 0.1.0 - 2026-12-26
 
 First public version. See the [release notes](docs/RELEASE_NOTES.md) for what is
 supported.

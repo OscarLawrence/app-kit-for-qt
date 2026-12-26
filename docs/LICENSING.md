@@ -99,12 +99,12 @@ No Qt source is modified. No upstream source or assets are imported
 
 ## Readiness by platform
 
-Status on 2026-12-25. "Addressed" means technically handled by the tooling, not
+Status on 2026-12-26. "Addressed" means technically handled by the tooling, not
 legally cleared.
 
 | Platform | Builds | Tested on target | Artifact inspected | Licensing addressed | Legal review | Public distribution |
 |---|---|---|---|---|---|---|
-| Linux x86-64, system Qt | Yes | Yes | Yes: Arch package and stage | Notices, inventory, SBOM | Advisable for proprietary sales | Not yet: no release has been approved |
+| Linux x86-64, system Qt | Yes | Yes | Yes: Arch package and stage | Notices, inventory, SBOM | Advisable for proprietary sales | Not published: releases contain no app binaries |
 | Windows x86-64 | Yes (hosted) | Hosted runner only | Yes: stage, ZIP and installed payload pass the check; 12 debugging plugins | Notices and gate; no source hosting, trimming or replacement test | Needed | Not recommended |
 | macOS arm64 | Yes (hosted) | Hosted runner only | Yes: stage and DMG bundle pass the check | As Windows; unsigned, not notarized | Needed | Not recommended |
 | Android | Yes (examples) | Emulator and one phone | Yes, earlier development APK | Not addressed: no generator support, debugging plugins present, no relink kit | Needed | Not recommended |

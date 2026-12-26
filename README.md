@@ -7,7 +7,7 @@ App Kit for Qt is an opinionated development kit for building high-quality Qt ap
 
 The intended targets are **Linux, macOS, Windows, Android and iOS**. Intended does not mean verified, and verified does not mean ready to distribute: see [platform support](docs/PLATFORM_SUPPORT.md) and [licensing](docs/LICENSING.md). The generator targets desktop by default and can add Android and iOS; a generated iOS starter has only been built and launched on the Simulator. Web applications and game development are out of scope.
 
-The source is public; no release or app build has been published yet. The [0.1.0 release notes](docs/RELEASE_NOTES.md) are a draft that lists what is supported and the known limitations.
+The current release is 0.1.0: the source and the CLI executables, with no app builds. The [release notes](docs/RELEASE_NOTES.md) list what is supported and the known limitations.
 
 ## Getting started
 
