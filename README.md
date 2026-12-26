@@ -100,8 +100,8 @@ The installer adds `make-qt-app/` with the instructions and a copy of the
 executable. It never overwrites: to upgrade, remove that directory and install
 again. See [Development](docs/DEVELOPMENT.md#generator-and-snapshot-workflow)
 for input rules, snapshot refresh and isolated verification. The
-cross-compiled macOS and Windows executables have not been run; see
-[Milestone 16 verification](docs/DEVELOPMENT.md#milestone-16-verification).
+executables for all three hosts have run on hosted runners; see
+[Milestone 17 verification](docs/DEVELOPMENT.md#milestone-17-verification).
 
 ## Project documentation
 

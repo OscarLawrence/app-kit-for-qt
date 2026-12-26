@@ -24,11 +24,11 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `go run ./cmd/pack-snapshot --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `tools/scaffold/app-kit-for-qt verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
-## Milestone 17 verification (in progress)
+## Milestone 17 verification
 
 2026-12-26, Omarchy x86-64, Go 1.27.5, CMake 4.5.1, Qt 6.12.1, Ninja 1.13.2 from
 `out/m5/ninja/usr/bin`. Nothing was pushed, run on hosted runners, signed or
-published.
+published during the local work below; the approved hosted runs followed.
 
 - **Baseline** before editing: `go test ./...`; `dev` fresh configure, clean
   build, CTest 4/4, lint and install passed.
@@ -56,7 +56,29 @@ published.
   CLI.
 
 Not verified: any macOS or Windows run of these changes, an Android or iOS
-build, a screen reader, and `tools/build-cli.sh` output on its target hosts.
+build or a screen reader.
+
+### Hosted runs 51870320617, 51870354922 and 51870357650
+
+Approved push of `50d5b7d` and manual runs; all passed. The owner also approved
+enabling GitHub private vulnerability reporting, which the API reports enabled.
+
+- [`build.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51870320617):
+  Linux x86-64, macOS arm64 and Windows x86-64 passed `go test`, a generated
+  probe's build, tests, lint and stage check, and the Arch, DMG, ZIP and
+  installer checks.
+- [`cli.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51870354922):
+  with Go 1.26.0, all three hosts built identical checksums for the three
+  executables, and each ran its own: `version`, `verify-snapshot`, skill install
+  and `new`.
+- [`reference-apps.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/51870357650):
+  the three apps passed on macOS and Windows, CTest 2/2 each. One Focus state
+  test is skipped on Windows because it needs Unix directory permissions.
+
+Warnings: MSVC C4702 inside Qt headers; 12 `qmltooling` debugging plugins in
+Windows packages; Node.js deprecation notices from the pinned actions; and Git
+CRLF notices when the Windows job commits the generated probe. All 22 captures
+were inspected.
 
 ## Milestone 16 verification
 

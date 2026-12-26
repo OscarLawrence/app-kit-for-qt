@@ -1,9 +1,9 @@
 # Status
 
-**Current checkpoint:** Milestone 17 is in progress (2026-12-26). Release
-documents, a CLI-check workflow and local verification are done; hosted runs and
-publication await approval
-([verification](DEVELOPMENT.md#milestone-17-verification-in-progress)).
+**Current checkpoint:** Milestone 17 is complete (2026-12-26): release documents,
+local verification and hosted Linux, macOS and Windows runs
+([verification](DEVELOPMENT.md#milestone-17-verification)). No release has been
+tagged or published.
 
 Milestone 16: the generator and skill installer are a Go CLI with a `doctor`
 command, generated apps use CMake scripts for package checks, and no Python
