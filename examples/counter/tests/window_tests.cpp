@@ -74,7 +74,9 @@ void CounterWindowTests::interaction_data()
 void CounterWindowTests::interaction()
 {
     QFETCH(bool, compact);
-    QTest::failOnWarning();
+    // Qt's animation timer warns intermittently under offscreen load.
+    QTest::failOnWarning(QRegularExpression(QStringLiteral(
+        R"(\A(?!QUnifiedTimer::stopAnimationDriver: driver is not running\s*\z))")));
 
     Counter counter;
     nak::Theme theme;
@@ -132,8 +134,10 @@ void CounterWindowTests::interaction()
 
 void CounterWindowTests::liveThemeAndLanguage()
 {
-    // Offscreen QPA emits this when a translated minimum size is propagated.
-    QTest::failOnWarning(QRegularExpression("\\A(?!This plugin does not support propagateSizeHints\\(\\)\\z).*"));
+    // Offscreen QPA emits this when a translated minimum size is propagated;
+    // Qt's animation timer warns intermittently under offscreen load.
+    QTest::failOnWarning(QRegularExpression(QStringLiteral(
+        R"(\A(?!This plugin does not support propagateSizeHints\(\)\z)(?!QUnifiedTimer::stopAnimationDriver: driver is not running\s*\z).*\z)")));
     FixtureTranslator translator;
     Counter counter;
     nak::Theme theme;

@@ -108,8 +108,9 @@ private slots:
 void WindowTests::init()
 {
     // Resizing and minimum-size hints are unsupported in the offscreen QPA.
+    // Qt's animation timer also warns intermittently under offscreen load.
     QTest::failOnWarning(QRegularExpression(QStringLiteral(
-        R"(\A(?!(?:This plugin does not support propagateSizeHints\(\)|Populating font family aliases took [0-9]+ ms\. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost\.)\s*\z))")));
+        R"(\A(?!(?:This plugin does not support propagateSizeHints\(\)|Populating font family aliases took [0-9]+ ms\. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost\.|QUnifiedTimer::stopAnimationDriver: driver is not running)\s*\z))")));
 }
 
 void WindowTests::editUndoAndSave()

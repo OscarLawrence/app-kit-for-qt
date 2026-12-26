@@ -1,5 +1,5 @@
 #include "application.h"
-#include "document.h"
+#include "document_io.h"
 #include "preferences.h"
 #include "theme.h"
 #include "ui_language.h"

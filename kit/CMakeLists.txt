@@ -16,7 +16,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     enable_language(OBJCXX)
 endif()
 
-add_library(nak_core STATIC core/application.cpp core/document.cpp core/preferences.cpp)
+add_library(nak_core STATIC core/application.cpp core/document_io.cpp core/preferences.cpp)
 target_include_directories(nak_core PUBLIC core)
 target_link_libraries(nak_core PUBLIC Qt6::Gui)
 nak_cxx(nak_core)

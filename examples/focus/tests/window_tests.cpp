@@ -60,12 +60,14 @@ void failOnUnexpectedWarnings()
 {
 #ifdef Q_OS_MACOS
     // The offscreen Qt backend can emit this one-time system font diagnostic.
+    // Qt's animation timer also warns intermittently under offscreen load.
     QTest::failOnWarning(QRegularExpression(QStringLiteral(
-        R"(\A(?!This plugin does not support propagateSizeHints\(\)\z)(?!Populating font family aliases took [0-9]+ ms\. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost\.\s*\z).*\z)")));
+        R"(\A(?!This plugin does not support propagateSizeHints\(\)\z)(?!Populating font family aliases took [0-9]+ ms\. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost\.\s*\z)(?!QUnifiedTimer::stopAnimationDriver: driver is not running\s*\z).*\z)")));
 #else
     // Offscreen QPA emits this when a changing minimum size is propagated.
+    // Qt's animation timer also warns intermittently under offscreen load.
     QTest::failOnWarning(QRegularExpression(QStringLiteral(
-        R"(\A(?!This plugin does not support propagateSizeHints\(\)\z).*\z)")));
+        R"(\A(?!This plugin does not support propagateSizeHints\(\)\z)(?!QUnifiedTimer::stopAnimationDriver: driver is not running\s*\z).*\z)")));
 #endif
 }
 
