@@ -288,7 +288,11 @@ CLI executables still need a run before a release.
   and the installed skill, including supported offline builds when SDKs are
   already available. Preserve existing entry points.
 
-## 17. Public release readiness — planned
+## 17. Public release readiness — in progress
+
+Local work is [verified](DEVELOPMENT.md#milestone-17-verification-in-progress).
+Open: hosted runs, private vulnerability reporting, the owner's decision on
+[ADR 0022](decisions/0022-first-public-release-scope.md), and publication.
 
 The first stable public version may support fewer distribution targets than the
 kit can build.

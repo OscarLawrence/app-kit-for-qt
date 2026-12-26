@@ -24,6 +24,40 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `go run ./cmd/pack-snapshot --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `tools/scaffold/app-kit-for-qt verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Milestone 17 verification (in progress)
+
+2026-12-26, Omarchy x86-64, Go 1.27.5, CMake 4.5.1, Qt 6.12.1, Ninja 1.13.2 from
+`out/m5/ninja/usr/bin`. Nothing was pushed, run on hosted runners, signed or
+published.
+
+- **Baseline** before editing: `go test ./...`; `dev` fresh configure, clean
+  build, CTest 4/4, lint and install passed.
+- **Final source:** `go test ./...`; `dev` and `dev-make` fresh configure, clean
+  build, CTest 4/4, lint and install passed without warnings.
+- **Clean environment:** the built Linux CLI in `bwrap` with home and checkout
+  hidden and no network: skill install, `doctor`, `new` (MIT, named holder),
+  `dev` and `package` builds, CTest 2/2, lint, stage check, `--release` license
+  check, then skill removal and reinstall. The README getting-started commands
+  passed from a fresh clone.
+- **Reproducibility:** `tools/build-cli.sh` gave identical checksums from two
+  clones, including one configured to convert to CRLF. Same host and Go
+  toolchain only; `cli.yml` compares hosts and has not run.
+- **Reference apps:** vendored kit matches the snapshot; `package` preset,
+  lint and stage check passed for all three. Focus and Markdown CTest 2/2.
+  Image Converter failed 4 of 100 window-test runs on a Qt animation timer
+  warning; after allowing that exact message, 0 of 200.
+- **Screenshots** inspected: probe, Focus, Markdown and Image Converter in
+  light, dark and compact layouts. The compact format box clipped its text and
+  was widened; rebuilt, tested and inspected.
+- **Workflows:** `actionlint` 1.7.11 passed.
+- **Disclosure review:** pattern search of all history found no private keys,
+  access tokens or credential files. History does contain the owner's commit
+  email and old local home paths. No networking code in the kit, templates or
+  CLI.
+
+Not verified: any macOS or Windows run of these changes, an Android or iOS
+build, a screen reader, and `tools/build-cli.sh` output on its target hosts.
+
 ## Milestone 16 verification
 
 2026-12-25, Omarchy x86-64, Go 1.27.5, CMake 4.5.1, Qt 6.12.1, Ninja from
