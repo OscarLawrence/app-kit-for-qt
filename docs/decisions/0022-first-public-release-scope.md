@@ -1,6 +1,6 @@
 # ADR 0022: Scope and version of the first public release
 
-**Status:** Proposed in Milestone 17; the owner decides at release time.
+**Status:** Accepted by the owner on 2026-12-26.
 
 **Decision:** Release version `0.1.0`: the tagged source and the CLI executables,
 with no application binaries. Desktop generation is supported; Android and iOS
