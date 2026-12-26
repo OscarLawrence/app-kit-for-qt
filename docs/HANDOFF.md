@@ -1,16 +1,13 @@
-# Handoff: Milestone 17 is complete
+# Handoff: 0.1.0 is released
 
 - **Repository:** `main` of `OscarLawrence/app-kit-for-qt`, public.
-  `origin/main` is at `50d5b7d`; the closeout commit is local until a push is
+  `origin/main` is at `2ad80b4`; the release records are local until a push is
   approved.
-- **M17:** [verified](DEVELOPMENT.md#milestone-17-verification) locally and in
-  three hosted runs. Private vulnerability reporting is enabled.
-- **Release 0.1.0:** ADR 0022 is accepted and `2ad80b4` passed the
-  [release checks](DEVELOPMENT.md#010-release-verification). The `v0.1.0` tag
-  on that commit and the files in `out/dist` and `out/notices.tar.gz` are local.
-- **Next:** push the tag and publish the GitHub release (step 6 of
-  [releasing](RELEASING.md)). The owner approved this; the harness permission
-  check blocked the command.
+- **Release:** [`v0.1.0`](https://github.com/OscarLawrence/app-kit-for-qt/releases/tag/v0.1.0)
+  on `2ad80b4`, published 2026-12-26 and
+  [verified](DEVELOPMENT.md#010-release-verification).
+- **Next:** no work is scheduled. Fixes go into a new patch version
+  ([releasing](RELEASING.md#fixing-a-bad-release)).
 - **Watch:** other window tests also fail on any Qt warning and could hit the
   animation timer message seen in Image Converter. `document.h` collides with an
   app's `Document.h` on macOS and Windows. Pinned actions target Node.js 20. The
@@ -23,8 +20,8 @@
 ## Fresh session
 
 ```text
-Release App Kit for Qt 0.1.0 from main in this repository. Read AGENTS.md,
-docs/HANDOFF.md and docs/RELEASING.md, check Git status and history, and run the
-baseline. Use relative paths in tracked files. Ask before tagging, pushes,
-hosted runs, configuration changes, signing or publishing.
+Continue App Kit for Qt on main after the 0.1.0 release. Read AGENTS.md and
+docs/HANDOFF.md, check Git status and history, and run the baseline. Ask me what
+to work on. Ask before tagging, pushes, hosted runs, configuration changes,
+signing or publishing.
 ```

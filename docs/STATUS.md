@@ -1,9 +1,9 @@
 # Status
 
-**Current checkpoint:** Milestone 17 is complete (2026-12-26): release documents,
-local verification and hosted Linux, macOS and Windows runs
-([verification](DEVELOPMENT.md#milestone-17-verification)). No release has been
-tagged or published.
+**Current checkpoint:** Version `0.1.0` was released on 2026-12-26
+([release](https://github.com/OscarLawrence/app-kit-for-qt/releases/tag/v0.1.0),
+[verification](DEVELOPMENT.md#010-release-verification)). Milestone 17 is
+complete.
 
 Milestone 16: the generator and skill installer are a Go CLI with a `doctor`
 command, generated apps use CMake scripts for package checks, and no Python

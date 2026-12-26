@@ -291,8 +291,8 @@ CLI executables still need a run before a release.
 ## 17. Public release readiness — complete
 
 [Verified](DEVELOPMENT.md#milestone-17-verification) locally and on hosted
-Linux, macOS and Windows. Nothing has been tagged or released: that and
-[ADR 0022](decisions/0022-first-public-release-scope.md) are the owner's call.
+Linux, macOS and Windows. Version `0.1.0` was released on 2026-12-26 with the
+scope in [ADR 0022](decisions/0022-first-public-release-scope.md).
 iOS device checks stay open because no device support is claimed.
 
 The first stable public version may support fewer distribution targets than the

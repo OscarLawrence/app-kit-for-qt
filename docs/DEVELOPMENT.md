@@ -44,6 +44,11 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
   packages, Node.js deprecation and CRLF notices. All 22 captures were inspected.
 - **Tagged build:** `tools/build-cli.sh out/dist v0.1.0` with Go 1.26.0 gave
   identical files from the checkout and a fresh clone of the tag.
+- **Published:** the
+  [GitHub release](https://github.com/OscarLawrence/app-kit-for-qt/releases/tag/v0.1.0)
+  has the three executables, `SHA256SUMS` and `notices.tar.gz`. The downloaded
+  files match the checksums; the Linux executable reported `v0.1.0` and passed
+  `verify-snapshot`. The downloaded macOS and Windows files were not run.
 
 ## Milestone 17 verification
 
