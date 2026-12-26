@@ -52,9 +52,38 @@ runners. Commits `b2dae69` (source) and the snapshot update that follows it.
 - **Not verified:** the header collision fix on a case-insensitive file system
   (macOS, Windows), the action updates (hosted runners), QML lint and screenshots
   (no QML or UI change), and any Windows/macOS/Android/iOS build.
-- **Open items for the owner:** push, hosted runs, release version (`0.2.0`
-  because the header rename changes a toolkit API), tag and publish, and the
-  repository description.
+- **Owner decisions:** the owner approved the push, hosted runs, version `0.2.0`
+  (because the header rename changes a toolkit API), tag and publish, and the
+  repository description. See [0.2.0 release verification](#020-release-verification).
+
+## 0.2.0 release verification
+
+2026-12-26, Omarchy x86-64, release commit `794c9db`.
+
+- **Release checks** on `794c9db`: `go test ./...`, `verify-snapshot` (33 files
+  at `0.1.0-git.b2dae69`), `dev` configure, build, CTest 4/4, `all_qmllint`
+  and install passed without warnings. Focus, Markdown and Image Converter
+  passed the `package` preset, CTest 2/2, `all_qmllint`, install and stage
+  check.
+- **Hosted runs** on `794c9db`, approved, all passed:
+  [`build.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/52004498065),
+  [`cli.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/52004529997)
+  and
+  [`reference-apps.yml`](https://github.com/OscarLawrence/app-kit-for-qt/actions/runs/52004533083).
+  The first `cli.yml` and `reference-apps.yml` attempts lost their macOS arm64
+  jobs to hosted runner capacity limits and were cancelled in the queue without
+  a runner; the repeated jobs passed. With Go 1.26.0 the three `cli.yml` hosts
+  gave identical checksums. Warnings: MSVC C4702 in Qt headers and
+  `qmltooling` debugging plugins in the Windows package. No Node.js 20
+  deprecation warning appeared.
+- **Tagged build:** `tools/build-cli.sh out/dist v0.2.0` with Go 1.26.0 gave
+  identical files from the checkout and a fresh clone of the tag.
+- **Published:** the
+  [GitHub release](https://github.com/OscarLawrence/app-kit-for-qt/releases/tag/v0.2.0)
+  has the three executables, `SHA256SUMS` and `notices.tar.gz`. The downloaded
+  files match the checksums; the Linux executable reported `v0.2.0` and passed
+  `verify-snapshot`. The downloaded macOS and Windows files were not run. The
+  repository description is set.
 
 ## 0.1.0 release verification
 

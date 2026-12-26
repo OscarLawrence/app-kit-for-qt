@@ -20,6 +20,10 @@ a package is cleared for distribution; see [licensing](LICENSING.md).
 
 Known limitations are in the [release notes](RELEASE_NOTES.md#known-limitations).
 
+Version 0.2.0 passed the desktop probe on all three hosted hosts and the
+reference apps on hosted macOS and Windows. The checks are in
+[0.2.0 release verification](DEVELOPMENT.md#020-release-verification).
+
 ## Verification evidence
 
 | Target | CI image and distribution | Verification |
