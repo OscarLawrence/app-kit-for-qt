@@ -5,20 +5,22 @@ files and the [native CI workflow](../.github/workflows/build.yml). In this
 repository CI generates a probe from the pinned toolkit snapshot. In a
 generated repository the same workflow builds that app directly.
 
-For the [0.1.0-dev.1 source candidate](RELEASE_NOTES.md), current verification
-is Linux x86-64 with Qt 6.12.1 locally, plus the fresh generated-probe hosted
-run [51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
-at `21c9a6f` on Linux x86-64, macOS arm64 and Windows x86-64. The reference
-apps remain unverified on macOS and Windows; the historical fourth run
-remains additional probe evidence.
+## Support in 0.1.0
 
-For Milestone 11, the approved hosted iOS workflow run
-[51657020942](https://github.com/OscarLawrence/app-kit/actions/runs/51657020942)
-at `01baa6b` verified the iOS Simulator interactions, icon catalog and
-unsigned device build described below; earlier run
-[51642485106](https://github.com/OscarLawrence/app-kit/actions/runs/51642485106)
-at `b1a4a0b` verified the baseline simulator and device build. See
-[hosted iOS verification](DEVELOPMENT.md#hosted-ios-verification-run-51657020942).
+"Supported" covers generating, building and testing a project. It does not mean
+a package is cleared for distribution; see [licensing](LICENSING.md).
+
+| Host or target | Level | Basis |
+|---|---|---|
+| Linux x86-64, system Qt 6.12.1 | Supported | Local and hosted |
+| macOS arm64, Windows x86-64, Qt 6.12.1 | Supported | Hosted runners only |
+| Android | Experimental | Emulator and one ARM64 phone |
+| iOS | Experimental, Simulator only | Hosted Simulator and unsigned device build |
+| Anything else | Unsupported | Not tried |
+
+Known limitations are in the [release notes](RELEASE_NOTES.md#known-limitations).
+
+## Verification evidence
 
 | Target | CI image and distribution | Verification |
 |---|---|---|
@@ -54,77 +56,13 @@ and pins actions by commit. The Arch image is rolling; its package build
 records installed versions in `.BUILDINFO`. See the [first hosted run](DEVELOPMENT.md#first-private-hosted-run)
 for the exact compiler, SDK and artifact results.
 
-## Hosted verification: approval and repository needed
+## Hosted verification
 
-Milestone 5.1 initially found no Git remote or matching repository. The
-user subsequently authorized creating and pushing to `OscarLawrence/app-kit`.
-The repository is private; `gh repo view` reports `ADMIN`, and
-`gh api repos/OscarLawrence/app-kit/actions/permissions` reports
-`enabled: true` and `allowed_actions: all`. GitHub lists `ubuntu-24.04`,
-`macos-15` (arm64) and `windows-2022` as
-[standard runners for private repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for--private-repositories).
-The owner confirmed expected included compute and approved private matrix
-runs. `origin` tracks `OscarLawrence/app-kit`. The
-[fourth run](https://github.com/OscarLawrence/app-kit/actions/runs/51607477567)
-at `0e8fa42` passed every job: Linux build/tests/lint/stage/Arch checks and
-startup, macOS build/tests/lint/bundle startup and mounted-DMG launch/detach
-with the SDK path hidden, and Windows build/tests/lint/stage/ZIP startup plus
-per-user install/launch/uninstall with app-local DLLs and a cleared launch
-environment. See the
-[fourth run evidence](DEVELOPMENT.md#fourth-hosted-run-and-windows-verification).
-After approval, the [fifth run](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068)
-at `21c9a6f` passed the same matrix for the current candidate probe (only
-`docs/HANDOFF.md` differs from source checkpoint `5314d0b`); see the
-[fifth run evidence](DEVELOPMENT.md#final-hosted-native-retest-run-51631512068).
-Additional runs need approval. An empty private `Vindao/app-kit` was created
-under the initial authorization before the destination changed; it received
-no push and is outside this verification run.
-
-1. Approve an existing private repository and provide its `OWNER/REPO`, or
-   authorize creating a private repository such as `OscarLawrence/native-app-kit`
-   and pushing the reviewed branch/history. The account must have write access
-   for that branch and permission to add the workflow. A repository admin
-   must allow Actions and the workflow's pinned actions, including
-   `ilammy/msvc-dev-cmd`, and confirm access to standard runners and sufficient
-   included minutes or approved spending.
-2. After approval, create an empty repo only if needed (`gh repo create
-   OWNER/REPO --private`), then check `gh repo view OWNER/REPO --json
-   visibility,viewerPermission` and confirm `PRIVATE` and write/admin access.
-   An admin can inspect repository settings or query `gh api
-   repos/OWNER/REPO/actions/permissions` and the applicable allowed-actions
-   policy. Organization rules and billing may also need admin confirmation.
-3. Configure the approved URL (`git remote add origin
-   https://github.com/OWNER/REPO.git`). Push the approved revision
-   (`git push -u origin main` for a new empty repo). For an existing repo
-   use the approved branch and do not overwrite its history. If Git has
-   no working HTTPS credential helper, use `git -c credential.helper=
-   -c 'credential.helper=!gh auth git-credential' push -u origin main` for
-   the approved new repo. The workflow triggers on push or pull request;
-   it does not have a manual dispatch trigger.
-4. Find the run for the pushed SHA with `gh run list -R OWNER/REPO --workflow
-   build.yml --commit SHA`, monitor it with `gh run watch RUN_ID -R OWNER/REPO
-   --exit-status`, and save `gh run view RUN_ID -R OWNER/REPO --log` and
-   `gh run download RUN_ID -R OWNER/REPO --dir out/hosted/RUN_ID` outputs
-   under ignored `out/hosted/`. If a runner or action is blocked, record the
-   exact error and required permission/image/billing action.
-5. Record the run URL and SHA, actual runner images/architectures, compiler
-   and Qt versions, registered CTest results (including skips), QML lint,
-   warnings, package checks and inspected captures. Require these checks:
-
-   | Job | Evidence beyond compilation, tests and lint |
-   |---|---|
-   | Linux x86-64 | Validate desktop metadata, render from the CMake stage, pass Arch checksum and `makepkg check()`, then extract the archive and render with distro Qt. Retain the separate local native Wayland evidence. |
-   | macOS arm64 | Verify the stage bundle's plist and dependency paths, render via Cocoa without SDK paths, mount the DMG read-only, repeat the bundle/launch checks from the mount and detach successfully. |
-   | Windows x86-64 | Check deployed app-local DLLs and render from stage, extracted ZIP and installed payload without SDK paths. Confirm the per-user shortcut and uninstall registration after install and removal of files, shortcut and registration after uninstall. |
-
-    The smoke checks clear SDK environment variables. The updated macOS job
-    also moves the provisioned SDK after CPack deployment and repeats the
-    stage capture and mounted-DMG check with the original SDK path absent.
-
-These are development artifact checks using capture mode and a clean process
-environment. Capture mode uses software rendering; this matrix does not replace
-interactive smoke tests or clean-machine release verification. Fix issues
-found in native runs and record the rerun before updating support claims.
+Hosted runs need approval. `build.yml` starts on every push and pull request
+unless the head commit says `[skip ci]`; the other workflows are started by
+hand. Record the run URL, commit, runner, tool versions, test results including
+skips, warnings and inspected captures. Capture mode uses software rendering, so
+these runs do not replace interactive or clean-machine checks.
 
 ## Packaging paths
 

@@ -63,6 +63,9 @@ func run(args []string) error {
 		return usageError{errors.New("a command is required\n" + usage)}
 	}
 	command, args := args[0], args[1:]
+	if command == "--version" {
+		command = "version"
+	}
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
 	switch command {
 	case "help", "-h", "--help":

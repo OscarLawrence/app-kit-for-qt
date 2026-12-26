@@ -302,7 +302,7 @@ ThemedWindow {
                 ComboBox {
                     id: formatCombo
                     objectName: "formatCombo"
-                    width: window.mobile ? 100 : window.compact ? 76 : Math.max(96, implicitWidth)
+                    width: window.mobile ? 100 : window.compact ? 112 : Math.max(96, implicitWidth)
                     height: window.mobile ? window.theme.metrics.touchTarget : implicitHeight
                     model: window.backend.formats
                     currentIndex: window.backend.formats.indexOf(window.backend.format)

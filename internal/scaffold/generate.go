@@ -226,10 +226,19 @@ func InstallSkill(files fs.FS, skillsDir, executable string) (string, error) {
 	if extension := filepath.Ext(executable); slices.Contains([]string{".exe", ".EXE"}, extension) {
 		name += ".exe"
 	}
+	// An upgrade is an explicit removal, so that local edits are never lost.
+	if existing := filepath.Join(skillsDir, SkillName); exists(existing) {
+		return "", fmt.Errorf("destination already exists: %s\nto upgrade, remove that directory and install again", existing)
+	}
 	return publish(skillsDir, SkillName, func(tree string) error {
 		if err := write(filepath.Join(tree, "SKILL.md"), instructions, 0o666); err != nil {
 			return err
 		}
 		return write(filepath.Join(tree, "bin", name), program, 0o777)
 	})
+}
+
+func exists(path string) bool {
+	_, err := os.Lstat(path)
+	return err == nil
 }

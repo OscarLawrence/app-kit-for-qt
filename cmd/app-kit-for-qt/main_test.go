@@ -83,7 +83,7 @@ func TestInstalledSkill(t *testing.T) {
 			t.Errorf("%q succeeded: %s", args, output)
 		}
 	}
-	for _, args := range [][]string{{"help"}, {"new", "--help"}, {"verify-snapshot"}, {"version"}} {
+	for _, args := range [][]string{{"help"}, {"new", "--help"}, {"verify-snapshot"}, {"version"}, {"--version"}} {
 		if output, err := run(binary, work, args...); err != nil {
 			t.Errorf("%q failed: %s", args, output)
 		}

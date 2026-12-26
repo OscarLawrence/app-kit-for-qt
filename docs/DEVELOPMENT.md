@@ -1,5 +1,8 @@
 # Development and verification
 
+Links to runs under `OscarLawrence/app-kit` point to an earlier private
+repository and are not publicly readable.
+
 ## App Kit desktop workflow
 
 ```sh

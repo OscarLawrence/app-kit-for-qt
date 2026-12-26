@@ -1,59 +1,54 @@
-# App Kit 0.1.0-dev.1
+# App Kit for Qt 0.1.0 (draft, unreleased)
 
-Local desktop development source candidate. The archive contains the Python
-generator, installable `make-native-app` skill, templates, toolkit, four
-examples, tests, and source/packaging documentation. Build with your own
-Qt SDK and native tools; the archive carries no Qt SDK, runtime or installers.
+A development kit that turns an application brief into a tested C++20 and Qt
+Quick project. This first version is for people who build apps with their own
+Qt installation. It is an independent project, not affiliated with The Qt
+Company.
 
-- Generate independent C++20/Qt Quick projects with a verified vendored kit
-  and native packaging recipes. The skill can generate an app after the
-  source archive has been removed.
-- Try Counter, Focus, Markdown and Image Converter. Image Converter now lets
-  keyboard users Tab to the input list and browse rows with Up/Down; numeric
-  values remain readable in compact layouts and while a conversion is running.
-- App and QML IDs, settings locations/formats, document rules, reference app
-  package versions and the pinned kit source (`0.1.0-git.7530b84`) are retained.
+## Supported
 
-## Compatibility
+- Generating desktop projects with the CLI or the `make-qt-app` skill.
+- Building, testing and staging them with **Qt 6.12.1**, CMake 3.25+ and a C++20
+  compiler on Linux x86-64 (verified locally and in hosted CI), and on macOS
+  arm64 and Windows x86-64 (verified only on hosted runners).
 
-Use Qt **6.12.1** for this candidate, a C++20 compiler and CMake 3.25+.
-Python 3.10+ is the generator's documented requirement; 3.14.10 and 3.15.3
-were exercised. The existing Qt 6.8 CMake constraint is not a tested support
-floor: 6.8.3 failed the macOS and Windows generated probe builds. Minimum
-compiler and CMake versions have not been retested.
+Android and iOS generation is **experimental**. Other Qt versions and
+architectures are untested. See the
+[support matrix](PLATFORM_SUPPORT.md#support-in-010).
 
-| Target | Evidence for this candidate |
-|---|---|
-| Linux x86-64 / Arch-family, system Qt 6.12.1 | Counter stage; fresh generated probe and all three standalone references through build, tests, QML lint, stage and Arch package extraction/startup. Probe also launched by desktop ID on isolated Wayland. Fresh candidate probe also passed hosted run `51631512068`. |
-| macOS arm64 | Fresh generated-probe hosted run [51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068) at `21c9a6f` (only `docs/HANDOFF.md` differs from source checkpoint `5314d0b`) passed build, CTest 2/2, QML lint, bundle plist/dependency checks, Cocoa capture with the SDK path hidden, unsigned DMG creation, read-only mount, launch from the mount and detach. |
-| Windows x86-64 | Fresh generated-probe hosted run [51631512068](https://github.com/OscarLawrence/app-kit/actions/runs/51631512068) at `21c9a6f` passed build, CTest 2/2, QML lint, stage capture with app-local DLL checks, ZIP extraction/capture, NSIS installer build, per-user install with shortcut/registration checks, installed-payload capture and silent uninstall. |
+## Known limitations
 
-The source archive command below records `5314d0b` for this candidate; the
-hosted run at `21c9a6f` differs only in `docs/HANDOFF.md`. The immutability
-rule in [ADR 0010](decisions/0010-desktop-development-candidate.md) keeps the
-existing archive unchanged. No candidate claim is made for other
-architectures, mobile, XCB, clean-machine upgrade, or screen-reader
-interoperability. Focus, Markdown and Image Converter were not run on macOS
-or Windows. The references' platform-specific limits are in
-[Platform support](PLATFORM_SUPPORT.md) and
-[verification](DEVELOPMENT.md#milestone-9-verification).
+- **iOS Simulator:** Markdown import intermittently fails; the File Provider
+  reports a missing file and the cause is unknown.
+- **iOS devices:** nothing has been installed or launched on a device. There is
+  no signed archive, IPA or TestFlight build.
+- **Distributing your app:** no platform is cleared for public binary
+  distribution by this project. Packages are unsigned. Read
+  [licensing](LICENSING.md) first.
+- **Accessibility:** controls have names, keyboard access and visible focus in
+  tested layouts. No screen reader has been tried, and no conformance is
+  claimed.
+- **Desktop interaction:** macOS and Windows checks cover startup and automated
+  tests, not interactive use or clean consumer machines. Native file dialogs,
+  drag and drop and portals are only partly verified.
+- **Translations:** only Counter has catalogs, and they are not verified.
+- The toolkit's `document.h` collides with an app file named `Document.h` on
+  macOS and Windows.
 
-## Produce the local source archive
+## Installing, upgrading, removing
 
-Use the full reviewed source commit identified in the [handoff](HANDOFF.md)
-for this candidate. This records the release separately from the unchanged
-vendor snapshot and app package versions.
+Download the executable for your host and check it against `SHA256SUMS`, or run
+the CLI from a checkout. The executables are not signed, so macOS and Windows
+may warn or block them.
 
-```sh
-version=0.1.0-dev.1
-mkdir -p out/release
-git archive --format=tar --prefix="app-kit-$version/" "$source_commit" |
-  gzip -n >"out/release/app-kit-$version.tar.gz"
-git get-tar-commit-id < <(gzip -dc "out/release/app-kit-$version.tar.gz")
-(cd out/release && sha256sum "app-kit-$version.tar.gz" >"app-kit-$version.tar.gz.sha256")
-```
+- **Skill:** `install-skill` never overwrites. To upgrade, remove the
+  `make-qt-app` directory and install again. To remove it, delete the directory.
+- **Generated apps:** they do not depend on the CLI and are not changed by an
+  upgrade. Updating their vendored toolkit is a reviewed manual step described
+  in each app's README.
+- The CLI writes only the directories you name and keeps no settings.
 
-In the extracted archive, use the [standalone-app quickstart](../README.md#start-a-standalone-app).
-See the [redistribution review](UPSTREAM_SOURCES.md#development-artifact-audit)
-before distributing any app binaries. No development packages are cleared for
-public redistribution by this audit.
+## Privacy
+
+The CLI, toolkit and generated starter contain no networking or telemetry. Build
+tools that you run, such as Gradle for Android, may download dependencies.

@@ -1,0 +1,6 @@
+# The CLI embeds these sources, so every host must check them out the same way.
+* text=auto eol=lf
+*.zip binary
+*.png binary
+*.ico binary
+*.icns binary

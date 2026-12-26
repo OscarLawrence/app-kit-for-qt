@@ -1,0 +1,52 @@
+name: Release CLI
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            binary: app-kit-for-qt-linux-amd64
+          - runner: macos-15
+            binary: app-kit-for-qt-darwin-arm64
+          - runner: windows-2022
+            binary: app-kit-for-qt-windows-amd64.exe
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      # Every runner builds all three targets. Equal checksums in the three logs
+      # show that the executables do not depend on the build host.
+      - name: Build the release executables
+        run: |
+          go version
+          sh tools/build-cli.sh out/dist ci
+          cat out/dist/SHA256SUMS
+      - name: Run this host's executable
+        env:
+          BINARY: ${{ matrix.binary }}
+        run: |
+          cli="$PWD/out/dist/$BINARY"
+          "$cli" version
+          "$cli" verify-snapshot
+          mkdir -p out/skills out/projects
+          "$cli" install-skill --skills-dir out/skills
+          installed="$PWD/out/skills/make-qt-app/bin/app-kit-for-qt"
+          if [[ "$RUNNER_OS" == 'Windows' ]]; then installed+=.exe; fi
+          "$installed" new cli-probe --display-name "CLI Probe" --parent out/projects
+          test -f out/projects/cli-probe/CMakeLists.txt
