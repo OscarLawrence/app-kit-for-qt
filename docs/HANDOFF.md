@@ -1,8 +1,7 @@
 # Handoff: 0.1.0 is released
 
 - **Repository:** `main` of `OscarLawrence/app-kit-for-qt`, public.
-  `origin/main` is at `2ad80b4`; the release records are local until a push is
-  approved.
+  The release records are pushed.
 - **Release:** [`v0.1.0`](https://github.com/OscarLawrence/app-kit-for-qt/releases/tag/v0.1.0)
   on `2ad80b4`, published 2026-12-26 and
   [verified](DEVELOPMENT.md#010-release-verification).
