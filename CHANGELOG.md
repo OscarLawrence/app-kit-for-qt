@@ -3,6 +3,22 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning rules are in [Releasing](docs/RELEASING.md#versioning).
 
+## Unreleased
+
+### Changed
+
+- The toolkit header `document.h` is now `document_io.h`. It no longer collides
+  with an app file named `Document.h` on macOS and Windows. Existing apps that
+  include it must change the include name.
+- The pinned `actions/checkout` (v5.1.0) and `actions/upload-artifact` (v6.0.0)
+  actions now run on Node.js 24. `ilammy/msvc-dev-cmd` stays on v1.13.0 because
+  it has no newer release.
+
+### Fixed
+
+- All window tests and the generated template now allow the intermittent Qt
+  offscreen animation timer warning, as Image Converter already did.
+
 ## 0.1.0 - 2026-12-26
 
 First public version. See the [release notes](docs/RELEASE_NOTES.md) for what is

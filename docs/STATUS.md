@@ -5,6 +5,14 @@
 [verification](DEVELOPMENT.md#010-release-verification)). Milestone 17 is
 complete.
 
+After 0.1.0, local unpushed work moves the kit document header to
+`document_io.h`, allows the Qt animation timer warning in all window tests and
+the template, refreshes the snapshot to `0.1.0-git.b2dae69` with the three
+reference apps' vendored copies, and updates two pinned actions to Node.js 24.
+See [changes after 0.1.0](DEVELOPMENT.md#changes-after-010-verification) and
+[handoff](HANDOFF.md). Pushing, hosted runs and the release version need the
+owner's approval.
+
 Milestone 16: the generator and skill installer are a Go CLI with a `doctor`
 command, generated apps use CMake scripts for package checks, and no Python
 remains ([ADR 0021](decisions/0021-no-python.md)). Verified on Linux, the

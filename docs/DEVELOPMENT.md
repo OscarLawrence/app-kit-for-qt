@@ -24,6 +24,38 @@ Register tests with CTest and keep `BUILD_TESTING=OFF` viable without Qt Test as
 - Generation and skill installation stage in a private sibling directory, then publish with an exclusive directory rename (Linux `renameat2`/`RENAME_NOREPLACE`, macOS `renamex_np`/`RENAME_EXCL`, Windows rename). They fail safely if that operation is unavailable on the filesystem/platform. Use `install-skill --skills-dir PATH` against an existing skills directory. The resulting skill can run without this checkout.
 - Refresh the archive from a clean Git checkout with `go run ./cmd/pack-snapshot --ref <full-commit-or-release-tag> --version <version>`. Optionally pass `--source <clean-checkout>` to read a separate checkout while writing the payload here. Pin the version and confirm the resolved commit, review changes to `kit/` and `LICENSE` at the source revision, and run `tools/scaffold/app-kit-for-qt verify-snapshot` before committing `tools/scaffold/snapshot/{kit.zip,manifest.json}`. Commit the archive and its manifest together. An interrupted refresh with mismatched files fails verification; rerun the packer. Test the payload from a new generated project before replacing an app's entire vendored directory in a reviewed change.
 
+## Changes after 0.1.0 verification
+
+2026-12-26, Omarchy x86-64, Go 1.27.5, Qt 6.12.1, Ninja from
+`out/m5/ninja/usr/bin`. Local only; nothing was pushed or run on hosted
+runners. Commits `b2dae69` (source) and the snapshot update that follows it.
+
+- **Baseline:** `go test ./...` passed, and the desktop `dev` configure, build
+  and CTest 4/4 passed.
+- **Source change:** renamed `kit/core/document.h`/`.cpp` to `document_io.h`/
+  `.cpp` and updated kit, tests, mobile probe and Markdown/Image Converter
+  includes and `kit/CMakeLists.txt`. Added the Qt animation timer warning
+  `QUnifiedTimer::stopAnimationDriver: driver is not running` to the
+  `failOnWarning` allowlists in Counter, Focus, Markdown and the template.
+  Updated `actions/checkout` to v5.1.0 and `actions/upload-artifact` to v6.0.0
+  (both `node24` per their `action.yml`); `actions/setup-go` v7.1.0 already uses
+  `node24`, and `ilammy/msvc-dev-cmd` v1.13.0 is the latest release and still
+  uses `node20`.
+- **After the change:** `go test ./...` passed; `dev` configure, build, CTest
+  4/4 passed; `go run ./cmd/pack-snapshot --ref b2dae69f... --version
+  0.1.0-git.b2dae69` wrote 33 files and `verify-snapshot` verified them. A new
+  generated project built and passed CTest 2/2. The three reference apps'
+  vendored kit was replaced from the snapshot, and each `package` preset
+  configure, build and CTest 2/2 passed; every window test also passed 10 of 10
+  repeated runs (Focus, Markdown, Image Converter). Vendored manifests and
+  files match the snapshot digest for all three apps.
+- **Not verified:** the header collision fix on a case-insensitive file system
+  (macOS, Windows), the action updates (hosted runners), QML lint and screenshots
+  (no QML or UI change), and any Windows/macOS/Android/iOS build.
+- **Open items for the owner:** push, hosted runs, release version (`0.2.0`
+  because the header rename changes a toolkit API), tag and publish, and the
+  repository description.
+
 ## 0.1.0 release verification
 
 2026-12-26, Omarchy x86-64, release commit `2ad80b4`.
