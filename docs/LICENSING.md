@@ -99,8 +99,8 @@ No Qt source is modified. No upstream source or assets are imported
 
 ## Readiness by platform
 
-Status on 2026-12-26. "Addressed" means technically handled by the tooling, not
-legally cleared.
+Status for 0.2.0 on 2026-12-26. Nothing in licensing changed since 0.1.0.
+"Addressed" means technically handled by the tooling, not legally cleared.
 
 | Platform | Builds | Tested on target | Artifact inspected | Licensing addressed | Legal review | Public distribution |
 |---|---|---|---|---|---|---|

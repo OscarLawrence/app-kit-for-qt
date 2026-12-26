@@ -5,7 +5,7 @@ files and the [native CI workflow](../.github/workflows/build.yml). In this
 repository CI generates a probe from the pinned toolkit snapshot. In a
 generated repository the same workflow builds that app directly.
 
-## Support in 0.1.0
+## Support in 0.2.0
 
 "Supported" covers generating, building and testing a project. It does not mean
 a package is cleared for distribution; see [licensing](LICENSING.md).

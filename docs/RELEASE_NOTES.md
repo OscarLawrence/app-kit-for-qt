@@ -1,9 +1,25 @@
-# App Kit for Qt 0.1.0
+# App Kit for Qt 0.2.0
 
 A development kit that turns an application brief into a tested C++20 and Qt
-Quick project. This first version is for people who build apps with their own
-Qt installation. It is an independent project, not affiliated with The Qt
-Company.
+Quick project. It is for people who build apps with their own Qt installation.
+It is an independent project, not affiliated with The Qt Company.
+
+Version 0.2.0 is a maintenance release. It renames one toolkit header, allows an
+intermittent Qt test warning in all window tests and moves two pinned CI actions
+to Node.js 24.
+
+## Changes in 0.2.0
+
+- **Breaking change for toolkit includes:** the header `document.h` is now
+  `document_io.h`. It no longer collides with an app file named `Document.h` on
+  macOS and Windows. Apps that include `document.h` must change the include
+  name and update their vendored toolkit.
+- All window tests and the generated template now allow the intermittent Qt
+  animation timer warning `QUnifiedTimer::stopAnimationDriver: driver is not
+  running`, as Image Converter already did.
+- `actions/checkout` (v5.1.0) and `actions/upload-artifact` (v6.0.0) in the
+  workflows now run on Node.js 24. `ilammy/msvc-dev-cmd` stays on v1.13.0
+  because it has no newer release.
 
 ## Supported
 
@@ -14,7 +30,7 @@ Company.
 
 Android and iOS generation is **experimental**. Other Qt versions and
 architectures are untested. See the
-[support matrix](PLATFORM_SUPPORT.md#support-in-010).
+  [support matrix](PLATFORM_SUPPORT.md#support-in-020).
 
 ## Known limitations
 
@@ -32,8 +48,6 @@ architectures are untested. See the
   tests, not interactive use or clean consumer machines. Native file dialogs,
   drag and drop and portals are only partly verified.
 - **Translations:** only Counter has catalogs, and they are not verified.
-- The toolkit's `document.h` collides with an app file named `Document.h` on
-  macOS and Windows.
 
 ## Installing, upgrading, removing
 
@@ -48,7 +62,8 @@ block them.
   `make-qt-app` directory and install again. To remove it, delete the directory.
 - **Generated apps:** they do not depend on the CLI and are not changed by an
   upgrade. Updating their vendored toolkit is a reviewed manual step described
-  in each app's README.
+  in each app's README. An app that includes `document.h` must change the
+  include to `document_io.h` when it takes the 0.2.0 toolkit.
 - The CLI writes only the directories you name and keeps no settings.
 
 ## Privacy
