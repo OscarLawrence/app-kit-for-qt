@@ -1,5 +1,9 @@
 # App Kit for Qt
 
+> **This kit has moved.** It is now developed in [App Kit](https://github.com/OscarLawrence/app-kit), in
+> [`kits/qt`](https://github.com/OscarLawrence/app-kit/tree/main/kits/qt), with its full history. This repository is
+> archived and stays available for existing links and releases.
+
 An independent project, not affiliated with or endorsed by The Qt Company. Qt
 is a trademark of The Qt Company Ltd.
 
